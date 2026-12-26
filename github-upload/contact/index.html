@@ -91,7 +91,7 @@
               <h2>編輯部聯絡信箱</h2>
               <p>我們通常會在 2～3 個工作天內回覆信件：</p>
               <div class="callout-box">
-                <p><strong>✉️ 電子郵件</strong><br />hello@bobamind.com</p>
+                <p><strong>✉️ 官方信箱</strong><br />bobalab381@gmail.com</p>
                 <p><strong>🧋 歡迎聯繫主題</strong><br />新測評題目許願・版面錯誤回報・設計聯名與插畫合作</p>
               </div>
               <h3>常見小問答</h3>
@@ -132,7 +132,7 @@
               <p>想知道自己是哪杯手搖飲、哪隻社畜小動物，還是哪一種夜市小吃？把你的腦洞丟進許願池，下一期主角可能就是你的點子！</p>
             </div>
 
-            <!-- 未來可改接 Formspree 等靜態表單服務：action="https://formspree.io/f/your-form-id" method="POST" -->
+            <!-- 串接 FormSubmit.co 靜態表單寄送服務（直寄 bobalab381@gmail.com），亦支援改接 Formspree -->
             <form id="wishingPoolForm" class="contact-form">
               <div class="form-field">
                 <label for="wishTopic">想測的主題名稱</label>
@@ -142,7 +142,7 @@
                 <label for="wishNotes">備註說明（可分享想看到的結果類型或情境問題）</label>
                 <textarea id="wishNotes" name="notes" rows="3" placeholder="例如：想要有「半糖微冰鮮奶茶」或「永遠不加珍珠的純茶」這類選項..." required></textarea>
               </div>
-              <button class="btn-editorial btn-matcha" type="submit">送出測評許願 ✨</button>
+              <button id="wishSubmitBtn" class="btn-editorial btn-matcha" type="submit">送出測評許願 ✨</button>
             </form>
 
             <div id="wishingSuccessBanner" class="wishing-success-banner" role="status" aria-live="polite" hidden></div>
@@ -180,6 +180,14 @@
   <script src="/js/passport.js"></script>
   <script>
     (function () {
+      var EMAIL_ENDPOINT = "https://formsubmit.co/ajax/bobalab381@gmail.com";
+
+      function escapeHtml(str) {
+        return String(str || "").replace(/[<>&"]/g, function (c) {
+          return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c];
+        });
+      }
+
       var form = document.getElementById("contactForm");
       if (form) {
         form.addEventListener("submit", function (e) {
@@ -187,17 +195,55 @@
           var name = document.getElementById("contactName").value.trim();
           var topic = document.getElementById("contactTopic").value;
           var msg = document.getElementById("contactMessage").value.trim();
-          var subject = encodeURIComponent("[Boba Mind] " + topic + " - " + name);
-          var body = encodeURIComponent("稱呼：" + name + "\n主題：" + topic + "\n\n內容：\n" + msg);
-          window.location.href = "mailto:hello@bobamind.com?subject=" + subject + "&body=" + body;
-          if (window.BobaSite) {
-            window.BobaSite.showToast("已幫你開啟郵件程式並填好信件內容！");
+          var submitBtn = form.querySelector('button[type="submit"]');
+          var origLabel = submitBtn ? submitBtn.textContent : "";
+
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = "寄送中...";
           }
+
+          fetch(EMAIL_ENDPOINT, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json"
+            },
+            body: JSON.stringify({
+              _subject: "[Boba Mind 聯絡表單] " + topic + " - " + name,
+              _template: "table",
+              稱呼: name,
+              聯繫主題: topic,
+              留言內容: msg
+            })
+          })
+            .then(function (res) {
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              form.reset();
+              if (window.BobaSite) {
+                window.BobaSite.showToast("留言已送出給 Boba Mind 團隊，謝謝你的來信 ♡");
+              }
+            })
+            .catch(function () {
+              var subject = encodeURIComponent("[Boba Mind] " + topic + " - " + name);
+              var body = encodeURIComponent("稱呼：" + name + "\n主題：" + topic + "\n\n內容：\n" + msg);
+              window.location.href = "mailto:bobalab381@gmail.com?subject=" + subject + "&body=" + body;
+              if (window.BobaSite) {
+                window.BobaSite.showToast("已幫你開啟郵件程式並填好信件內容！");
+              }
+            })
+            .finally(function () {
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = origLabel;
+              }
+            });
         });
       }
 
       var wishForm = document.getElementById("wishingPoolForm");
       var wishSuccess = document.getElementById("wishingSuccessBanner");
+      var wishBtn = document.getElementById("wishSubmitBtn");
       if (wishForm && wishSuccess) {
         wishForm.addEventListener("submit", function (e) {
           e.preventDefault();
@@ -205,7 +251,6 @@
           var notes = document.getElementById("wishNotes").value.trim();
           if (!topicName) return;
 
-          // 可在此改用 fetch() POST 至 Formspree / Cloudflare Worker 端點
           try {
             var list = JSON.parse(localStorage.getItem("bobamind_wishes_v1") || "[]");
             list.unshift({ topicName: topicName, notes: notes, createdAt: new Date().toISOString() });
@@ -214,18 +259,66 @@
             // ignore storage errors
           }
 
-          wishSuccess.innerHTML =
-            "🧋 <strong>收到你的許願了！</strong>編輯部已經把「<strong>" +
-            topicName.replace(/[<>&"]/g, function (c) {
-              return { "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[c];
-            }) +
-            "</strong>」放進下期企劃靈感清單裡，敬請期待下一期更新 ♡";
-          wishSuccess.hidden = false;
-          wishForm.reset();
-
-          if (window.BobaSite) {
-            window.BobaSite.showToast("許願投遞成功！感謝你的可愛靈感 ♡");
+          var origBtnText = wishBtn ? wishBtn.textContent : "";
+          if (wishBtn) {
+            wishBtn.disabled = true;
+            wishBtn.textContent = "許願投遞中...";
           }
+
+          var showDeliveredBanner = function (sentOnline) {
+            var mailFallback =
+              "mailto:bobalab381@gmail.com?subject=" +
+              encodeURIComponent("[Boba Mind 許願池] " + topicName) +
+              "&body=" +
+              encodeURIComponent("想測的主題：" + topicName + "\n備註說明：\n" + notes);
+
+            wishSuccess.innerHTML = sentOnline
+              ? "🧋 <strong>收到你的許願了！</strong>編輯部已經收到「<strong>" +
+                escapeHtml(topicName) +
+                "</strong>」的投稿信件，會放進下期企劃靈感清單裡喔 ♡"
+              : "🧋 <strong>已記下你的許願「" +
+                escapeHtml(topicName) +
+                '」！</strong>若目前網路環境阻擋外部寄信，也可 <a href="' +
+                mailFallback +
+                '" style="text-decoration:underline;font-weight:700;">點此直接用信箱寄到 bobalab381@gmail.com</a> ♡';
+            wishSuccess.hidden = false;
+            wishForm.reset();
+
+            if (window.BobaSite) {
+              window.BobaSite.showToast(
+                sentOnline ? "許願已寄給編輯部！感謝你的可愛靈感 ♡" : "已記下許願！歡迎隨時來信或寄送給我們 ♡"
+              );
+            }
+          };
+
+          fetch(EMAIL_ENDPOINT, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json"
+            },
+            body: JSON.stringify({
+              _subject: "[Boba Mind 許願池] 新測評主題投稿：" + topicName,
+              _template: "table",
+              來源區塊: "許願池：投稿下一期測評主題",
+              想測的主題名稱: topicName,
+              備註說明: notes,
+              來源網址: window.location.href
+            })
+          })
+            .then(function (res) {
+              if (!res.ok) throw new Error("HTTP " + res.status);
+              showDeliveredBanner(true);
+            })
+            .catch(function () {
+              showDeliveredBanner(false);
+            })
+            .finally(function () {
+              if (wishBtn) {
+                wishBtn.disabled = false;
+                wishBtn.textContent = origBtnText;
+              }
+            });
         });
       }
     })();
