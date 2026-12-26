@@ -648,14 +648,12 @@
       return config.canonicalUrl;
     }
 
-    function getResultShareUrl(item) {
-      const base = getBasePageUrl();
-      if (!item || !item.id) return base;
-      return `${base}?result=${encodeURIComponent(item.id)}`;
+    function getPlayQuizUrl() {
+      return getBasePageUrl();
     }
 
     function buildSocialText(item) {
-      return config.buildSocialText(item, getResultShareUrl(item), state.lastScores, calcPct);
+      return config.buildSocialText(item, getPlayQuizUrl(), state.lastScores, calcPct);
     }
 
     function drawRoundRect(ctx, x, y, w, h, r) {
@@ -862,21 +860,21 @@
         ctx.textAlign = "left";
       });
 
-      // Crisp Short Pairing / Recommendation Cards (Key name only, 1-second scan)
-      const py = sy + 234;
+      // Pair cards slightly more compact so QR + domain scan strip sits cleanly inside card bottom
+      const py = sy + 228;
       const bw = (cw - 130) / 2;
-      drawRoundRect(ctx, cx + 56, py, bw, 118, 20);
+      drawRoundRect(ctx, cx + 56, py, bw, 102, 18);
       ctx.fillStyle = theme.pairABg;
       ctx.fill();
 
-      drawRoundRect(ctx, cx + 74 + bw, py, bw, 118, 20);
+      drawRoundRect(ctx, cx + 74 + bw, py, bw, 102, 18);
       ctx.fillStyle = theme.pairBBg;
       ctx.fill();
 
       ctx.fillStyle = "#6B574B";
-      ctx.font = `700 19px ${FONT}`;
-      ctx.fillText(config.boxALabel, cx + 80, py + 32);
-      ctx.fillText(config.boxBLabel, cx + 98 + bw, py + 32);
+      ctx.font = `700 18px ${FONT}`;
+      ctx.fillText(config.boxALabel, cx + 80, py + 28);
+      ctx.fillText(config.boxBLabel, cx + 98 + bw, py + 28);
 
       const valA = shortCardText(item[config.boxAKey]);
       const valB = shortCardText(item[config.boxBKey]);
@@ -886,23 +884,58 @@
         { text: valA, x: cx + 80 },
         { text: valB, x: cx + 98 + bw }
       ].forEach(({ text, x }) => {
-        ctx.font = `700 24px ${FONT}`;
+        ctx.font = `700 22px ${FONT}`;
         let lines = wrapLines(ctx, text, bw - 48);
         if (lines.length > 1) {
-          ctx.font = `700 21px ${FONT}`;
+          ctx.font = `700 19px ${FONT}`;
           lines = wrapLines(ctx, text, bw - 48).slice(0, 2);
         }
-        const yBase = lines.length === 1 ? py + 76 : py + 66;
+        const yBase = lines.length === 1 ? py + 66 : py + 58;
         lines.forEach((l, idx) => {
-          ctx.fillText(l, x, yBase + idx * 27);
+          ctx.fillText(l, x, yBase + idx * 24);
         });
       });
 
-      // Clean Footer Watermark
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#9D887C";
+      // Bottom Scannable QR Code Strip (left: domain & scan prompt, right: crisp ISO QR Code)
+      const fy = py + 114;
+      const fh = 96;
+      const qrBoxSize = 96;
+      const qrBoxX = cx + cw - 56 - qrBoxSize;
+      const shareUrl = getPlayQuizUrl();
+      const qrMatrix = window.BobaQR ? window.BobaQR.makeMatrix(shareUrl) : null;
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = COCOA;
       ctx.font = `700 20px ${FONT}`;
-      ctx.fillText(config.footerDomainLabel, W / 2, cy + ch - 32);
+      ctx.fillText("長按或掃描 QR Code 立即來測", cx + 60, fy + 33);
+
+      ctx.fillStyle = "#8C7669";
+      ctx.font = `500 17px ${FONT}`;
+      ctx.fillText(config.footerDomainLabel, cx + 60, fy + 64);
+
+      if (qrMatrix) {
+        drawRoundRect(ctx, qrBoxX, fy + (fh - qrBoxSize) / 2, qrBoxSize, qrBoxSize, 12);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = theme.cardBorder;
+        ctx.stroke();
+
+        const n = qrMatrix.length;
+        const innerPad = 8;
+        const drawArea = qrBoxSize - innerPad * 2;
+        const mod = drawArea / n;
+        ctx.fillStyle = COCOA;
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (qrMatrix[r][c]) {
+              const rx = qrBoxX + innerPad + c * mod;
+              const ry = fy + (fh - qrBoxSize) / 2 + innerPad + r * mod;
+              ctx.fillRect(rx, ry, mod + 0.25, mod + 0.25);
+            }
+          }
+        }
+      }
 
       return new Promise((resolve) => {
         canvas.toBlob((blob) => resolve(blob), "image/png");
@@ -940,16 +973,20 @@
           <button id="closeIgModalBtn" class="passport-modal-close" type="button" aria-label="關閉視窗">✕</button>
           <span class="eyebrow-pill is-rose">INSTAGRAM SHARE</span>
           <h3 class="ig-modal-title">分享到 IG 限動 / 貼文</h3>
-          <p class="ig-modal-sub">已幫你存好 4:5 專屬圖卡並複製分享文案！若手機未自動下載，可長按下方圖片儲存後點擊前往 Instagram。</p>
+          <p class="ig-modal-sub">圖卡右下角已附上專屬 <strong>QR Code</strong>！若要加上可點擊連結，請點下方複製「<strong>純網址</strong>」，進 IG 限動點貼紙 ➕ → 選「<strong>連結</strong>」貼上即可（連結貼紙只能貼純網址喔）。</p>
           <div class="ig-preview-wrap">
             <img id="igPreviewImg" alt="4:5 分享結果圖卡預覽" />
           </div>
+          <div id="igPureUrlBox" class="ig-url-chip" title="測驗結果純網址"></div>
+          <button id="igModalCopyUrlBtn" class="btn-editorial btn-matcha ig-url-copy-btn" type="button">
+            <span>🔗 複製純網址（貼 IG 連結貼紙用）</span>
+          </button>
           <a id="igDirectLink" class="btn-editorial btn-rose ig-direct-btn" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">
             <span>前往 Instagram 發布限動 / 貼文 →</span>
           </a>
           <div class="ig-modal-actions">
-            <button id="igModalDownloadBtn" class="btn-editorial btn-soft" type="button">再下載一次圖卡</button>
-            <button id="igModalCopyBtn" class="btn-editorial btn-soft" type="button">再複製一次文案</button>
+            <button id="igModalDownloadBtn" class="btn-editorial btn-soft" type="button">儲存 4:5 圖卡</button>
+            <button id="igModalCopyBtn" class="btn-editorial btn-soft" type="button">複製完整文案</button>
           </div>
         </div>
       `;
@@ -962,6 +999,30 @@
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && !modal.hidden) closeIgShareModal();
       });
+      document.getElementById("igModalCopyUrlBtn").addEventListener("click", () => {
+        if (!state.lastResult) return;
+        const pureUrl = getPlayQuizUrl();
+        if (AudioFX) AudioFX.playCopy();
+        if (window.BobaSite) {
+          window.BobaSite.copyTextSyncFirst(pureUrl).then((ok) => {
+            if (ok) {
+              const btn = document.getElementById("igModalCopyUrlBtn");
+              if (btn) {
+                const span = btn.querySelector("span");
+                if (span) {
+                  span.textContent = "已複製純網址 ✓（可貼 IG 連結貼紙）";
+                  setTimeout(() => {
+                    span.textContent = "🔗 複製純網址（貼 IG 連結貼紙用）";
+                  }, 2000);
+                }
+              }
+              showToast("已複製純網址！進 IG 點『連結貼紙』貼上即可 🔗");
+            } else {
+              showToast("複製失敗，請長按上方網址手動複製");
+            }
+          });
+        }
+      });
       document.getElementById("igModalDownloadBtn").addEventListener("click", () => {
         if (state.cachedCardBlob && state.lastResult) {
           downloadBlob(state.cachedCardBlob, `${config.filePrefix}-${state.lastResult.id}.png`);
@@ -973,7 +1034,7 @@
         const txt = buildSocialText(state.lastResult);
         if (window.BobaSite) {
           window.BobaSite.copyTextSyncFirst(txt).then((ok) => {
-            showToast(ok ? "已複製 IG 文案！前往貼上即可 ✨" : "複製失敗，請手動長按複製");
+            showToast(ok ? "已複製 IG 文案與標籤！前往貼上即可 ✨" : "複製失敗，請手動長按複製");
           });
         }
       });
@@ -981,6 +1042,10 @@
 
     function openIgShareModal(blob) {
       ensureIgShareModal();
+      const urlChip = document.getElementById("igPureUrlBox");
+      if (urlChip) {
+        urlChip.textContent = getPlayQuizUrl();
+      }
       const imgEl = document.getElementById("igPreviewImg");
       if (blob && imgEl) {
         if (state.cachedCardUrl) {
@@ -1037,7 +1102,7 @@
               return;
             }
           }
-          await navigator.share({ title: `${item.name}｜Boba Mind`, text, url: getResultShareUrl(item) });
+          await navigator.share({ title: `${item.name}｜Boba Mind`, text, url: getPlayQuizUrl() });
           return;
         } catch (err) {
           if (err && err.name === "AbortError") return;
@@ -1105,7 +1170,7 @@
       const text = buildSocialText(state.lastResult);
       if (AudioFX) AudioFX.playCopy();
       if (window.BobaSite) window.BobaSite.copyTextSyncNow(text);
-      const shareUrl = getResultShareUrl(state.lastResult);
+      const shareUrl = getPlayQuizUrl();
       const host = window.location.hostname || "";
       if (shareUrl.startsWith("http") && host !== "localhost" && host !== "127.0.0.1") {
         window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
@@ -1117,10 +1182,10 @@
 
     function copyQuizLink() {
       const item = state.lastResult;
-      const urlWithResult = getResultShareUrl(item);
+      const quizUrl = getPlayQuizUrl();
       const shareText = item
-        ? `${config.buildLinkCopyText(item)} 你呢？來測測看 👉 ${urlWithResult}`
-        : urlWithResult;
+        ? `${config.buildLinkCopyText(item)} 你呢？來測測看 👉 ${quizUrl}`
+        : quizUrl;
 
       if (AudioFX) AudioFX.playCopy();
       if (window.BobaSite) {
