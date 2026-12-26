@@ -878,6 +878,39 @@
   width: 100%;
   height: auto;
   display: block;
+  -webkit-touch-callout: default;
+  user-select: none;
+  pointer-events: auto;
+}
+
+.save-photo-wrap {
+  margin: 0 auto 14px;
+  max-width: 280px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 10px 26px rgba(67, 50, 41, 0.1);
+  background: var(--bg-ivory);
+}
+
+.save-photo-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  -webkit-touch-callout: default;
+  user-select: none;
+  pointer-events: auto;
+}
+
+.save-photo-tip {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--accent-apricot-bg, #F5EDE2);
+  color: var(--ink-cocoa);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.45;
 }
 
 .ig-url-chip {

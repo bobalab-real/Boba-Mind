@@ -237,6 +237,7 @@
       lastScores: null,
       cachedCardBlob: null,
       cachedCardUrl: null,
+      cachedCardDataUrl: null,
       bakingTimers: []
     };
 
@@ -500,6 +501,7 @@
       state.lastScores = scores;
       state.lastResult = item;
       state.cachedCardBlob = null;
+      state.cachedCardDataUrl = null;
 
       // 自動紀錄進 Boba Mind 測評護照
       if (window.BobaPassport && config.quizKey) {
@@ -518,9 +520,12 @@
       if (AudioFX) AudioFX.playResultFanfare();
 
       generate4x5CardBlob(item, scores)
-        .then((blob) => {
+        .then(async (blob) => {
+          if (!blob || !state.lastResult || state.lastResult.id !== item.id) return;
+          state.cachedCardBlob = blob;
+          const dataUrl = await blobToDataUrl(blob);
           if (state.lastResult && state.lastResult.id === item.id) {
-            state.cachedCardBlob = blob;
+            state.cachedCardDataUrl = dataUrl;
           }
         })
         .catch(() => {});
@@ -953,6 +958,134 @@
       setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
+    function blobToDataUrl(blob) {
+      return new Promise((resolve) => {
+        if (!blob) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    function getDeviceEnv() {
+      const ua = navigator.userAgent || "";
+      const isIOS =
+        /iPhone|iPad|iPod/i.test(ua) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      const isAndroid = /Android/i.test(ua);
+      const isInApp = /Instagram|Barcelona|Threads|Line|FBAN|FBAV|MicroMessenger|BytedanceWebview|musical_ly|TikTok/i.test(ua);
+      return { isIOS, isAndroid, isMobile: isIOS || isAndroid, isInApp };
+    }
+
+    function canSharePngFiles() {
+      if (!navigator.share || typeof File === "undefined" || !navigator.canShare) return false;
+      try {
+        return navigator.canShare({ files: [new File([""], "card.png", { type: "image/png" })] });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function tryShareCardFile(blob, filename, title, text) {
+      if (!blob || !canSharePngFiles()) return "unsupported";
+      try {
+        const file = new File([blob], filename, { type: "image/png" });
+        const payload = text ? { title, text, files: [file] } : { title, files: [file] };
+        await navigator.share(payload);
+        return "shared";
+      } catch (err) {
+        if (err && err.name === "AbortError") return "aborted";
+        return "unsupported";
+      }
+    }
+
+    function wireModalClose(modal, closeBtnId, closeFn) {
+      const closeBtn = document.getElementById(closeBtnId);
+      if (closeBtn) closeBtn.addEventListener("click", closeFn);
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeFn();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !modal.hidden) closeFn();
+      });
+    }
+
+    function closeSavePhotoModal() {
+      const modal = document.getElementById("savePhotoModal");
+      if (modal) modal.hidden = true;
+    }
+
+    function ensureSavePhotoModal() {
+      if (document.getElementById("savePhotoModal")) return;
+      const modal = document.createElement("div");
+      modal.id = "savePhotoModal";
+      modal.className = "passport-modal-backdrop";
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.setAttribute("aria-label", "長按儲存結果圖片到手機相簿");
+      modal.hidden = true;
+
+      modal.innerHTML = `
+        <div class="ig-modal-sheet">
+          <button id="closeSavePhotoBtn" class="passport-modal-close" type="button" aria-label="關閉視窗">✕</button>
+          <span class="eyebrow-pill is-rose">SAVE TO PHOTOS</span>
+          <h3 class="ig-modal-title">長按圖片直接存進手機相簿</h3>
+          <p class="ig-modal-sub">手機網頁無法靜默寫入系統相簿，但這招在 <strong>iPhone / Android / IG / LINE</strong> 內都能直接存入相簿！</p>
+          <div class="save-photo-tip">👆 長按下方圖卡 → 選「儲存到照片 / 儲存圖片」</div>
+          <div class="save-photo-wrap">
+            <img id="savePhotoImg" class="save-photo-img" alt="專屬 4:5 測評結果圖卡" />
+          </div>
+          <button id="savePhotoNativeBtn" class="btn-editorial btn-rose ig-direct-btn" type="button" hidden>
+            <span>📤 呼叫手機「儲存影像 / 分享」</span>
+          </button>
+          <button id="savePhotoDownloadBtn" class="btn-editorial btn-soft" style="width:100%;" type="button">
+            <span>⬇️ 下載 PNG 檔案</span>
+          </button>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      wireModalClose(modal, "closeSavePhotoBtn", closeSavePhotoModal);
+
+      document.getElementById("savePhotoNativeBtn").addEventListener("click", async () => {
+        if (!state.cachedCardBlob || !state.lastResult) return;
+        const item = state.lastResult;
+        const res = await tryShareCardFile(state.cachedCardBlob, `${config.filePrefix}-${item.id}.png`, `${item.name}｜Boba Mind`);
+        if (res === "shared") {
+          showToast("點選選單內的「儲存影像」就會直接進相簿囉 📸");
+        } else if (res === "unsupported") {
+          showToast("目前瀏覽器不支援系統分享，請直接長按上方圖片儲存即可！");
+        }
+      });
+
+      document.getElementById("savePhotoDownloadBtn").addEventListener("click", () => {
+        if (!state.cachedCardBlob || !state.lastResult) return;
+        downloadBlob(state.cachedCardBlob, `${config.filePrefix}-${state.lastResult.id}.png`);
+        showToast("已觸發 PNG 檔案下載！");
+      });
+    }
+
+    async function openSavePhotoModal(blob, dataUrl) {
+      ensureSavePhotoModal();
+      const imgEl = document.getElementById("savePhotoImg");
+      const finalUrl = dataUrl || (await blobToDataUrl(blob));
+      if (finalUrl && imgEl) {
+        state.cachedCardDataUrl = finalUrl;
+        imgEl.src = finalUrl;
+      } else if (blob && imgEl) {
+        if (state.cachedCardUrl) URL.revokeObjectURL(state.cachedCardUrl);
+        state.cachedCardUrl = URL.createObjectURL(blob);
+        imgEl.src = state.cachedCardUrl;
+      }
+      const nativeBtn = document.getElementById("savePhotoNativeBtn");
+      const env = getDeviceEnv();
+      if (nativeBtn) {
+        nativeBtn.hidden = !(env.isMobile && canSharePngFiles());
+      }
+      const modal = document.getElementById("savePhotoModal");
+      if (modal) modal.hidden = false;
+    }
+
     function closeIgShareModal() {
       const modal = document.getElementById("igShareModal");
       if (modal) modal.hidden = true;
@@ -991,14 +1124,7 @@
         </div>
       `;
       document.body.appendChild(modal);
-
-      document.getElementById("closeIgModalBtn").addEventListener("click", closeIgShareModal);
-      modal.addEventListener("click", (e) => {
-        if (e.target === modal) closeIgShareModal();
-      });
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && !modal.hidden) closeIgShareModal();
-      });
+      wireModalClose(modal, "closeIgModalBtn", closeIgShareModal);
       document.getElementById("igModalCopyUrlBtn").addEventListener("click", () => {
         if (!state.lastResult) return;
         const pureUrl = getPlayQuizUrl();
@@ -1025,8 +1151,7 @@
       });
       document.getElementById("igModalDownloadBtn").addEventListener("click", () => {
         if (state.cachedCardBlob && state.lastResult) {
-          downloadBlob(state.cachedCardBlob, `${config.filePrefix}-${state.lastResult.id}.png`);
-          showToast("已重新下載 4:5 高畫質圖卡！");
+          saveCardSmart(state.cachedCardBlob, true);
         }
       });
       document.getElementById("igModalCopyBtn").addEventListener("click", () => {
@@ -1048,14 +1173,61 @@
       }
       const imgEl = document.getElementById("igPreviewImg");
       if (blob && imgEl) {
-        if (state.cachedCardUrl) {
-          URL.revokeObjectURL(state.cachedCardUrl);
+        if (state.cachedCardDataUrl) {
+          imgEl.src = state.cachedCardDataUrl;
+        } else {
+          if (state.cachedCardUrl) {
+            URL.revokeObjectURL(state.cachedCardUrl);
+          }
+          state.cachedCardUrl = URL.createObjectURL(blob);
+          imgEl.src = state.cachedCardUrl;
+          blobToDataUrl(blob).then((u) => {
+            if (u) {
+              state.cachedCardDataUrl = u;
+              imgEl.src = u;
+            }
+          });
         }
-        state.cachedCardUrl = URL.createObjectURL(blob);
-        imgEl.src = state.cachedCardUrl;
       }
       const modal = document.getElementById("igShareModal");
       if (modal) modal.hidden = false;
+    }
+
+    async function saveCardSmart(cachedBlob, hasGesture) {
+      const item = state.lastResult;
+      if (!item || !cachedBlob) return;
+      const filename = `${config.filePrefix}-${item.id}.png`;
+      const title = `${item.name}｜Boba Mind`;
+      const env = getDeviceEnv();
+
+      if (env.isInApp) {
+        closeIgShareModal();
+        await openSavePhotoModal(cachedBlob, state.cachedCardDataUrl);
+        showToast("在 App 內請直接長按上方圖片 → 儲存到照片 📸");
+        return;
+      }
+
+      if (env.isIOS) {
+        if (hasGesture && canSharePngFiles()) {
+          const res = await tryShareCardFile(cachedBlob, filename, title);
+          if (res === "shared") {
+            showToast("點選選單內的「儲存影像」就會直接進 iPhone 相簿囉 📸");
+            return;
+          }
+          if (res === "aborted") return;
+        }
+        closeIgShareModal();
+        await openSavePhotoModal(cachedBlob, state.cachedCardDataUrl);
+        showToast("長按上方圖卡 1 秒，即可直接存進 iPhone 相簿 📸");
+        return;
+      }
+
+      downloadBlob(cachedBlob, filename);
+      showToast(
+        env.isAndroid
+          ? "已存好 4:5 結果圖卡！請到手機「相簿／下載」查看 📸"
+          : "已下載高畫質 4:5 結果圖！快發 IG 限動或貼文吧 📸"
+      );
     }
 
     async function downloadResultCard() {
@@ -1063,15 +1235,20 @@
       const item = state.lastResult;
       if (AudioFX) AudioFX.playCopy();
 
+      if (state.cachedCardBlob) {
+        await saveCardSmart(state.cachedCardBlob, true);
+        return;
+      }
+
       if (els.downloadCardBtn) {
         els.downloadCardBtn.disabled = true;
       }
       try {
-        const blob = state.cachedCardBlob || (await generate4x5CardBlob(item, state.lastScores));
+        const blob = await generate4x5CardBlob(item, state.lastScores);
         if (blob) {
           state.cachedCardBlob = blob;
-          downloadBlob(blob, `${config.filePrefix}-${item.id}.png`);
-          showToast("已下載高畫質 4:5 結果圖！快發 IG 限動或貼文吧 📸");
+          state.cachedCardDataUrl = await blobToDataUrl(blob);
+          await saveCardSmart(blob, false);
         } else {
           showToast("圖卡產出失敗，請直接手機截圖上方結果卡！");
         }
@@ -1093,15 +1270,12 @@
       const copied = window.BobaSite ? window.BobaSite.copyTextSyncNow(text) : false;
       const cached = state.cachedCardBlob;
 
+      if (cached) {
+        const res = await tryShareCardFile(cached, `${config.filePrefix}-${item.id}.png`, `${item.name}｜Boba Mind`, text);
+        if (res === "shared" || res === "aborted") return;
+      }
       if (navigator.share) {
         try {
-          if (cached) {
-            const file = new File([cached], `${config.filePrefix}-${item.id}.png`, { type: "image/png" });
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-              await navigator.share({ title: `${item.name}｜Boba Mind`, text, files: [file] });
-              return;
-            }
-          }
           await navigator.share({ title: `${item.name}｜Boba Mind`, text, url: getPlayQuizUrl() });
           return;
         } catch (err) {
@@ -1112,6 +1286,7 @@
       const blob = cached || (await generate4x5CardBlob(item, state.lastScores).catch(() => null));
       if (blob) {
         state.cachedCardBlob = blob;
+        if (!state.cachedCardDataUrl) state.cachedCardDataUrl = await blobToDataUrl(blob);
         downloadBlob(blob, `${config.filePrefix}-${item.id}.png`);
         openIgShareModal(blob);
         showToast("已存好 4:5 圖卡並複製文案！");
@@ -1129,27 +1304,27 @@
       // 先同步複製文案，保留行動裝置 navigator.share 的使用者手勢權限
       if (window.BobaSite) window.BobaSite.copyTextSyncNow(text);
 
-      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "");
+      const env = getDeviceEnv();
       const cached = state.cachedCardBlob;
 
-      if (isMobile && cached && navigator.share) {
-        try {
-          const file = new File([cached], `${config.filePrefix}-${item.id}.png`, { type: "image/png" });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({ title: `${item.name}｜Boba Mind`, text, files: [file] });
-            return;
-          }
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-        }
+      if (env.isMobile && !env.isInApp && cached) {
+        const res = await tryShareCardFile(cached, `${config.filePrefix}-${item.id}.png`, `${item.name}｜Boba Mind`, text);
+        if (res === "shared" || res === "aborted") return;
       }
 
       const blob = cached || (await generate4x5CardBlob(item, state.lastScores).catch(() => null));
       if (blob) {
         state.cachedCardBlob = blob;
-        downloadBlob(blob, `${config.filePrefix}-${item.id}.png`);
+        if (!state.cachedCardDataUrl) state.cachedCardDataUrl = await blobToDataUrl(blob);
+        if (!env.isIOS && !env.isInApp) {
+          downloadBlob(blob, `${config.filePrefix}-${item.id}.png`);
+        }
         openIgShareModal(blob);
-        showToast("已下載 4:5 圖卡並複製文案，點按鈕即可前往 IG！");
+        showToast(
+          env.isIOS || env.isInApp
+            ? "已複製文案！可長按圖卡存相簿，並複製純網址加進 IG 連結貼紙 ✨"
+            : "已下載 4:5 圖卡並複製文案，點按鈕即可前往 IG！"
+        );
       } else {
         openIgShareModal(null);
         showToast("已複製文案！截圖上方卡片即可前往 IG 分享");
