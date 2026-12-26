@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>你的靈魂是什麼天氣？｜Boba Mind 療癒情緒心理測評</title>
+  <meta name="description" content="結合 MBTI 概念與台灣日常情緒觀察的療癒系心理測驗！12 題測出你的靈魂是午後雷陣雨、微涼起霧山區，還是秋高氣爽與冬日暖陽。" />
+  <link rel="canonical" href="https://bobamind.com/weather-soul-test" />
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="180x180" href="/assets/favicon.png" />
+  <link rel="apple-touch-icon" href="/assets/favicon.png" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Boba Mind" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta property="og:title" content="你的靈魂是什麼天氣？｜Boba Mind" />
+  <meta property="og:description" content="是下班就立刻關機的午後暖陽，還是直覺超準的微涼起霧山區？12 題看見你此刻的情緒氣候與今日療癒處方！" />
+  <meta property="og:url" content="https://bobamind.com/weather-soul-test" />
+  <meta property="og:image" content="https://bobamind.com/assets/og-weather.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="你的靈魂是什麼天氣？｜Boba Mind" />
+  <meta name="twitter:description" content="療癒系 MBTI 情緒觀察！領取你的專屬天氣圖鑑與今日穿搭飲品建議。" />
+  <meta name="twitter:image" content="https://bobamind.com/assets/og-weather.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/theme.css" />
+  <link rel="stylesheet" href="/css/bread-test.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand-link" href="/" aria-label="Boba Mind 首頁">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#433229" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9h12l-1.2 10a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8L6 9Z" fill="#F5EDE2"/>
+            <path d="M5 9h14" /><path d="M12 3v6" />
+            <circle cx="10" cy="15.5" r="1.2" fill="#433229" stroke="none"/>
+            <circle cx="14" cy="15.5" r="1.2" fill="#433229" stroke="none"/>
+            <circle cx="12" cy="12.8" r="1.2" fill="#D88C8E" stroke="none"/>
+          </svg>
+        </span>
+        <span>Boba Mind<span class="brand-sub">PERSONALITY JOURNAL</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="主導覽列">
+        <a class="nav-item" href="/#quizzes">所有測評</a>
+        <a class="nav-item" href="/bread-test">麵包測評</a>
+        <a class="nav-item" href="/sweet-soup-test">甜湯曖昧</a>
+        <a class="nav-item is-active" href="/weather-soul-test">靈魂天氣</a>
+        <a class="nav-item" href="/about">關於我們</a>
+        <button class="passport-nav-btn" type="button" data-open-passport>📖 我的護照 <span class="passport-nav-count" data-passport-badge>0/3</span></button>
+      </nav>
+
+      <button id="navMenuBtn" class="nav-menu-btn" type="button" aria-expanded="false" aria-controls="mobileDrawer" aria-label="開啟選單">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#433229" stroke-width="1.6" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+    </div>
+
+    <nav id="mobileDrawer" class="mobile-drawer" aria-label="行動版導覽" hidden>
+      <a class="nav-item" href="/#quizzes">所有測評</a>
+      <a class="nav-item" href="/bread-test">麵包心理測評</a>
+      <a class="nav-item" href="/sweet-soup-test">甜湯曖昧測評</a>
+      <a class="nav-item is-active" href="/weather-soul-test">靈魂天氣測評</a>
+      <a class="nav-item" href="/about">關於我們</a>
+      <a class="nav-item" href="/privacy">隱私權政策</a>
+      <a class="nav-item" href="/contact">聯絡我們</a>
+      <button class="passport-drawer-btn" type="button" data-open-passport>
+        <span>📖 我的測評護照</span>
+        <span class="passport-nav-count" data-passport-badge>0/3</span>
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="quiz-stage-section">
+      <div class="container">
+        <div class="quiz-shell">
+          <div class="quiz-topbar">
+            <a class="breadcrumb-back" href="/">← 回到測評大廳</a>
+            <button id="soundToggleBtn" class="sound-btn" type="button" aria-pressed="true">
+              <span id="soundLabel">🔊 輕柔音效</span>
+            </button>
+          </div>
+
+          <!-- 1. Start View -->
+          <div id="viewStart" class="quiz-view">
+            <div class="bread-intro-card">
+              <span class="eyebrow-pill is-matcha">ISSUE 03 · 療癒情緒觀測</span>
+              <div id="introIllustration" class="bread-intro-visual" aria-hidden="true"></div>
+              <h1 class="bread-intro-title">你的靈魂是什麼天氣？</h1>
+              <p class="bread-intro-sub">12 題日常情緒觀察・10 種微氣候人格・專屬穿搭飲品處方</p>
+
+              <div class="bread-intro-note">
+                每個人的內心其實都有屬於自己的氣候——有時候外頭出著大太陽，心裡卻已經下起微涼的起霧小雨。花兩分鐘看看你今天的靈魂氣象報告。
+              </div>
+
+              <div id="sharedResultBanner" class="shared-result-banner" hidden></div>
+
+              <button id="startQuizBtn" class="btn-editorial btn-rose" type="button">
+                <span>開始觀測靈魂天氣（12題）</span>
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6"/>
+                </svg>
+              </button>
+
+              <div class="bread-intro-tags" aria-hidden="true">
+                <span class="soft-tag">#MBTI情緒靈感</span>
+                <span class="soft-tag">#今日穿搭飲品</span>
+                <span class="soft-tag">#合拍天氣配對</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Quiz View -->
+          <div id="viewQuiz" class="quiz-view" hidden>
+            <div class="progress-panel">
+              <div class="progress-head">
+                <span id="stageLabel" class="stage-label">觀測站開機・感受今日風向</span>
+                <span id="stageCount" class="stage-count">1 / 12</span>
+              </div>
+              <div id="quizProgressBar" class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="12" aria-valuenow="1">
+                <div id="progressFill" class="progress-fill" style="width: 8%;"></div>
+              </div>
+            </div>
+
+            <article id="questionSheet" class="question-sheet">
+              <div class="question-meta-bar">
+                <span id="qNumPill" class="q-num-pill">Q01</span>
+                <span class="q-tip">憑直覺選一個最貼近自己的反應</span>
+              </div>
+
+              <h2 id="questionHeading" class="question-heading">題目載入中...</h2>
+              <div id="optionsStack" class="options-stack" role="group" aria-label="測驗選項"></div>
+
+              <div class="quiz-nav-foot">
+                <button id="prevQuestionBtn" class="btn-text-back" type="button" hidden>← 回到上一題</button>
+              </div>
+            </article>
+          </div>
+
+          <!-- 3. Loading Transition -->
+          <div id="viewBaking" class="quiz-view" hidden aria-live="polite">
+            <div class="baking-sheet">
+              <div id="bakingOvenFrame" class="baking-oven-frame" aria-hidden="true"></div>
+              <h2 id="bakingHeading" class="baking-heading">正在觀測你的情緒氣壓...</h2>
+              <p id="bakingSub" class="baking-sub">感應你今天的太陽電力與直覺雷達</p>
+              <div class="baking-meter">
+                <div id="bakingMeterFill" class="baking-meter-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Result View -->
+          <div id="viewResult" class="quiz-view" hidden>
+            <article class="result-card-wrap" aria-labelledby="resultBreadName">
+              <div class="result-top-ribbon">
+                <span class="result-brand-tag">BOBA MIND · ISSUE 03</span>
+                <span id="resultSerial" class="result-serial-pill">NO. 01</span>
+              </div>
+
+              <div class="result-hero-center">
+                <div id="resultArtFrame" class="result-art-frame"></div>
+                <div class="result-kicker">你的靈魂天氣是——</div>
+                <h2 id="resultBreadName" class="result-bread-name">天氣名稱</h2>
+                <p id="resultResonance" class="result-resonance">「靈魂氣息短句」</p>
+                <div id="resultKeywords" class="result-keywords"></div>
+              </div>
+
+              <div id="resultHighlights" class="result-highlights" hidden></div>
+              <div id="resultStatsBox" class="result-stats-box" aria-label="靈魂氣象指標"></div>
+
+              <div class="result-essay-box">
+                <p id="resultEssayText"></p>
+              </div>
+
+              <div class="result-pair-grid">
+                <div class="pair-card is-partner">
+                  <div class="pair-label">🧥 今日穿搭／飲品建議</div>
+                  <div id="resultPartner" class="pair-text"></div>
+                </div>
+                <div class="pair-card is-nemesis">
+                  <div class="pair-label">🌤️ 最合拍的天氣</div>
+                  <div id="resultNemesis" class="pair-text"></div>
+                </div>
+              </div>
+
+              <div class="result-lucky-strip">
+                <strong>🌿 今日心靈小語：</strong><span id="resultLuckyItem"></span>
+              </div>
+
+              <div class="result-card-foot">
+                <span>bobamind.com/weather-soul-test</span>
+                <span>把今天的晴雨分享給懂你的人</span>
+              </div>
+            </article>
+
+            <div class="result-controls">
+              <div class="share-box">
+                <div class="share-box-title">下載高畫質 4:5 圖卡或分享到限動 / Threads</div>
+                <button id="downloadCardBtn" class="btn-editorial btn-rose download-card-btn" type="button">
+                  <span>📥 下載結果圖（IG 限動／貼文用）</span>
+                </button>
+                <button id="nativeShareBtn" class="btn-editorial btn-soft share-primary-btn" type="button">
+                  <span>📤 一鍵分享（IG / Threads / FB）</span>
+                </button>
+                <div class="share-platform-grid">
+                  <button id="shareIgBtn" class="plat-btn" type="button">📸 IG 限動圖卡</button>
+                  <button id="shareThreadsBtn" class="plat-btn" type="button">@ 發到 Threads</button>
+                  <button id="shareFbBtn" class="plat-btn" type="button">👍 分享到 FB</button>
+                </div>
+              </div>
+
+              <div class="result-secondary-actions">
+                <button id="retakeBtn" class="btn-editorial btn-soft" type="button">重新測驗</button>
+                <button id="copyLinkBtn" class="btn-editorial btn-soft" type="button">複製結果與連結</button>
+              </div>
+
+              <a class="btn-editorial btn-matcha other-tests-link" href="/">查看我的測評護照與大廳 →</a>
+            </div>
+
+            <div class="next-quizzes-box">
+              <div class="next-quizzes-head">
+                <span class="next-quizzes-title">✨ 接著測下一款</span>
+                <span class="next-quizzes-sub">收集你的 Boba Mind 護照印章</span>
+              </div>
+              <div id="nextQuizzesGrid" class="next-quizzes-grid"></div>
+            </div>
+
+            <p class="bookmark-note">喜歡 Boba Mind 嗎？把這個網站加入手機主畫面或書籤，隨時回來收集新的人格小卡 ♡</p>
+
+            <!-- 預留 Google AdSense 廣告版位：靈魂天氣測評結果頁下方 -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Design Note & 10-Weather Catalog -->
+    <section class="editorial-below-section" aria-label="測評設計說明與 10 種靈魂天氣圖鑑">
+      <div class="container">
+        <div class="editorial-intro-card">
+          <span class="eyebrow-pill is-matcha">DESIGN NOTE</span>
+          <h2>《你的靈魂是什麼天氣？》測評設計說明</h2>
+          <p>
+            這份測評結合了性格傾向（如內外向能量充電方式、直覺察覺或秩序偏好）與台灣人再熟悉不過的氣候體驗——像下班突然落下的午後雷陣雨、清晨五點微涼的山區薄霧，或是寒流來襲時意外珍貴的冬日暖陽。我們從五個情緒氣象維度來描繪你：
+          </p>
+          <div class="dimensions-pill-row">
+            <span class="dim-chip">☀️ 太陽社交電力</span>
+            <span class="dim-chip">💧 感性濕度共情</span>
+            <span class="dim-chip">📡 直覺氣象雷達</span>
+            <span class="dim-chip">🍃 清爽氣壓秩序</span>
+            <span class="dim-chip">💨 陣風跳脫隨性</span>
+          </div>
+          <p>
+            透過 12 道日常通勤、聚會收工、內耗與獨處情境題，測出屬於你此刻的天氣原型，並附上一組溫柔實用的「今日穿搭與飲品處方」，陪你好好照顧自己。
+          </p>
+        </div>
+
+        <div class="catalog-head">
+          <span class="eyebrow-pill is-rose">10 WEATHER SOULS</span>
+          <h2>10 種靈魂天氣圖鑑一覽</h2>
+          <p>無論今天是爽朗放晴的「秋高氣爽」，還是悄悄累積感觸的「綿綿春雨」，每一種天氣都有它迷人的樣子。</p>
+        </div>
+
+        <div id="breadCatalogGrid" class="catalog-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <strong>Boba Mind</strong>
+          <span>療癒系人格探索與日常趣味測評誌 · bobamind.com</span>
+        </div>
+        <nav class="footer-links" aria-label="頁尾導覽">
+          <a href="/bread-test">麵包心理測評</a>
+          <a href="/sweet-soup-test">甜湯曖昧測評</a>
+          <a href="/weather-soul-test">靈魂天氣測評</a>
+          <a href="/about">關於我們</a>
+          <a href="/privacy">隱私權政策</a>
+          <a href="/contact">聯絡我們</a>
+        </nav>
+      </div>
+      <div class="footer-note">
+        <span>本測評純屬娛樂趣味用途，不具任何科學或專業心理學依據，結果僅供博君一笑。</span>
+        <span>© 2026 Boba Mind. All rights reserved.</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toastNotice" class="toast-notice" role="status" aria-live="polite" hidden></div>
+
+  <script src="/js/site.js"></script>
+  <script src="/js/audio.js"></script>
+  <script src="/js/weather-soul-data.js"></script>
+  <script src="/js/passport.js"></script>
+  <script src="/js/quiz-engine.js"></script>
+  <script>
+    window.BobaQuizEngine.initBobaQuiz(window.BobaWeatherData.config);
+  </script>
+</body>
+</html>
