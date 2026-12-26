@@ -1,8 +1,14 @@
-/* Web Audio API 輕快烘焙音效系統（支援靜音切換） */
+/* Boba Mind - Web Audio API 輕快烘焙音效系統（支援手機端解鎖、iOS 靜音鍵相容與靜音切換） */
 window.BreadQuizAudio = (function () {
   const STORAGE_KEY = "what_bread_today_muted";
+  // Canonical 46-byte 1-sample silent PCM WAV to unlock iOS Playback audio channel on first touch
+  const SILENT_WAV = "data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQIAAAAAAA==";
+
   let ctx = null;
   let muted = false;
+  let unlocked = false;
+  let unlockPending = false;
+  let silentAudioEl = null;
 
   try {
     muted = localStorage.getItem(STORAGE_KEY) === "1";
@@ -10,33 +16,89 @@ window.BreadQuizAudio = (function () {
     muted = false;
   }
 
-  function ensureContext() {
+  function enablePlaybackSession() {
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+        navigator.audioSession.type = "playback";
+      }
+    } catch (e) {
+      // ignore on unsupported browsers
+    }
+  }
+
+  function playSilentMediaUnlock() {
+    if (unlocked || unlockPending || muted) return;
+    unlockPending = true;
+    try {
+      if (!silentAudioEl) {
+        silentAudioEl = new Audio(SILENT_WAV);
+        silentAudioEl.setAttribute("playsinline", "");
+        silentAudioEl.volume = 0.01;
+      }
+      const p = silentAudioEl.play();
+      if (p && typeof p.then === "function") {
+        p.then(() => {
+          unlocked = true;
+          unlockPending = false;
+          try {
+            silentAudioEl.pause();
+            silentAudioEl.currentTime = 0;
+          } catch (e) {}
+        }).catch(() => {
+          unlockPending = false;
+        });
+      } else {
+        unlockPending = false;
+      }
+    } catch (e) {
+      unlockPending = false;
+    }
+  }
+
+  function createOrGetContext() {
     if (muted) return null;
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return null;
+    enablePlaybackSession();
     if (!ctx) {
       ctx = new AudioCtx();
-    }
-    if (ctx.state === "suspended") {
-      ctx.resume().catch(() => {});
     }
     return ctx;
   }
 
-  function playTone(freq, duration, options) {
-    const audioCtx = ensureContext();
+  function unlockOnGesture() {
+    if (muted) return;
+    enablePlaybackSession();
+    playSilentMediaUnlock();
+    const audioCtx = createOrGetContext();
     if (!audioCtx) return;
 
-    const opts = Object.assign(
-      {
-        type: "triangle",
-        volume: 0.14,
-        delay: 0,
-        endFreq: null
-      },
-      options || {}
-    );
+    if (audioCtx.state !== "running") {
+      audioCtx.resume().catch(() => {});
+    }
+    try {
+      const buf = audioCtx.createBuffer(1, 1, 22050);
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      src.connect(audioCtx.destination);
+      src.start(0);
+    } catch (e) {
+      // ignore
+    }
+  }
 
+  ["touchstart", "pointerdown", "click", "keydown"].forEach((evt) => {
+    window.addEventListener(evt, unlockOnGesture, { capture: true, passive: true });
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && ctx && !muted && ctx.state !== "running") {
+      enablePlaybackSession();
+      ctx.resume().catch(() => {});
+    }
+  });
+
+  function scheduleNote(audioCtx, freq, duration, opts) {
     const startTime = audioCtx.currentTime + opts.delay;
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
@@ -55,45 +117,79 @@ window.BreadQuizAudio = (function () {
     gain.connect(audioCtx.destination);
 
     osc.start(startTime);
-    osc.stop(startTime + duration + 0.02);
+    osc.stop(startTime + duration + 0.025);
+  }
+
+  function playTone(freq, duration, options) {
+    if (muted) return;
+    const audioCtx = createOrGetContext();
+    if (!audioCtx) return;
+
+    const opts = Object.assign(
+      {
+        type: "triangle",
+        volume: 0.24,
+        delay: 0,
+        endFreq: null
+      },
+      options || {}
+    );
+
+    if (audioCtx.state === "running") {
+      scheduleNote(audioCtx, freq, duration, opts);
+      return;
+    }
+
+    audioCtx
+      .resume()
+      .then(() => {
+        if (!muted && audioCtx.state === "running") {
+          scheduleNote(audioCtx, freq, duration, opts);
+        }
+      })
+      .catch(() => {});
   }
 
   function playStart() {
-    playTone(523.25, 0.11, { type: "triangle", volume: 0.15, delay: 0 });
-    playTone(659.25, 0.11, { type: "triangle", volume: 0.15, delay: 0.07 });
-    playTone(783.99, 0.18, { type: "triangle", volume: 0.16, delay: 0.14 });
+    unlockOnGesture();
+    playTone(523.25, 0.12, { type: "triangle", volume: 0.26, delay: 0 });
+    playTone(659.25, 0.12, { type: "triangle", volume: 0.26, delay: 0.07 });
+    playTone(783.99, 0.19, { type: "triangle", volume: 0.28, delay: 0.14 });
   }
 
   function playSelect(optionIdx) {
-    const pitches = [440, 493.88, 523.25, 587.33];
-    const base = pitches[optionIdx % pitches.length] || 493.88;
-    playTone(base, 0.09, { type: "sine", volume: 0.14, endFreq: base * 1.18 });
+    unlockOnGesture();
+    const pitches = [493.88, 523.25, 587.33, 659.25];
+    const base = pitches[optionIdx % pitches.length] || 523.25;
+    playTone(base, 0.1, { type: "triangle", volume: 0.25, endFreq: base * 1.18 });
   }
 
   function playBack() {
-    playTone(440, 0.07, { type: "sine", volume: 0.1, delay: 0 });
-    playTone(349.23, 0.1, { type: "sine", volume: 0.1, delay: 0.05 });
+    unlockOnGesture();
+    playTone(440, 0.08, { type: "triangle", volume: 0.2, delay: 0 });
+    playTone(349.23, 0.11, { type: "triangle", volume: 0.2, delay: 0.05 });
   }
 
   function playTick() {
-    playTone(880, 0.045, { type: "square", volume: 0.045 });
+    playTone(880, 0.05, { type: "triangle", volume: 0.12 });
   }
 
   function playOvenDing() {
-    playTone(1046.5, 0.45, { type: "sine", volume: 0.16, delay: 0 });
-    playTone(2093.0, 0.35, { type: "sine", volume: 0.07, delay: 0 });
+    playTone(1046.5, 0.45, { type: "sine", volume: 0.28, delay: 0 });
+    playTone(2093.0, 0.35, { type: "sine", volume: 0.14, delay: 0 });
   }
 
   function playResultFanfare() {
-    playTone(523.25, 0.12, { type: "triangle", volume: 0.15, delay: 0.08 });
-    playTone(659.25, 0.12, { type: "triangle", volume: 0.15, delay: 0.17 });
-    playTone(783.99, 0.12, { type: "triangle", volume: 0.16, delay: 0.26 });
-    playTone(1046.5, 0.28, { type: "triangle", volume: 0.18, delay: 0.35 });
+    playTone(523.25, 0.13, { type: "triangle", volume: 0.26, delay: 0.08 });
+    playTone(659.25, 0.13, { type: "triangle", volume: 0.26, delay: 0.17 });
+    playTone(783.99, 0.13, { type: "triangle", volume: 0.28, delay: 0.26 });
+    playTone(1046.5, 0.3, { type: "triangle", volume: 0.3, delay: 0.35 });
   }
 
   function playCopy() {
-    playTone(783.99, 0.08, { type: "sine", volume: 0.12, delay: 0 });
-    playTone(987.77, 0.14, { type: "sine", volume: 0.13, delay: 0.07 });
+    unlockOnGesture();
+    playTone(783.99, 0.09, { type: "triangle", volume: 0.22, delay: 0 });
+    playTone(987.77, 0.15, { type: "triangle", volume: 0.24, delay: 0.07 });
   }
 
   function isMuted() {
@@ -108,7 +204,8 @@ window.BreadQuizAudio = (function () {
       // ignore storage failure
     }
     if (!muted) {
-      playTone(659.25, 0.09, { type: "triangle", volume: 0.13 });
+      unlockOnGesture();
+      playTone(659.25, 0.11, { type: "triangle", volume: 0.25 });
     }
     return muted;
   }
