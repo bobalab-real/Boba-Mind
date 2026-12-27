@@ -4,6 +4,7 @@
 
   const STORAGE_KEY = "bobamind_passport_v1";
   const LEGACY_STORAGE_KEY = "bobalab_passport_v1";
+  const GAME_READ_DEFENSE_KEY = "bobamind_read_defense_best_v1";
 
   const QUIZ_SLOTS = [
     {
@@ -62,16 +63,28 @@
     refreshAllPassportViews();
   }
 
+  function loadGameBest() {
+    try {
+      const raw = localStorage.getItem(GAME_READ_DEFENSE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
   function resetPassport() {
     try {
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(LEGACY_STORAGE_KEY);
+      localStorage.removeItem(GAME_READ_DEFENSE_KEY);
     } catch (e) {
       // ignore
     }
     refreshAllPassportViews();
     if (window.BobaSite) {
-      window.BobaSite.showToast("已重設護照收集紀錄，隨時都能重新收集 ♡");
+      window.BobaSite.showToast("已重設護照與遊戲成就紀錄，隨時都能重新收集 ♡");
     }
   }
 
@@ -203,6 +216,40 @@
     });
     container.appendChild(grid);
 
+    const gameBest = loadGameBest();
+    const gamePlayed = Boolean(gameBest && typeof gameBest.gamesPlayed === "number" && gameBest.gamesPlayed > 0);
+    const rankSvg =
+      gamePlayed && window.BobaCatalog && window.BobaCatalog.GAME_RANK_SVGS
+        ? window.BobaCatalog.GAME_RANK_SVGS[gameBest.bestRankId || "dead-pro"]
+        : null;
+    const gameBlock = document.createElement("div");
+    gameBlock.className = "passport-game-block";
+    gameBlock.innerHTML = `
+      <div class="passport-game-head">
+        <span class="passport-game-kicker">🎮 解壓小遊戲成就徽章</span>
+        <span class="passport-status ${gamePlayed ? "is-done" : ""}">${gamePlayed ? "已解鎖稱號" : "尚未挑戰"}</span>
+      </div>
+      <div class="passport-slot ${gamePlayed ? "is-unlocked" : "is-locked"} is-compact">
+        <div class="passport-slot-top">
+          <span class="passport-issue">GAME 01 · 已讀亂回防禦戰</span>
+          <span class="passport-status ${gamePlayed ? "is-done" : ""}">${gamePlayed ? `最高 ${gameBest.bestWaves} 波` : "30 秒開玩"}</span>
+        </div>
+        <div class="passport-slot-body">
+          <div class="passport-thumb passport-game-emoji" aria-hidden="true">${rankSvg || (gamePlayed ? (gameBest.bestBadgeEmoji || "🛡️") : "📱")}</div>
+          <div class="passport-info">
+            ${
+              gamePlayed
+                ? `<div class="passport-result-name">${gameBest.bestTitle}</div>
+                   <div class="passport-result-quote">擋下最高 ${gameBest.bestWaves} 波訊息 ・ 最高連擊 ${gameBest.bestCombo} Combo</div>`
+                : `<div class="passport-empty-label">還沒在奪命連環訊下測試社交續命力</div>`
+            }
+          </div>
+        </div>
+        <a class="passport-link ${gamePlayed ? "is-revisit" : "is-unlock"}" href="/games/read-defense">${gamePlayed ? "再戰刷新紀錄 →" : "前往挑戰 →"}</a>
+      </div>
+    `;
+    container.appendChild(gameBlock);
+
     const foot = document.createElement("div");
     foot.className = "passport-foot";
     foot.innerHTML = `<span class="passport-note">資料僅保存於你的瀏覽器裝置內（無需登入）</span>`;
@@ -211,7 +258,7 @@
     resetBtn.type = "button";
     resetBtn.className = "passport-reset-btn";
     resetBtn.textContent = "重設紀錄";
-    resetBtn.disabled = count === 0;
+    resetBtn.disabled = count === 0 && !gamePlayed;
     resetBtn.addEventListener("click", resetPassport);
 
     foot.appendChild(resetBtn);
@@ -297,6 +344,7 @@
   window.BobaPassport = {
     saveEntry,
     loadPassport,
+    loadGameBest,
     resetPassport,
     openPassportModal,
     refreshAllPassportViews,

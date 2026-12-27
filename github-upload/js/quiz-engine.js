@@ -219,6 +219,7 @@
   }
 
   function initBobaQuiz(config) {
+    const ShareKit = window.BobaShareKit;
     const AudioFX = window.BreadQuizAudio;
     const questions = config.questions;
     const results = config.results;
@@ -500,8 +501,6 @@
       const item = findClosestResult(scores);
       state.lastScores = scores;
       state.lastResult = item;
-      state.cachedCardBlob = null;
-      state.cachedCardDataUrl = null;
 
       // 自動紀錄進 Boba Mind 測評護照
       if (window.BobaPassport && config.quizKey) {
@@ -518,17 +517,7 @@
       renderNextQuizzes();
       switchView("result");
       if (AudioFX) AudioFX.playResultFanfare();
-
-      generate4x5CardBlob(item, scores)
-        .then(async (blob) => {
-          if (!blob || !state.lastResult || state.lastResult.id !== item.id) return;
-          state.cachedCardBlob = blob;
-          const dataUrl = await blobToDataUrl(blob);
-          if (state.lastResult && state.lastResult.id === item.id) {
-            state.cachedCardDataUrl = dataUrl;
-          }
-        })
-        .catch(() => {});
+      if (shareCtrl) shareCtrl.precache();
     }
 
     function renderResult(item, scores) {
@@ -661,52 +650,13 @@
       return config.buildSocialText(item, getPlayQuizUrl(), state.lastScores, calcPct);
     }
 
-    function drawRoundRect(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.lineTo(x + w - r, y);
-      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-      ctx.lineTo(x + w, y + h - r);
-      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-      ctx.lineTo(x + r, y + h);
-      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-      ctx.lineTo(x, y + r);
-      ctx.quadraticCurveTo(x, y, x + r, y);
-      ctx.closePath();
-    }
-
-    function wrapLines(ctx, text, maxWidth) {
-      const noStartPunct = /^[），。！？、：；」』),.!?]/;
-      const lines = [];
-      let current = "";
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        const test = current + ch;
-        if (ctx.measureText(test).width > maxWidth && current.length > 0 && !noStartPunct.test(ch)) {
-          lines.push(current);
-          current = ch;
-        } else {
-          current = test;
-        }
-      }
-      if (current) lines.push(current);
-      return lines;
-    }
-
-    function loadSvgAsImage(svgMarkup) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = reject;
-        img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgMarkup);
-      });
-    }
-
     function shortCardText(text) {
       return String(text || "").split("（")[0].trim();
     }
 
     async function generate4x5CardBlob(item, scores) {
+      const drawRoundRect = ShareKit.drawRoundRect;
+      const wrapLines = ShareKit.wrapLines;
       const W = 1080;
       const H = 1350;
       const canvas = document.createElement("canvas");
@@ -715,9 +665,9 @@
       const ctx = canvas.getContext("2d");
 
       const theme = getThemeForResult(item);
-      const COCOA = "#433229";
-      const LATTE = "#7D675B";
-      const FONT = '"Zen Maru Gothic", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+      const COCOA = ShareKit.COCOA;
+      const LATTE = ShareKit.LATTE;
+      const FONT = ShareKit.FONT;
       const quoteStr = item.quote || item.resonanceQuote || "";
 
       ctx.fillStyle = theme.canvasBg;
@@ -773,7 +723,7 @@
       ctx.stroke();
 
       try {
-        const svgImg = await loadSvgAsImage(getSvg(item.id));
+        const svgImg = await ShareKit.loadSvgAsImage(getSvg(item.id));
         ctx.drawImage(svgImg, ax + 22, ay + 22, 244, 244);
       } catch (e) {}
 
@@ -901,474 +851,42 @@
         });
       });
 
-      // Bottom Scannable QR Code Strip (left: domain & scan prompt, right: crisp ISO QR Code)
-      const fy = py + 114;
-      const fh = 96;
-      const qrBoxSize = 96;
-      const qrBoxX = cx + cw - 56 - qrBoxSize;
-      const shareUrl = getPlayQuizUrl();
-      const qrMatrix = window.BobaQR ? window.BobaQR.makeMatrix(shareUrl) : null;
-
-      ctx.textAlign = "left";
-      ctx.fillStyle = COCOA;
-      ctx.font = `700 20px ${FONT}`;
-      ctx.fillText("長按或掃描 QR Code 立即來測", cx + 60, fy + 33);
-
-      ctx.fillStyle = "#8C7669";
-      ctx.font = `500 17px ${FONT}`;
-      ctx.fillText(config.footerDomainLabel, cx + 60, fy + 64);
-
-      if (qrMatrix) {
-        drawRoundRect(ctx, qrBoxX, fy + (fh - qrBoxSize) / 2, qrBoxSize, qrBoxSize, 12);
-        ctx.fillStyle = "#FFFFFF";
-        ctx.fill();
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = theme.cardBorder;
-        ctx.stroke();
-
-        const n = qrMatrix.length;
-        const innerPad = 8;
-        const drawArea = qrBoxSize - innerPad * 2;
-        const mod = drawArea / n;
-        ctx.fillStyle = COCOA;
-        for (let r = 0; r < n; r++) {
-          for (let c = 0; c < n; c++) {
-            if (qrMatrix[r][c]) {
-              const rx = qrBoxX + innerPad + c * mod;
-              const ry = fy + (fh - qrBoxSize) / 2 + innerPad + r * mod;
-              ctx.fillRect(rx, ry, mod + 0.25, mod + 0.25);
-            }
-          }
-        }
-      }
+      // Bottom Scannable QR Code Strip (shared helper)
+      ShareKit.drawQrStrip(ctx, {
+        cardX: cx,
+        cardWidth: cw,
+        y: py + 114,
+        height: 96,
+        shareUrl: getPlayQuizUrl(),
+        titleText: "長按或掃描 QR Code 立即來測",
+        subText: config.footerDomainLabel,
+        borderColor: theme.cardBorder
+      });
 
       return new Promise((resolve) => {
         canvas.toBlob((blob) => resolve(blob), "image/png");
       });
     }
 
-    function downloadBlob(blob, filename) {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-    }
-
-    function blobToDataUrl(blob) {
-      return new Promise((resolve) => {
-        if (!blob) return resolve(null);
-        const reader = new FileReader();
-        reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : null);
-        reader.onerror = () => resolve(null);
-        reader.readAsDataURL(blob);
-      });
-    }
-
-    function getDeviceEnv() {
-      const ua = navigator.userAgent || "";
-      const isIOS =
-        /iPhone|iPad|iPod/i.test(ua) ||
-        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-      const isAndroid = /Android/i.test(ua);
-      const isInApp = /Instagram|Barcelona|Threads|Line|FBAN|FBAV|MicroMessenger|BytedanceWebview|musical_ly|TikTok/i.test(ua);
-      return { isIOS, isAndroid, isMobile: isIOS || isAndroid, isInApp };
-    }
-
-    function canSharePngFiles() {
-      if (!navigator.share || typeof File === "undefined" || !navigator.canShare) return false;
-      try {
-        return navigator.canShare({ files: [new File([""], "card.png", { type: "image/png" })] });
-      } catch (e) {
-        return false;
-      }
-    }
-
-    async function tryShareCardFile(blob, filename, title, text) {
-      if (!blob || !canSharePngFiles()) return "unsupported";
-      try {
-        const file = new File([blob], filename, { type: "image/png" });
-        const payload = text ? { title, text, files: [file] } : { title, files: [file] };
-        await navigator.share(payload);
-        return "shared";
-      } catch (err) {
-        if (err && err.name === "AbortError") return "aborted";
-        return "unsupported";
-      }
-    }
-
-    function wireModalClose(modal, closeBtnId, closeFn) {
-      const closeBtn = document.getElementById(closeBtnId);
-      if (closeBtn) closeBtn.addEventListener("click", closeFn);
-      modal.addEventListener("click", (e) => {
-        if (e.target === modal) closeFn();
-      });
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && !modal.hidden) closeFn();
-      });
-    }
-
-    function closeSavePhotoModal() {
-      const modal = document.getElementById("savePhotoModal");
-      if (modal) modal.hidden = true;
-    }
-
-    function ensureSavePhotoModal() {
-      if (document.getElementById("savePhotoModal")) return;
-      const modal = document.createElement("div");
-      modal.id = "savePhotoModal";
-      modal.className = "passport-modal-backdrop";
-      modal.setAttribute("role", "dialog");
-      modal.setAttribute("aria-modal", "true");
-      modal.setAttribute("aria-label", "長按儲存結果圖片到手機相簿");
-      modal.hidden = true;
-
-      modal.innerHTML = `
-        <div class="ig-modal-sheet">
-          <button id="closeSavePhotoBtn" class="passport-modal-close" type="button" aria-label="關閉視窗">✕</button>
-          <span class="eyebrow-pill is-rose">SAVE TO PHOTOS</span>
-          <h3 class="ig-modal-title">長按圖片直接存進手機相簿</h3>
-          <p class="ig-modal-sub">手機網頁無法靜默寫入系統相簿，但這招在 <strong>iPhone / Android / IG / LINE</strong> 內都能直接存入相簿！</p>
-          <div class="save-photo-tip">👆 長按下方圖卡 → 選「儲存到照片 / 儲存圖片」</div>
-          <div class="save-photo-wrap">
-            <img id="savePhotoImg" class="save-photo-img" alt="專屬 4:5 測評結果圖卡" />
-          </div>
-          <button id="savePhotoNativeBtn" class="btn-editorial btn-rose ig-direct-btn" type="button" hidden>
-            <span>📤 呼叫手機「儲存影像 / 分享」</span>
-          </button>
-          <button id="savePhotoDownloadBtn" class="btn-editorial btn-soft" style="width:100%;" type="button">
-            <span>⬇️ 下載 PNG 檔案</span>
-          </button>
-        </div>
-      `;
-      document.body.appendChild(modal);
-      wireModalClose(modal, "closeSavePhotoBtn", closeSavePhotoModal);
-
-      document.getElementById("savePhotoNativeBtn").addEventListener("click", async () => {
-        if (!state.cachedCardBlob || !state.lastResult) return;
-        const item = state.lastResult;
-        const res = await tryShareCardFile(state.cachedCardBlob, `${config.filePrefix}-${item.id}.png`, `${item.name}｜Boba Mind`);
-        if (res === "shared") {
-          showToast("點選選單內的「儲存影像」就會直接進相簿囉 📸");
-        } else if (res === "unsupported") {
-          showToast("目前瀏覽器不支援系統分享，請直接長按上方圖片儲存即可！");
-        }
-      });
-
-      document.getElementById("savePhotoDownloadBtn").addEventListener("click", () => {
-        if (!state.cachedCardBlob || !state.lastResult) return;
-        downloadBlob(state.cachedCardBlob, `${config.filePrefix}-${state.lastResult.id}.png`);
-        showToast("已觸發 PNG 檔案下載！");
-      });
-    }
-
-    async function openSavePhotoModal(blob, dataUrl) {
-      ensureSavePhotoModal();
-      const imgEl = document.getElementById("savePhotoImg");
-      const finalUrl = dataUrl || (await blobToDataUrl(blob));
-      if (finalUrl && imgEl) {
-        state.cachedCardDataUrl = finalUrl;
-        imgEl.src = finalUrl;
-      } else if (blob && imgEl) {
-        if (state.cachedCardUrl) URL.revokeObjectURL(state.cachedCardUrl);
-        state.cachedCardUrl = URL.createObjectURL(blob);
-        imgEl.src = state.cachedCardUrl;
-      }
-      const nativeBtn = document.getElementById("savePhotoNativeBtn");
-      const env = getDeviceEnv();
-      if (nativeBtn) {
-        nativeBtn.hidden = !(env.isMobile && canSharePngFiles());
-      }
-      const modal = document.getElementById("savePhotoModal");
-      if (modal) modal.hidden = false;
-    }
-
-    function closeIgShareModal() {
-      const modal = document.getElementById("igShareModal");
-      if (modal) modal.hidden = true;
-    }
-
-    function ensureIgShareModal() {
-      if (document.getElementById("igShareModal")) return;
-      const modal = document.createElement("div");
-      modal.id = "igShareModal";
-      modal.className = "passport-modal-backdrop";
-      modal.setAttribute("role", "dialog");
-      modal.setAttribute("aria-modal", "true");
-      modal.setAttribute("aria-label", "分享結果至 Instagram");
-      modal.hidden = true;
-
-      modal.innerHTML = `
-        <div class="ig-modal-sheet">
-          <button id="closeIgModalBtn" class="passport-modal-close" type="button" aria-label="關閉視窗">✕</button>
-          <span class="eyebrow-pill is-rose">INSTAGRAM SHARE</span>
-          <h3 class="ig-modal-title">分享到 IG 限動 / 貼文</h3>
-          <p class="ig-modal-sub">圖卡右下角已附上專屬 <strong>QR Code</strong>！若要加上可點擊連結，請點下方複製「<strong>純網址</strong>」，進 IG 限動點貼紙 ➕ → 選「<strong>連結</strong>」貼上即可（連結貼紙只能貼純網址喔）。</p>
-          <div class="ig-preview-wrap">
-            <img id="igPreviewImg" alt="4:5 分享結果圖卡預覽" />
-          </div>
-          <div id="igPureUrlBox" class="ig-url-chip" title="測驗結果純網址"></div>
-          <button id="igModalCopyUrlBtn" class="btn-editorial btn-matcha ig-url-copy-btn" type="button">
-            <span>🔗 複製純網址（貼 IG 連結貼紙用）</span>
-          </button>
-          <a id="igDirectLink" class="btn-editorial btn-rose ig-direct-btn" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">
-            <span>前往 Instagram 發布限動 / 貼文 →</span>
-          </a>
-          <div class="ig-modal-actions">
-            <button id="igModalDownloadBtn" class="btn-editorial btn-soft" type="button">儲存 4:5 圖卡</button>
-            <button id="igModalCopyBtn" class="btn-editorial btn-soft" type="button">複製完整文案</button>
-          </div>
-        </div>
-      `;
-      document.body.appendChild(modal);
-      wireModalClose(modal, "closeIgModalBtn", closeIgShareModal);
-      document.getElementById("igModalCopyUrlBtn").addEventListener("click", () => {
-        if (!state.lastResult) return;
-        const pureUrl = getPlayQuizUrl();
-        if (AudioFX) AudioFX.playCopy();
-        if (window.BobaSite) {
-          window.BobaSite.copyTextSyncFirst(pureUrl).then((ok) => {
-            if (ok) {
-              const btn = document.getElementById("igModalCopyUrlBtn");
-              if (btn) {
-                const span = btn.querySelector("span");
-                if (span) {
-                  span.textContent = "已複製純網址 ✓（可貼 IG 連結貼紙）";
-                  setTimeout(() => {
-                    span.textContent = "🔗 複製純網址（貼 IG 連結貼紙用）";
-                  }, 2000);
-                }
-              }
-              showToast("已複製純網址！進 IG 點『連結貼紙』貼上即可 🔗");
-            } else {
-              showToast("複製失敗，請長按上方網址手動複製");
-            }
-          });
-        }
-      });
-      document.getElementById("igModalDownloadBtn").addEventListener("click", () => {
-        if (state.cachedCardBlob && state.lastResult) {
-          saveCardSmart(state.cachedCardBlob, true);
-        }
-      });
-      document.getElementById("igModalCopyBtn").addEventListener("click", () => {
-        if (!state.lastResult) return;
-        const txt = buildSocialText(state.lastResult);
-        if (window.BobaSite) {
-          window.BobaSite.copyTextSyncFirst(txt).then((ok) => {
-            showToast(ok ? "已複製 IG 文案與標籤！前往貼上即可 ✨" : "複製失敗，請手動長按複製");
-          });
-        }
-      });
-    }
-
-    function openIgShareModal(blob) {
-      ensureIgShareModal();
-      const urlChip = document.getElementById("igPureUrlBox");
-      if (urlChip) {
-        urlChip.textContent = getPlayQuizUrl();
-      }
-      const imgEl = document.getElementById("igPreviewImg");
-      if (blob && imgEl) {
-        if (state.cachedCardDataUrl) {
-          imgEl.src = state.cachedCardDataUrl;
-        } else {
-          if (state.cachedCardUrl) {
-            URL.revokeObjectURL(state.cachedCardUrl);
-          }
-          state.cachedCardUrl = URL.createObjectURL(blob);
-          imgEl.src = state.cachedCardUrl;
-          blobToDataUrl(blob).then((u) => {
-            if (u) {
-              state.cachedCardDataUrl = u;
-              imgEl.src = u;
-            }
-          });
-        }
-      }
-      const modal = document.getElementById("igShareModal");
-      if (modal) modal.hidden = false;
-    }
-
-    async function saveCardSmart(cachedBlob, hasGesture) {
-      const item = state.lastResult;
-      if (!item || !cachedBlob) return;
-      const filename = `${config.filePrefix}-${item.id}.png`;
-      const title = `${item.name}｜Boba Mind`;
-      const env = getDeviceEnv();
-
-      if (env.isInApp) {
-        closeIgShareModal();
-        await openSavePhotoModal(cachedBlob, state.cachedCardDataUrl);
-        showToast("在 App 內請直接長按上方圖片 → 儲存到照片 📸");
-        return;
-      }
-
-      if (env.isIOS) {
-        if (hasGesture && canSharePngFiles()) {
-          const res = await tryShareCardFile(cachedBlob, filename, title);
-          if (res === "shared") {
-            showToast("點選選單內的「儲存影像」就會直接進 iPhone 相簿囉 📸");
-            return;
-          }
-          if (res === "aborted") return;
-        }
-        closeIgShareModal();
-        await openSavePhotoModal(cachedBlob, state.cachedCardDataUrl);
-        showToast("長按上方圖卡 1 秒，即可直接存進 iPhone 相簿 📸");
-        return;
-      }
-
-      downloadBlob(cachedBlob, filename);
-      showToast(
-        env.isAndroid
-          ? "已存好 4:5 結果圖卡！請到手機「相簿／下載」查看 📸"
-          : "已下載高畫質 4:5 結果圖！快發 IG 限動或貼文吧 📸"
-      );
-    }
-
-    async function downloadResultCard() {
-      if (!state.lastResult) return;
-      const item = state.lastResult;
-      if (AudioFX) AudioFX.playCopy();
-
-      if (state.cachedCardBlob) {
-        await saveCardSmart(state.cachedCardBlob, true);
-        return;
-      }
-
-      if (els.downloadCardBtn) {
-        els.downloadCardBtn.disabled = true;
-      }
-      try {
-        const blob = await generate4x5CardBlob(item, state.lastScores);
-        if (blob) {
-          state.cachedCardBlob = blob;
-          state.cachedCardDataUrl = await blobToDataUrl(blob);
-          await saveCardSmart(blob, false);
-        } else {
-          showToast("圖卡產出失敗，請直接手機截圖上方結果卡！");
-        }
-      } catch (e) {
-        showToast("圖卡產出失敗，請直接手機截圖上方結果卡！");
-      } finally {
-        if (els.downloadCardBtn) {
-          els.downloadCardBtn.disabled = false;
-        }
-      }
-    }
-
-    async function shareNative() {
-      if (!state.lastResult) return;
-      const item = state.lastResult;
-      const text = buildSocialText(item);
-      if (AudioFX) AudioFX.playCopy();
-
-      const copied = window.BobaSite ? window.BobaSite.copyTextSyncNow(text) : false;
-      const cached = state.cachedCardBlob;
-
-      if (cached) {
-        const res = await tryShareCardFile(cached, `${config.filePrefix}-${item.id}.png`, `${item.name}｜Boba Mind`, text);
-        if (res === "shared" || res === "aborted") return;
-      }
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: `${item.name}｜Boba Mind`, text, url: getPlayQuizUrl() });
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-        }
-      }
-
-      const blob = cached || (await generate4x5CardBlob(item, state.lastScores).catch(() => null));
-      if (blob) {
-        state.cachedCardBlob = blob;
-        if (!state.cachedCardDataUrl) state.cachedCardDataUrl = await blobToDataUrl(blob);
-        downloadBlob(blob, `${config.filePrefix}-${item.id}.png`);
-        openIgShareModal(blob);
-        showToast("已存好 4:5 圖卡並複製文案！");
-      } else if (copied) {
-        showToast("已複製！可以直接貼到 LINE 或 Threads 囉");
-      }
-    }
-
-    async function shareIg() {
-      if (!state.lastResult) return;
-      const item = state.lastResult;
-      const text = buildSocialText(item);
-      if (AudioFX) AudioFX.playCopy();
-
-      // 先同步複製文案，保留行動裝置 navigator.share 的使用者手勢權限
-      if (window.BobaSite) window.BobaSite.copyTextSyncNow(text);
-
-      const env = getDeviceEnv();
-      const cached = state.cachedCardBlob;
-
-      if (env.isMobile && !env.isInApp && cached) {
-        const res = await tryShareCardFile(cached, `${config.filePrefix}-${item.id}.png`, `${item.name}｜Boba Mind`, text);
-        if (res === "shared" || res === "aborted") return;
-      }
-
-      const blob = cached || (await generate4x5CardBlob(item, state.lastScores).catch(() => null));
-      if (blob) {
-        state.cachedCardBlob = blob;
-        if (!state.cachedCardDataUrl) state.cachedCardDataUrl = await blobToDataUrl(blob);
-        if (!env.isIOS && !env.isInApp) {
-          downloadBlob(blob, `${config.filePrefix}-${item.id}.png`);
-        }
-        openIgShareModal(blob);
-        showToast(
-          env.isIOS || env.isInApp
-            ? "已複製文案！可長按圖卡存相簿，並複製純網址加進 IG 連結貼紙 ✨"
-            : "已下載 4:5 圖卡並複製文案，點按鈕即可前往 IG！"
-        );
-      } else {
-        openIgShareModal(null);
-        showToast("已複製文案！截圖上方卡片即可前往 IG 分享");
-      }
-    }
-
-    function shareThreads() {
-      if (!state.lastResult) return;
-      const text = buildSocialText(state.lastResult);
-      if (AudioFX) AudioFX.playCopy();
-      if (window.BobaSite) window.BobaSite.copyTextSyncNow(text);
-      window.open(`https://www.threads.net/intent/post?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
-      showToast("已複製！可以直接貼到 LINE 或 Threads 囉");
-    }
-
-    function shareFb() {
-      if (!state.lastResult) return;
-      const text = buildSocialText(state.lastResult);
-      if (AudioFX) AudioFX.playCopy();
-      if (window.BobaSite) window.BobaSite.copyTextSyncNow(text);
-      const shareUrl = getPlayQuizUrl();
-      const host = window.location.hostname || "";
-      if (shareUrl.startsWith("http") && host !== "localhost" && host !== "127.0.0.1") {
-        window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
-      } else {
-        window.open("https://www.facebook.com/", "_blank", "noopener,noreferrer");
-      }
-      showToast("已複製分享文案，在 Facebook 貼上即可分享！");
-    }
-
-    function copyQuizLink() {
-      const item = state.lastResult;
-      const quizUrl = getPlayQuizUrl();
-      const shareText = item
-        ? `${config.buildLinkCopyText(item)} 你呢？來測測看 👉 ${quizUrl}`
-        : quizUrl;
-
-      if (AudioFX) AudioFX.playCopy();
-      if (window.BobaSite) {
-        window.BobaSite.copyTextSyncFirst(shareText).then((ok) => {
-          showToast(ok ? "已複製！可以直接貼到 LINE 或 Threads 囉" : "複製失敗，請複製網址列分享");
-        });
-      }
-    }
+    const shareCtrl = ShareKit
+      ? ShareKit.createShareController({
+          els,
+          getPayload: () => {
+            const item = state.lastResult;
+            if (!item) return null;
+            const playUrl = getPlayQuizUrl();
+            const socialText = buildSocialText(item);
+            return {
+              filename: `${config.filePrefix}-${item.id}.png`,
+              title: `${item.name}｜Boba Mind`,
+              playUrl,
+              socialText,
+              copyLinkText: `${config.buildLinkCopyText(item)} 你呢？來測測看 👉 ${playUrl}`
+            };
+          },
+          generateBlob: () => generate4x5CardBlob(state.lastResult, state.lastScores)
+        })
+      : null;
 
     function renderCatalog() {
       if (!els.catalogGrid) return;
@@ -1426,20 +944,20 @@
           syncSoundBtn();
         });
       }
-      els.startQuizBtn.addEventListener("click", startQuiz);
-      els.retakeBtn.addEventListener("click", startQuiz);
+      els.startQuizBtn.addEventListener("click", () => {
+        if (shareCtrl) shareCtrl.resetCache();
+        startQuiz();
+      });
+      els.retakeBtn.addEventListener("click", () => {
+        if (shareCtrl) shareCtrl.resetCache();
+        startQuiz();
+      });
       els.prevQuestionBtn.addEventListener("click", () => {
         if (state.isTransitioning || state.currentIndex === 0) return;
         if (AudioFX) AudioFX.playBack();
         state.currentIndex -= 1;
         renderQuestion();
       });
-      if (els.downloadCardBtn) els.downloadCardBtn.addEventListener("click", downloadResultCard);
-      els.nativeShareBtn.addEventListener("click", shareNative);
-      els.shareIgBtn.addEventListener("click", shareIg);
-      els.shareThreadsBtn.addEventListener("click", shareThreads);
-      els.shareFbBtn.addEventListener("click", shareFb);
-      els.copyLinkBtn.addEventListener("click", copyQuizLink);
     }
 
     init();

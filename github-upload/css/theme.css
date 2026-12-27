@@ -222,6 +222,12 @@ svg {
   color: #8F4A4D;
 }
 
+.eyebrow-pill.is-muted {
+  background: var(--surface-apricot);
+  border-color: var(--border-strong);
+  color: var(--ink-muted);
+}
+
 .btn-editorial {
   display: inline-flex;
   align-items: center;
@@ -431,6 +437,183 @@ main {
 
 .quiz-cover.is-matcha {
   background: var(--accent-matcha-soft);
+}
+
+.quiz-cover.is-rose {
+  background: var(--accent-rose-soft);
+}
+
+.quiz-cover.is-muted {
+  background: #F4EFE7;
+  filter: grayscale(0.35);
+  opacity: 0.85;
+}
+
+.game-card-record {
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--accent-matcha-soft);
+  color: #425A2E;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* ==================== TWO MAIN HUB CARDS (HOME) ==================== */
+.hubs-section {
+  padding: 8px 0 30px;
+}
+
+.hubs-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 22px;
+}
+
+.hub-card {
+  background: var(--surface-card);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-soft);
+  padding: 28px 26px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 0.22s var(--ease-editorial), box-shadow 0.22s ease, border-color 0.2s ease;
+}
+
+.hub-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--border-strong);
+}
+
+.hub-card.is-tests {
+  background: linear-gradient(180deg, #FFFDF9 0%, #FDF5F5 100%);
+}
+
+.hub-card.is-games {
+  background: linear-gradient(180deg, #FFFDF9 0%, #F4F8EF 100%);
+}
+
+.hub-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hub-icon-box {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+  border: 1px solid var(--border-hairline);
+  background: var(--surface-card);
+}
+
+.hub-count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--surface-card);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-cocoa);
+}
+
+.hub-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.32rem, 2.5vw, 1.6rem);
+  font-weight: 900;
+  color: var(--ink-cocoa);
+}
+
+.hub-sub {
+  margin: 0;
+  font-size: 0.96rem;
+  color: var(--ink-latte);
+  flex: 1;
+}
+
+.hub-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.hub-tag {
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(255, 253, 249, 0.9);
+  border: 1px solid var(--border-hairline);
+  font-size: 0.78rem;
+  color: var(--ink-latte);
+}
+
+.hub-cta {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.section-more-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-strong);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink-cocoa);
+  white-space: nowrap;
+  transition: background-color 0.16s ease;
+}
+
+.section-more-link:hover {
+  background: var(--surface-apricot);
+}
+
+.featured-block {
+  margin-bottom: 36px;
+}
+
+.featured-block:last-child {
+  margin-bottom: 0;
+}
+
+.passport-game-block {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border-hairline);
+}
+
+.passport-game-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.passport-game-kicker {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ink-cocoa);
+}
+
+.passport-game-emoji {
+  font-size: 1.75rem;
 }
 
 .quiz-cover svg {
@@ -1116,6 +1299,17 @@ main {
 
   .passport-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .hubs-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .hub-card {
+    padding: 22px 20px;
   }
 }
 
