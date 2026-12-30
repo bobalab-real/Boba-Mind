@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>已讀亂回防禦戰｜Boba Mind 解壓小遊戲</title>
-  <meta name="description" content="在你的社交電量歸零前，你能擋下幾波奪命連環訊？面對朋友在嗎、主管半夜派工與二姑姑問候，30 秒開玩測試你的社交續命力！" />
+  <title>已讀亂回防禦戰｜Boba Mind 免費社交續命網頁小遊戲</title>
+  <meta name="description" content="免費職場與日常解壓小遊戲！在你的社交電量歸零前，你能擋下幾波奪命連環訊？面對朋友在嗎、主管半夜派工與長輩問候，30 秒開玩測試社交續命力！" />
+  <meta name="keywords" content="已讀亂回防禦戰,已讀不回遊戲,高情商回覆測試,社交電量遊戲,職場解壓小遊戲,免費網頁小遊戲,Boba Mind" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://bobamind.com/games/read-defense" />
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
   <link rel="icon" type="image/png" sizes="180x180" href="/assets/favicon.png" />
@@ -13,10 +15,45 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Boba Mind" />
   <meta property="og:locale" content="zh_TW" />
-  <meta property="og:title" content="已讀亂回防禦戰｜Boba Mind 解壓小遊戲" />
+  <meta property="og:title" content="已讀亂回防禦戰｜Boba Mind 免費解壓小遊戲" />
   <meta property="og:description" content="在你的社交電量歸零前，你能擋下幾波奪命連環訊？快來測測你是秒關機小白還是人間蒸發傳說！" />
   <meta property="og:url" content="https://bobamind.com/games/read-defense" />
   <meta property="og:image" content="https://bobamind.com/assets/og-home.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Boba Mind 已讀亂回防禦戰小遊戲" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="已讀亂回防禦戰｜Boba Mind 免費解壓小遊戲" />
+  <meta name="twitter:description" content="面對主管半夜訊息與長輩連環轟炸，30 秒測出你的太極防禦極限！" />
+  <meta name="twitter:image" content="https://bobamind.com/assets/og-home.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "VideoGame",
+        "name": "已讀亂回防禦戰",
+        "description": "免費網頁解壓小遊戲：點擊拍開奪命訊息或限時挑出最保命的高情商太極回覆，守住社交電量。",
+        "url": "https://bobamind.com/games/read-defense",
+        "gamePlatform": ["Web Browser", "Mobile Browser"],
+        "applicationCategory": "Game",
+        "operatingSystem": "Any",
+        "inLanguage": "zh-Hant",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
+        "author": { "@type": "Organization", "name": "Boba Mind" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "首頁", "item": "https://bobamind.com/" },
+          { "@type": "ListItem", "position": 2, "name": "解壓小遊戲", "item": "https://bobamind.com/games" },
+          { "@type": "ListItem", "position": 3, "name": "已讀亂回防禦戰", "item": "https://bobamind.com/games/read-defense" }
+        ]
+      }
+    ]
+  }
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -49,7 +86,7 @@
         <a class="nav-item" href="/tests">心理測評</a>
         <a class="nav-item is-active" href="/games">解壓小遊戲</a>
         <a class="nav-item" href="/about">關於我們</a>
-        <button class="passport-nav-btn" type="button" data-open-passport>📖 我的護照 <span class="passport-nav-count" data-passport-badge>0/3</span></button>
+        <button class="passport-nav-btn" type="button" data-open-passport>📖 我的護照 <span class="passport-nav-count" data-passport-badge>0/5</span></button>
       </nav>
 
       <button id="navMenuBtn" class="nav-menu-btn" type="button" aria-expanded="false" aria-controls="mobileDrawer" aria-label="開啟選單">
@@ -68,7 +105,7 @@
       <a class="nav-item" href="/contact">聯絡我們</a>
       <button class="passport-drawer-btn" type="button" data-open-passport>
         <span>📖 我的測評護照</span>
-        <span class="passport-nav-count" data-passport-badge>0/3</span>
+        <span class="passport-nav-count" data-passport-badge>0/5</span>
       </button>
     </nav>
   </header>
@@ -214,9 +251,6 @@
                 <button id="downloadCardBtn" class="btn-editorial btn-rose download-card-btn" type="button">
                   <span>📥 儲存戰績圖（存手機相簿／發限動）</span>
                 </button>
-                <button id="nativeShareBtn" class="btn-editorial btn-soft share-primary-btn" type="button">
-                  <span>📤 一鍵分享（IG / Threads / FB）</span>
-                </button>
                 <div class="share-platform-grid">
                   <button id="shareIgBtn" class="plat-btn" type="button">📸 IG 限動圖卡</button>
                   <button id="shareThreadsBtn" class="plat-btn" type="button">@ 發到 Threads</button>
@@ -240,6 +274,34 @@
         </div>
       </div>
     </section>
+
+    <section class="editorial-below-section" aria-label="已讀亂回防禦戰設計理念與稱號圖鑑">
+      <div class="container">
+        <div class="editorial-intro-card">
+          <span class="eyebrow-pill is-matcha">DESIGN NOTE · GAME 01</span>
+          <h2>《已讀亂回防禦戰》設計理念與社交續命觀察</h2>
+          <p>
+            對現代上班族與學生而言，比工作日更消耗體力的，往往是下班後突然亮起的手機通知：「在嗎？急事問一下」「星期五 17:58 可以微調簡報嗎」「在台北房租很貴吧有存錢嗎？」《已讀亂回防禦戰》把日常生活中讓人瞬間胃痛的社交突襲具象化成會不斷逼近的對話氣泡，考驗你在社交電量歸零之前，能順利撐過幾波！
+          </p>
+          <div class="dimensions-pill-row">
+            <span class="dim-chip">📱 30 則高共鳴職場／長輩／曖昧訊息</span>
+            <span class="dim-chip">💨 拍開訊息換取 +0.6 秒思考緩衝</span>
+            <span class="dim-chip">☯️ 高情商太極回覆逆轉回血</span>
+            <span class="dim-chip">🪪 過關即刻生成 4:5 戰績認證小卡</span>
+          </div>
+          <p>
+            我們刻意不在選項上預先標記哪個是「最佳解」或「地雷回答」，因為真實社交場合從來沒有標準答案提示——有時候一句裝傻貼圖反而避開長輩追問，有時過於禮貌卻會接下無止盡的加班請求。點擊飄近的訊息氣泡可先把它拍飛並爭取思考秒數，挑出最保命的太極妙招即可累積連擊 Combo，解鎖從「秒關機小白」到「人間蒸發傳說」的四階守護神徽章。
+          </p>
+        </div>
+
+        <div class="catalog-head">
+          <span class="eyebrow-pill is-matcha">4 SOCIAL DEFENSE RANKS</span>
+          <h2>《已讀亂回防禦戰》稱號成就圖鑑</h2>
+          <p id="gameCatalogProgressText">目前圖鑑收集進度：已解鎖 0 / 4 款</p>
+        </div>
+        <div id="readDefenseCatalogGrid" class="catalog-grid"></div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -252,6 +314,7 @@
         <nav class="footer-links" aria-label="頁尾導覽">
           <a href="/tests">心理測評館</a>
           <a href="/games">解壓小遊戲</a>
+          <a href="/games/flag-dodge">新年 Flag 躲避球</a>
           <a href="/games/read-defense">已讀亂回防禦戰</a>
           <a href="/about">關於我們</a>
           <a href="/privacy">隱私權政策</a>

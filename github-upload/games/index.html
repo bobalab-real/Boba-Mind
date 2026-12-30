@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>解壓小遊戲區｜Boba Mind 社交續命小遊戲館</title>
-  <meta name="description" content="Boba Mind 解壓小遊戲區：免動腦 30 秒開玩《已讀亂回防禦戰》，在社交電量歸零前擋下奪命連環訊，解鎖你的專屬護照成就！" />
+  <title>免下載網頁小遊戲區｜Boba Mind 解壓小遊戲・新年 Flag 躲避球 × 已讀亂回</title>
+  <meta name="description" content="Boba Mind 免費網頁小遊戲大廳！手機免安裝打開瀏覽器就能玩：跨年限定 60fps《新年 Flag 躲避球》與《已讀亂回防禦戰》，30 秒紓壓挑戰最高紀錄並寫入測評護照！" />
+  <meta name="keywords" content="網頁小遊戲,免費小遊戲,手機免下載小遊戲,HTML5小遊戲,解壓小遊戲,新年Flag躲避球,已讀亂回防禦戰,跨年小遊戲,上班解壓遊戲,Boba Mind" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://bobamind.com/games" />
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
   <link rel="icon" type="image/png" sizes="180x180" href="/assets/favicon.png" />
@@ -13,10 +15,45 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Boba Mind" />
   <meta property="og:locale" content="zh_TW" />
-  <meta property="og:title" content="解壓小遊戲區｜Boba Mind" />
-  <meta property="og:description" content="免動腦 30 秒開玩，挑戰《已讀亂回防禦戰》測測你的社交續命力！" />
+  <meta property="og:title" content="免下載網頁小遊戲區｜Boba Mind 解壓小遊戲館" />
+  <meta property="og:description" content="手機免安裝 30 秒開玩！挑戰《新年 Flag 躲避球》大魔王與《已讀亂回防禦戰》奪命連環訊！" />
   <meta property="og:url" content="https://bobamind.com/games" />
-  <meta property="og:image" content="https://bobamind.com/assets/og-home.png" />
+  <meta property="og:image" content="https://bobamind.com/assets/og-flag-dodge.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Boba Mind 解壓小遊戲區" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="免下載網頁小遊戲區｜Boba Mind 解壓小遊戲館" />
+  <meta name="twitter:description" content="免下載手機直開！新年 Flag 躲避球與已讀亂回防禦戰等你挑戰。" />
+  <meta name="twitter:image" content="https://bobamind.com/assets/og-flag-dodge.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "name": "解壓小遊戲區｜Boba Mind",
+        "url": "https://bobamind.com/games",
+        "inLanguage": "zh-Hant"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "首頁", "item": "https://bobamind.com/" },
+          { "@type": "ListItem", "position": 2, "name": "解壓小遊戲", "item": "https://bobamind.com/games" }
+        ]
+      },
+      {
+        "@type": "ItemList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "新年 Flag 躲避球", "url": "https://bobamind.com/games/flag-dodge" },
+          { "@type": "ListItem", "position": 2, "name": "已讀亂回防禦戰", "url": "https://bobamind.com/games/read-defense" }
+        ]
+      }
+    ]
+  }
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -47,7 +84,7 @@
         <a class="nav-item" href="/tests">心理測評</a>
         <a class="nav-item is-active" href="/games">解壓小遊戲</a>
         <a class="nav-item" href="/about">關於我們</a>
-        <button class="passport-nav-btn" type="button" data-open-passport>📖 我的護照 <span class="passport-nav-count" data-passport-badge>0/3</span></button>
+        <button class="passport-nav-btn" type="button" data-open-passport>📖 我的護照 <span class="passport-nav-count" data-passport-badge>0/5</span></button>
       </nav>
 
       <button id="navMenuBtn" class="nav-menu-btn" type="button" aria-expanded="false" aria-controls="mobileDrawer" aria-label="開啟選單">
@@ -66,7 +103,7 @@
       <a class="nav-item" href="/contact">聯絡我們</a>
       <button class="passport-drawer-btn" type="button" data-open-passport>
         <span>📖 我的測評護照</span>
-        <span class="passport-nav-count" data-passport-badge>0/3</span>
+        <span class="passport-nav-count" data-passport-badge>0/5</span>
       </button>
     </nav>
   </header>
@@ -74,9 +111,9 @@
   <main>
     <section class="page-hero">
       <div class="container">
-        <span class="eyebrow-pill is-matcha">ARCADE LOUNGE ・ 收錄 <span data-live-count="games">1</span> 款解壓小遊戲</span>
+        <span class="eyebrow-pill is-matcha">ARCADE LOUNGE ・ 收錄 <span data-live-count="games">2</span> 款解壓小遊戲</span>
         <h1 class="page-title">解壓小遊戲區</h1>
-        <p class="page-subtitle">免動腦、免下載，隨時開打一局 30 秒抒壓挑戰！最高紀錄與稱號徽章將自動收藏進你的 Boba Mind 護照。</p>
+        <p class="page-subtitle">免動腦、免下載，包含 2026 跨年限定《新年 Flag 躲避球》與《已讀亂回防禦戰》！最高紀錄與稱號徽章將自動收藏進你的 Boba Mind 護照。</p>
       </div>
     </section>
 
@@ -84,6 +121,12 @@
       <div class="container">
         <div id="gamesCatalogGrid" class="quiz-grid"></div>
         <!-- 預留 Google AdSense 廣告版位：小遊戲列表下方 -->
+        <article class="seo-guide-card" aria-label="Boba Mind 免費網頁小遊戲特色">
+          <span class="eyebrow-pill is-matcha">HTML5 ARCADE GUIDE</span>
+          <h2>為什麼通勤與午休都在玩 Boba Mind 免下載網頁小遊戲？</h2>
+          <p>不用從商店下載 APP、不佔手機容量，只要單手點開瀏覽器就能 30 秒紓壓。目前最熱門的跨年主打 <a href="/games/flag-dodge">《新年 Flag 躲避球》</a> 採用 60fps 觸控躲避引擎，收錄 30 句台灣共鳴毒誓與 8 款突發大魔王 Flag，搭配 6,400／12,800 分高難度造型與 12,000 分傳說躲避大師稱號圖鑑；而職場人氣款 <a href="/games/read-defense">《已讀亂回防禦戰》</a> 則讓你拍開討厭訊息並挑選出最保命的高情商太極回覆，過關還能輸出 4:5 戰績圖卡與專屬 QR Code！</p>
+          <p>兩款遊戲皆為純前端本機運算（Zero Backend），分數紀錄、稱號解鎖圖鑑與護照印章只保存在你的裝置瀏覽器中，不必擔心個資外流或強迫綁定帳號，隨時打開都能立刻開玩或一鍵分享戰績。</p>
+        </article>
       </div>
     </section>
 
@@ -104,6 +147,7 @@
         <nav class="footer-links" aria-label="頁尾導覽">
           <a href="/tests">心理測評館</a>
           <a href="/games">解壓小遊戲</a>
+          <a href="/games/flag-dodge">新年 Flag 躲避球</a>
           <a href="/games/read-defense">已讀亂回防禦戰</a>
           <a href="/about">關於我們</a>
           <a href="/privacy">隱私權政策</a>
@@ -123,11 +167,15 @@
   <script src="/js/illustrations.js"></script>
   <script src="/js/sweet-soup-data.js"></script>
   <script src="/js/weather-soul-data.js"></script>
+  <script src="/js/adult-level-data.js"></script>
+  <script src="/js/review-2026-data.js"></script>
+  <script src="/js/flag-dodge-data.js"></script>
   <script src="/js/passport.js"></script>
   <script>
     if (window.BobaCatalog) {
       const gameRec = window.BobaPassport && window.BobaPassport.loadGameBest ? window.BobaPassport.loadGameBest() : null;
-      window.BobaCatalog.renderGrid("gamesCatalogGrid", window.BobaCatalog.gamesData, { buttonTone: "matcha", gameRecord: gameRec });
+      const flagRec = window.BobaPassport && window.BobaPassport.loadFlagDodgeBest ? window.BobaPassport.loadFlagDodgeBest() : null;
+      window.BobaCatalog.renderGrid("gamesCatalogGrid", window.BobaCatalog.gamesData, { buttonTone: "matcha", gameRecord: gameRec, flagDodgeRecord: flagRec });
       window.BobaCatalog.updateLiveCounts();
     }
   </script>

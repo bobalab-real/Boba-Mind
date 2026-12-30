@@ -104,11 +104,13 @@
     overComment: document.getElementById("overRankComment"),
     playAgainBtn: document.getElementById("playAgainBtn"),
     downloadCardBtn: document.getElementById("downloadCardBtn"),
-    nativeShareBtn: document.getElementById("nativeShareBtn"),
     shareIgBtn: document.getElementById("shareIgBtn"),
     shareThreadsBtn: document.getElementById("shareThreadsBtn"),
     shareFbBtn: document.getElementById("shareFbBtn"),
-    copyLinkBtn: document.getElementById("copyLinkBtn")
+    copyLinkBtn: document.getElementById("copyLinkBtn"),
+
+    catalogProgressText: document.getElementById("gameCatalogProgressText"),
+    catalogGrid: document.getElementById("readDefenseCatalogGrid")
   };
 
   const state = {
@@ -220,8 +222,13 @@
       // ignore storage errors
     }
 
-    if (window.BobaPassport && typeof window.BobaPassport.refreshAllPassportViews === "function") {
-      window.BobaPassport.refreshAllPassportViews();
+    if (window.BobaPassport) {
+      if (typeof window.BobaPassport.recordUnlock === "function") {
+        window.BobaPassport.recordUnlock("read-defense", rank.id);
+      }
+      if (typeof window.BobaPassport.refreshAllPassportViews === "function") {
+        window.BobaPassport.refreshAllPassportViews();
+      }
     }
     return isNewRecord;
   }
@@ -614,6 +621,7 @@
     els.overComment.textContent = rank.comment;
 
     renderStartBestBanner();
+    renderRankCatalog();
     switchView("over");
     window.scrollTo({ top: 0, behavior: "smooth" });
     if (shareCtrl) shareCtrl.precache();
@@ -848,12 +856,34 @@
       })
     : null;
 
+  function renderRankCatalog() {
+    if (!els.catalogGrid || !window.BobaPassport) return;
+    const tiersAsc = Data.RANK_TIERS.slice().reverse();
+    window.BobaPassport.renderCollectibleCatalog(els.catalogGrid, tiersAsc, {
+      collectionKey: "read-defense",
+      progressEl: els.catalogProgressText,
+      getSvg: (tier) => (Catalog && Catalog.GAME_RANK_SVGS && Catalog.GAME_RANK_SVGS[tier.id]) || tier.badgeEmoji,
+      getSerial: (tier, unlocked) =>
+        unlocked ? (tier.minWaves > 0 ? `擋下 ${tier.minWaves} 波以上` : "0～3 波達成") : "防禦稱號待挑戰",
+      getName: (tier) => tier.title,
+      getSubtitle: (tier) => (tier.minWaves > 0 ? `達成條件：存活 ${tier.minWaves} 波以上` : "初入戰場新手稱號"),
+      getDescription: (tier) => tier.comment,
+      lockedSub: () => "這枚防禦稱號尚未點亮",
+      lockedDesc: () => "挑戰《已讀亂回防禦戰》達成指定防禦波數，即可解鎖稱號徽章與評語！"
+    });
+  }
+
   function init() {
     if (els.introArt && Catalog && Catalog.COVERS_SVG["read-defense"]) {
       els.introArt.innerHTML = Catalog.COVERS_SVG["read-defense"];
     }
     syncSoundBtn();
     renderStartBestBanner();
+    renderRankCatalog();
+    window.addEventListener("bobamind:passport-reset", () => {
+      renderStartBestBanner();
+      renderRankCatalog();
+    });
 
     if (els.soundToggleBtn) {
       els.soundToggleBtn.addEventListener("click", () => {

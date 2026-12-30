@@ -26,6 +26,22 @@
       hook: "12 題讀懂你的微氣候與今日飲品處方",
       route: "/weather-soul-test",
       thumbSvg: `<svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="80" cy="134" rx="50" ry="8" fill="#D4E0C8"/><circle cx="104" cy="58" r="24" fill="#F2CB77" stroke="#433229" stroke-width="2.4"/><path d="M40 112 C28 112 22 102 24 91 C26 80 35 74 46 76 C52 60 68 54 84 58 C98 62 108 72 110 84 C122 85 128 96 125 106 C122 112 114 114 106 114 H40 Z" fill="#FFFDF9" stroke="#433229" stroke-width="2.5" stroke-linejoin="round"/><circle cx="64" cy="92" r="2.5" fill="#433229"/><circle cx="88" cy="92" r="2.5" fill="#433229"/><path d="M72 98 Q76 102 80 98" stroke="#433229" stroke-width="2" stroke-linecap="round"/></svg>`
+    },
+    {
+      quizKey: "adult-level",
+      issue: "ISSUE 04",
+      title: "大人等級認證測驗",
+      hook: "10 題測出你的偽裝指數・領 Lv.0～Lv.9 證書",
+      route: "/adult-level-test",
+      thumbSvg: `<svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="80" cy="134" rx="50" ry="8" fill="#E8D8C8"/><rect x="30" y="36" width="100" height="84" rx="14" fill="#FFFDF9" stroke="#433229" stroke-width="2.4"/><rect x="37" y="43" width="86" height="70" rx="9" fill="#FAF4EC" stroke="#D5C5B5" stroke-width="1.4" stroke-dasharray="4 3"/><rect x="46" y="55" width="30" height="34" rx="7" fill="#F6DFDD" stroke="#433229" stroke-width="1.9"/><circle cx="61" cy="68" r="6" fill="#FFFDF9" stroke="#433229" stroke-width="1.7"/><path d="M84 60 H112 M84 71 H108" stroke="#433229" stroke-width="2.1" stroke-linecap="round"/><circle cx="103" cy="94" r="14" fill="#F7E3E4" stroke="#B75D62" stroke-width="2" stroke-dasharray="3 2"/><path d="M97 94 L102 99 L110 90" stroke="#B75D62" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    },
+    {
+      quizKey: "review-2026",
+      issue: "2026 跨年限定",
+      title: "2026 年度人生檢討報告",
+      hook: "30 題隨機抽 8 題・領 2026 存活認證書",
+      route: "/2026-review",
+      thumbSvg: `<svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="80" cy="136" rx="50" ry="8" fill="#E9D8C8"/><rect x="34" y="34" width="92" height="90" rx="14" fill="#FFFDF9" stroke="#433229" stroke-width="2.4"/><rect x="34" y="34" width="92" height="22" rx="10" fill="#F2D7D5" stroke="#433229" stroke-width="2.3"/><path d="M52 74 H88 M52 86 H82" stroke="#433229" stroke-width="2.3" stroke-linecap="round"/><circle cx="103" cy="80" r="14" fill="#F9EAE0" stroke="#B85C60" stroke-width="2" stroke-dasharray="3 2"/><path d="M97 80 L101 84 L110 75" stroke="#B85C60" stroke-width="2.2" stroke-linecap="round"/></svg>`
     }
   ];
 
@@ -201,7 +217,18 @@
     "coastal-clear-sky": "misty-sky-oat",
     "winter-sunshine": "caramel-apricot",
     "evening-afterglow": "sunset-coral",
-    "dawn-frost": "misty-sky-oat"
+    "dawn-frost": "misty-sky-oat",
+    // 10 大人等級
+    "lv-0": "strawberry-rose",
+    "lv-1": "butter-mango",
+    "lv-2": "misty-sky-oat",
+    "lv-3": "oat-milk-minimal",
+    "lv-4": "matcha-sage",
+    "lv-5": "caramel-apricot",
+    "lv-6": "cocoa-roast",
+    "lv-7": "taro-lavender",
+    "lv-8": "matcha-sage",
+    "lv-9": "sunset-coral"
   };
 
   function getThemeForResult(item) {
@@ -239,6 +266,8 @@
       cachedCardBlob: null,
       cachedCardUrl: null,
       cachedCardDataUrl: null,
+      lastCertCode: "",
+      advanceTimer: null,
       bakingTimers: []
     };
 
@@ -264,15 +293,21 @@
       qNumPill: document.getElementById("qNumPill"),
       questionHeading: document.getElementById("questionHeading"),
       optionsStack: document.getElementById("optionsStack"),
+      optionFeedbackBox: document.getElementById("optionFeedbackBox"),
       prevQuestionBtn: document.getElementById("prevQuestionBtn"),
 
       bakingIconFrame: document.getElementById("bakingOvenFrame"),
       bakingHeading: document.getElementById("bakingHeading"),
       bakingSub: document.getElementById("bakingSub"),
       bakingMeterFill: document.getElementById("bakingMeterFill"),
+      skipTransitionBtn: document.getElementById("skipTransitionBtn"),
 
       resultCardWrap: document.querySelector("#viewResult .result-card-wrap"),
       resultSerial: document.getElementById("resultSerial"),
+      resultCertCode: document.getElementById("resultCertCode"),
+      resultStampLv: document.getElementById("resultStampLv"),
+      certLevelFill: document.getElementById("certLevelFill"),
+      certLevelCaption: document.getElementById("certLevelCaption"),
       resultArtFrame: document.getElementById("resultArtFrame"),
       resultName: document.getElementById("resultBreadName"),
       resultQuote: document.getElementById("resultResonance"),
@@ -285,7 +320,6 @@
       resultTipText: document.getElementById("resultLuckyItem"),
 
       downloadCardBtn: document.getElementById("downloadCardBtn"),
-      nativeShareBtn: document.getElementById("nativeShareBtn"),
       shareIgBtn: document.getElementById("shareIgBtn"),
       shareThreadsBtn: document.getElementById("shareThreadsBtn"),
       shareFbBtn: document.getElementById("shareFbBtn"),
@@ -301,6 +335,10 @@
     }
 
     function clearTimers() {
+      if (state.advanceTimer) {
+        clearTimeout(state.advanceTimer);
+        state.advanceTimer = null;
+      }
       while (state.bakingTimers.length > 0) {
         clearTimeout(state.bakingTimers.pop());
       }
@@ -355,17 +393,31 @@
     function calculateScores() {
       const totals = {};
       dimensions.forEach((d) => { totals[d] = 0; });
+      let rawTotalScore = 0;
       for (let i = 0; i < state.answers.length; i++) {
         const opt = state.answers[i];
-        if (!opt || !opt.scores) continue;
+        if (!opt) continue;
+        if (typeof opt.score === "number") {
+          rawTotalScore += opt.score;
+        }
+        if (!opt.scores) continue;
         dimensions.forEach((d) => {
           totals[d] += opt.scores[d] || 0;
         });
       }
+      totals.__totalScore = rawTotalScore;
       return totals;
     }
 
     function findClosestResult(scores) {
+      if (config.scoreMode === "range") {
+        const total = scores.__totalScore || 0;
+        const matched = results.find(
+          (item) => typeof item.minScore === "number" && total >= item.minScore && total <= item.maxScore
+        );
+        if (matched) return matched;
+        return total > 50 ? results[results.length - 1] : results[0];
+      }
       let best = results[0];
       let minD = Infinity;
       for (let i = 0; i < results.length; i++) {
@@ -412,6 +464,10 @@
       els.qNumPill.textContent = `Q${num < 10 ? "0" + num : num}`;
       els.questionHeading.textContent = q.question;
       els.prevQuestionBtn.hidden = state.currentIndex === 0;
+      if (els.optionFeedbackBox) {
+        els.optionFeedbackBox.hidden = true;
+        els.optionFeedbackBox.innerHTML = "";
+      }
 
       els.optionsStack.innerHTML = "";
       const prev = state.answers[state.currentIndex];
@@ -433,30 +489,96 @@
         btn.addEventListener("click", () => pickOption(opt, idx, btn));
         els.optionsStack.appendChild(btn);
       });
+
+      if (config.immediateFeedback && prev && prev.feedback) {
+        renderFeedbackBox(prev, () => advanceAfterPick());
+      }
+    }
+
+    function renderFeedbackBox(opt, onNext) {
+      if (!els.optionFeedbackBox) return;
+      els.optionFeedbackBox.innerHTML = "";
+
+      const head = document.createElement("div");
+      head.className = "feedback-pill-head";
+      const tag = document.createElement("span");
+      tag.className = "feedback-badge";
+      tag.textContent = "💬 系統吐槽判定";
+      const hint = document.createElement("span");
+      hint.className = "feedback-hint";
+      hint.textContent = "可隨時點別的選項比較，讀完按下方繼續";
+      head.appendChild(tag);
+      head.appendChild(hint);
+
+      const msg = document.createElement("p");
+      msg.className = "feedback-msg";
+      msg.textContent = opt.feedback;
+
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "btn-editorial btn-rose feedback-next-btn";
+      nextBtn.textContent = state.currentIndex < state.sessionQuestions.length - 1 ? "繼續下一題 →" : "領取我的大人證書 →";
+      nextBtn.addEventListener("click", onNext);
+
+      els.optionFeedbackBox.appendChild(head);
+      els.optionFeedbackBox.appendChild(msg);
+      els.optionFeedbackBox.appendChild(nextBtn);
+      els.optionFeedbackBox.hidden = false;
+    }
+
+    function advanceAfterPick() {
+      if (state.isTransitioning) return;
+      if (state.advanceTimer) {
+        clearTimeout(state.advanceTimer);
+        state.advanceTimer = null;
+      }
+      if (state.currentIndex < state.sessionQuestions.length - 1) {
+        state.isTransitioning = true;
+        els.questionSheet.classList.add("is-switching");
+        setTimeout(() => {
+          state.currentIndex += 1;
+          renderQuestion();
+          els.questionSheet.classList.remove("is-switching");
+          state.isTransitioning = false;
+        }, 130);
+      } else {
+        state.isTransitioning = false;
+        startTransition();
+      }
     }
 
     function pickOption(opt, idx, btnEl) {
       if (state.isTransitioning) return;
-      state.isTransitioning = true;
       if (AudioFX) AudioFX.playSelect(idx);
       state.answers[state.currentIndex] = opt;
 
       els.optionsStack.querySelectorAll(".option-card").forEach((b) => b.classList.remove("is-picked"));
       btnEl.classList.add("is-picked");
 
-      setTimeout(() => {
-        if (state.currentIndex < state.sessionQuestions.length - 1) {
-          els.questionSheet.classList.add("is-switching");
-          setTimeout(() => {
-            state.currentIndex += 1;
-            renderQuestion();
-            els.questionSheet.classList.remove("is-switching");
+      if (config.immediateFeedback && els.optionFeedbackBox && opt.feedback) {
+        let progressed = false;
+        const goNow = () => {
+          if (progressed) return;
+          progressed = true;
+          advanceAfterPick();
+        };
+
+        renderFeedbackBox(opt, goNow);
+
+        if (config.feedbackDelayMs > 0) {
+          state.isTransitioning = true;
+          state.advanceTimer = setTimeout(() => {
             state.isTransitioning = false;
-          }, 130);
-        } else {
-          state.isTransitioning = false;
-          startTransition();
+            goNow();
+          }, config.feedbackDelayMs);
         }
+        return;
+      }
+
+      state.isTransitioning = true;
+      state.advanceTimer = setTimeout(() => {
+        state.isTransitioning = false;
+        advanceAfterPick();
       }, 170);
     }
 
@@ -464,6 +586,7 @@
       clearTimers();
       switchView("baking");
       const steps = config.loadingSteps;
+      const totalMs = config.transitionDurationMs || 1900;
 
       els.bakingHeading.textContent = steps[0].title;
       els.bakingSub.textContent = steps[0].sub;
@@ -475,19 +598,19 @@
         els.bakingSub.textContent = steps[1].sub;
         els.bakingMeterFill.style.width = "64%";
         if (AudioFX) AudioFX.playTick();
-      }, 650);
+      }, Math.round(totalMs * 0.34));
 
       const t2 = setTimeout(() => {
         els.bakingHeading.textContent = steps[2].title;
         els.bakingSub.textContent = steps[2].sub;
         els.bakingMeterFill.style.width = "96%";
         if (AudioFX) AudioFX.playTick();
-      }, 1300);
+      }, Math.round(totalMs * 0.68));
 
       const t3 = setTimeout(() => {
         if (AudioFX) AudioFX.playOvenDing();
         revealResult();
-      }, 1900);
+      }, totalMs);
 
       state.bakingTimers.push(t1, t2, t3);
     }
@@ -501,19 +624,24 @@
       const item = findClosestResult(scores);
       state.lastScores = scores;
       state.lastResult = item;
+      const runNum = Math.floor(100 + Math.random() * 899);
+      state.lastCertCode = item.certCode ? `${item.certCode}-${runNum}` : item.serial;
 
-      // 自動紀錄進 Boba Mind 測評護照
+      // 自動紀錄進 Boba Mind 測評護照與圖鑑解鎖紀錄
       if (window.BobaPassport && config.quizKey) {
         window.BobaPassport.saveEntry(config.quizKey, {
           id: item.id,
           name: item.name,
+          badge: item.levelTag || "",
           quote: item.quote || item.resonanceQuote || "",
-          serial: item.serial,
+          serial: state.lastCertCode || item.serial,
           svg: getSvg(item.id)
         });
+        window.BobaPassport.recordUnlock(config.quizKey, item.id);
       }
 
       renderResult(item, scores);
+      renderCatalog();
       renderNextQuizzes();
       switchView("result");
       if (AudioFX) AudioFX.playResultFanfare();
@@ -540,6 +668,19 @@
       }
 
       els.resultSerial.textContent = item.serial;
+      if (els.resultCertCode) {
+        els.resultCertCode.textContent = state.lastCertCode || item.certCode || item.serial;
+      }
+      if (els.resultStampLv) {
+        els.resultStampLv.textContent = item.levelTag || item.serial;
+      }
+      if (els.certLevelFill && typeof item.levelNum === "number") {
+        const pct = Math.max(10, Math.round(((item.levelNum + 1) / 10) * 100));
+        els.certLevelFill.style.width = `${pct}%`;
+      }
+      if (els.certLevelCaption && typeof item.levelNum === "number") {
+        els.certLevelCaption.textContent = `認證進度：${item.levelTag} / Lv.9（${item.rankName}）`;
+      }
       els.resultArtFrame.innerHTML = getSvg(item.id);
       els.resultName.textContent = item.name;
       els.resultQuote.textContent = item.quote || item.resonanceQuote || "";
@@ -651,10 +792,296 @@
     }
 
     function shortCardText(text) {
+      if (config.resultVariant === "certificate") {
+        return String(text || "").trim();
+      }
       return String(text || "").split("（")[0].trim();
     }
 
+    async function generateCertificate4x5CardBlob(item, scores) {
+      const drawRoundRect = ShareKit.drawRoundRect;
+      const wrapLines = ShareKit.wrapLines;
+      const W = 1080;
+      const H = 1350;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      const theme = getThemeForResult(item);
+      const COCOA = ShareKit.COCOA;
+      const LATTE = ShareKit.LATTE;
+      const FONT = ShareKit.FONT;
+      const quoteStr = item.quote || item.resonanceQuote || "";
+
+      ctx.fillStyle = theme.canvasBg;
+      ctx.fillRect(0, 0, W, H);
+
+      const cx = 56;
+      const cy = 48;
+      const cw = W - 112;
+      const ch = H - 96;
+
+      drawRoundRect(ctx, cx, cy, cw, ch, 34);
+      ctx.fillStyle = theme.cardBg;
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = theme.cardBorder;
+      ctx.stroke();
+
+      // Inner certificate dashed border
+      ctx.save();
+      ctx.setLineDash([8, 6]);
+      drawRoundRect(ctx, cx + 16, cy + 16, cw - 32, ch - 32, 24);
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = theme.cardBorder;
+      ctx.stroke();
+      ctx.restore();
+
+      // Header: Brand/Bureau + Cert Code left, Lv.X/Lv.9 pill right
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#9D887C";
+      ctx.font = `700 20px ${FONT}`;
+      ctx.fillText("BOBA MIND · 社會化程度認證證書", cx + 48, cy + 50);
+
+      ctx.fillStyle = LATTE;
+      ctx.font = `700 18px ${FONT}`;
+      const certLabel = `認證編號：${state.lastCertCode || item.certCode || item.serial}`;
+      ctx.fillText(certLabel, cx + 48, cy + 80);
+
+      drawRoundRect(ctx, cx + cw - 204, cy + 38, 156, 46, 23);
+      ctx.fillStyle = theme.pillBg;
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = theme.cardBorder;
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = COCOA;
+      ctx.font = `900 22px ${FONT}`;
+      ctx.fillText(item.serial, cx + cw - 126, cy + 62);
+
+      ctx.beginPath();
+      ctx.moveTo(cx + 48, cy + 106);
+      ctx.lineTo(cx + cw - 48, cy + 106);
+      ctx.strokeStyle = theme.cardBorder;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Lv.0 ~ Lv.9 level meter bar
+      const lvPct = Math.max(0.1, ((item.levelNum || 0) + 1) / 10);
+      const barY = cy + 132;
+      ctx.textAlign = "left";
+      ctx.fillStyle = LATTE;
+      ctx.font = `700 18px ${FONT}`;
+      ctx.fillText("Lv.0", cx + 52, barY + 9);
+
+      const trackX = cx + 114;
+      const trackW = cw - 266;
+      drawRoundRect(ctx, trackX, barY, trackW, 18, 9);
+      ctx.fillStyle = theme.trackBg;
+      ctx.fill();
+
+      const fillW = Math.max(30, Math.round(trackW * lvPct));
+      drawRoundRect(ctx, trackX, barY, fillW, 18, 9);
+      ctx.fillStyle = "#D88C8E";
+      ctx.fill();
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = COCOA;
+      ctx.font = `700 18px ${FONT}`;
+      ctx.fillText("Lv.9 滿級", cx + cw - 52, barY + 9);
+
+      // Center illustration badge + tilted official stamp
+      const artSize = 256;
+      const ax = (W - artSize) / 2;
+      const ay = cy + 178;
+      drawRoundRect(ctx, ax, ay, artSize, artSize, 34);
+      ctx.fillStyle = theme.artBg;
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = theme.cardBorder;
+      ctx.stroke();
+
+      try {
+        const svgImg = await ShareKit.loadSvgAsImage(getSvg(item.id));
+        ctx.drawImage(svgImg, ax + 18, ay + 18, 220, 220);
+      } catch (e) {}
+
+      // Tilted official rubber stamp in top-right of art frame
+      ctx.save();
+      ctx.translate(ax + artSize + 18, ay + 36);
+      ctx.rotate(-0.22);
+      ctx.beginPath();
+      ctx.arc(0, 0, 56, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 250, 248, 0.92)";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#B85C60";
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, 47, 0, Math.PI * 2);
+      ctx.setLineDash([4, 3]);
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#B85C60";
+      ctx.font = `700 14px ${FONT}`;
+      ctx.fillText("CERTIFIED", 0, -22);
+      ctx.font = `900 22px ${FONT}`;
+      ctx.fillText("已認證", 0, 1);
+      ctx.font = `700 15px ${FONT}`;
+      ctx.fillText(item.levelTag || "Lv.0", 0, 24);
+      ctx.restore();
+
+      // Kicker & Big Title
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#9D887C";
+      ctx.font = `500 21px ${FONT}`;
+      ctx.fillText(config.kickerText, W / 2, ay + 290);
+
+      ctx.fillStyle = COCOA;
+      ctx.font = `900 50px ${FONT}`;
+      if (ctx.measureText(item.name).width > cw - 108) {
+        ctx.font = `900 42px ${FONT}`;
+      }
+      ctx.fillText(item.name, W / 2, ay + 344);
+
+      // Highlighted Quote Box
+      const qx = cx + 52;
+      const qy = ay + 390;
+      const qw = cw - 104;
+      const qh = 114;
+      drawRoundRect(ctx, qx, qy, qw, qh, 22);
+      ctx.fillStyle = theme.boxBg;
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = theme.cardBorder;
+      ctx.stroke();
+
+      ctx.fillStyle = theme.quoteInk;
+      ctx.font = `700 26px ${FONT}`;
+      const qLines = wrapLines(ctx, quoteStr, qw - 80).slice(0, 2);
+      const qLineH = 38;
+      const qStartY = qy + qh / 2 - ((qLines.length - 1) * qLineH) / 2;
+      qLines.forEach((l, i) => {
+        ctx.fillText(l, W / 2, qStartY + i * qLineH);
+      });
+
+      // 3 Keyword Chips
+      const kwBg = theme.kwBgs;
+      ctx.font = `700 21px ${FONT}`;
+      const widths = item.keywords.map((k) => ctx.measureText(`#${k}`).width + 44);
+      const totalW = widths.reduce((a, b) => a + b, 0) + 32;
+      let kwX = (W - totalW) / 2;
+      const kwY = qy + qh + 20;
+      item.keywords.forEach((kw, i) => {
+        const w = widths[i];
+        drawRoundRect(ctx, kwX, kwY, w, 44, 22);
+        ctx.fillStyle = kwBg[i % kwBg.length];
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = theme.cardBorder;
+        ctx.stroke();
+        ctx.fillStyle = COCOA;
+        ctx.fillText(`#${kw}`, kwX + w / 2, kwY + 22);
+        kwX += w + 16;
+      });
+
+      // 4 Adulting Bars
+      const sy = kwY + 66;
+      const sh = 172;
+      drawRoundRect(ctx, cx + 52, sy, cw - 104, sh, 22);
+      ctx.fillStyle = theme.boxBg;
+      ctx.fill();
+      ctx.strokeStyle = theme.cardBorder;
+      ctx.stroke();
+
+      ctx.textAlign = "left";
+      statMeta.forEach((meta, i) => {
+        const pct = calcPct((scores && scores[meta.key]) || 0, meta);
+        const ry = sy + 32 + i * 36;
+        ctx.fillStyle = LATTE;
+        ctx.font = `700 20px ${FONT}`;
+        ctx.fillText(meta.label, cx + 80, ry);
+
+        const bx = cx + 200;
+        const bwBar = cw - 360;
+        drawRoundRect(ctx, bx, ry - 8, bwBar, 16, 8);
+        ctx.fillStyle = theme.trackBg;
+        ctx.fill();
+
+        const fw = Math.max(18, Math.round((bwBar * pct) / 100));
+        drawRoundRect(ctx, bx, ry - 8, fw, 16, 8);
+        ctx.fillStyle = meta.color;
+        ctx.fill();
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = COCOA;
+        ctx.font = `700 20px ${FONT}`;
+        ctx.fillText(`${pct}%`, cx + cw - 80, ry);
+        ctx.textAlign = "left";
+      });
+
+      // Strength & Weakness Tags Grid
+      const py = sy + sh + 18;
+      const bw = (cw - 122) / 2;
+      drawRoundRect(ctx, cx + 52, py, bw, 114, 18);
+      ctx.fillStyle = theme.pairABg;
+      ctx.fill();
+
+      drawRoundRect(ctx, cx + 70 + bw, py, bw, 114, 18);
+      ctx.fillStyle = theme.pairBBg;
+      ctx.fill();
+
+      ctx.fillStyle = "#6B574B";
+      ctx.font = `700 18px ${FONT}`;
+      ctx.fillText(config.boxALabel, cx + 76, py + 28);
+      ctx.fillText(config.boxBLabel, cx + 94 + bw, py + 28);
+
+      const valA = shortCardText(item[config.boxAKey]);
+      const valB = shortCardText(item[config.boxBKey]);
+      ctx.fillStyle = COCOA;
+      [
+        { text: valA, x: cx + 76 },
+        { text: valB, x: cx + 94 + bw }
+      ].forEach(({ text, x }) => {
+        ctx.font = `700 21px ${FONT}`;
+        let lines = wrapLines(ctx, text, bw - 48);
+        if (lines.length > 1) {
+          ctx.font = `700 18px ${FONT}`;
+          lines = wrapLines(ctx, text, bw - 48).slice(0, 2);
+        }
+        const yBase = lines.length === 1 ? py + 68 : py + 58;
+        lines.forEach((l, idx) => {
+          ctx.fillText(l, x, yBase + idx * 25);
+        });
+      });
+
+      // Scannable Bottom QR Code Strip
+      ShareKit.drawQrStrip(ctx, {
+        cardX: cx,
+        cardWidth: cw,
+        y: py + 128,
+        height: 96,
+        shareUrl: getPlayQuizUrl(),
+        titleText: "長按或掃描 QR Code 立即認證",
+        subText: config.footerDomainLabel,
+        borderColor: theme.cardBorder
+      });
+
+      return new Promise((resolve) => {
+        canvas.toBlob((blob) => resolve(blob), "image/png");
+      });
+    }
+
     async function generate4x5CardBlob(item, scores) {
+      if (config.resultVariant === "certificate") {
+        return generateCertificate4x5CardBlob(item, scores);
+      }
       const drawRoundRect = ShareKit.drawRoundRect;
       const wrapLines = ShareKit.wrapLines;
       const W = 1080;
@@ -876,12 +1303,16 @@
             if (!item) return null;
             const playUrl = getPlayQuizUrl();
             const socialText = buildSocialText(item);
+            const copyText =
+              typeof config.buildFullCopyText === "function"
+                ? config.buildFullCopyText(item, playUrl, state.lastScores, calcPct)
+                : `${config.buildLinkCopyText(item)} 你呢？來測測看 👉 ${playUrl}`;
             return {
               filename: `${config.filePrefix}-${item.id}.png`,
               title: `${item.name}｜Boba Mind`,
               playUrl,
               socialText,
-              copyLinkText: `${config.buildLinkCopyText(item)} 你呢？來測測看 👉 ${playUrl}`
+              copyLinkText: copyText
             };
           },
           generateBlob: () => generate4x5CardBlob(state.lastResult, state.lastScores)
@@ -889,45 +1320,16 @@
       : null;
 
     function renderCatalog() {
-      if (!els.catalogGrid) return;
-      els.catalogGrid.innerHTML = "";
-      results.forEach((item) => {
-        const card = document.createElement("article");
-        card.className = "catalog-item";
-
-        const top = document.createElement("div");
-        top.className = "catalog-item-top";
-
-        const thumb = document.createElement("div");
-        thumb.className = "catalog-thumb";
-        thumb.innerHTML = getSvg(item.id);
-
-        const meta = document.createElement("div");
-        const ser = document.createElement("div");
-        ser.className = "catalog-serial";
-        ser.textContent = item.serial;
-
-        const name = document.createElement("h3");
-        name.className = "catalog-name";
-        name.textContent = item.name;
-
-        const sub = document.createElement("p");
-        sub.className = "catalog-title";
-        sub.textContent = item.subtitle || item.quote || item.resonanceQuote || "";
-
-        meta.appendChild(ser);
-        meta.appendChild(name);
-        meta.appendChild(sub);
-        top.appendChild(thumb);
-        top.appendChild(meta);
-
-        const desc = document.createElement("p");
-        desc.className = "catalog-desc";
-        desc.textContent = item.description;
-
-        card.appendChild(top);
-        card.appendChild(desc);
-        els.catalogGrid.appendChild(card);
+      if (!els.catalogGrid || !window.BobaPassport) return;
+      window.BobaPassport.renderCollectibleCatalog(els.catalogGrid, results, {
+        collectionKey: config.quizKey,
+        getSvg: (item) => getSvg(item.id),
+        getSerial: (item) => item.serial,
+        getName: (item) => item.name,
+        getSubtitle: (item) => item.subtitle || item.quote || item.resonanceQuote || "",
+        getDescription: (item) => item.description,
+        lockedSub: () => "這份神秘人格尚未收錄進你的圖鑑",
+        lockedDesc: () => "完成測驗並嘗試不同回答，即可點亮這張專屬圖鑑！"
       });
     }
 
@@ -937,6 +1339,7 @@
       syncSoundBtn();
       checkSharedResultParam();
       renderCatalog();
+      window.addEventListener("bobamind:passport-reset", renderCatalog);
 
       if (els.soundToggleBtn) {
         els.soundToggleBtn.addEventListener("click", () => {
@@ -953,11 +1356,20 @@
         startQuiz();
       });
       els.prevQuestionBtn.addEventListener("click", () => {
-        if (state.isTransitioning || state.currentIndex === 0) return;
+        if (state.currentIndex === 0) return;
+        clearTimers();
+        state.isTransitioning = false;
         if (AudioFX) AudioFX.playBack();
         state.currentIndex -= 1;
         renderQuestion();
       });
+      if (els.skipTransitionBtn) {
+        els.skipTransitionBtn.addEventListener("click", () => {
+          clearTimers();
+          if (AudioFX) AudioFX.playOvenDing();
+          revealResult();
+        });
+      }
     }
 
     init();

@@ -5,6 +5,8 @@
   const STORAGE_KEY = "bobamind_passport_v1";
   const LEGACY_STORAGE_KEY = "bobalab_passport_v1";
   const GAME_READ_DEFENSE_KEY = "bobamind_read_defense_best_v1";
+  const GAME_FLAG_DODGE_KEY = "bobamind_flag_dodge_best_v1";
+  const GAME_FLAG_DODGE_SKIN_KEY = "bobamind_flag_dodge_skin_v1";
 
   const QUIZ_SLOTS = [
     {
@@ -27,6 +29,20 @@
       quizTitle: "靈魂天氣測評",
       route: "/weather-soul-test",
       placeholderLabel: "還沒觀測你的靈魂天氣"
+    },
+    {
+      quizKey: "adult-level",
+      issue: "ISSUE 04",
+      quizTitle: "大人等級認證",
+      route: "/adult-level-test",
+      placeholderLabel: "還沒領取你的大人認證證書"
+    },
+    {
+      quizKey: "review-2026",
+      issue: "2026 跨年限定",
+      quizTitle: "2026 年度檢討",
+      route: "/2026-review",
+      placeholderLabel: "還沒領取 2026 存活認證書"
     }
   ];
 
@@ -50,6 +66,7 @@
     data[quizKey] = {
       id: item.id,
       name: item.name,
+      badge: item.badge || "",
       quote: item.quote || item.resonanceQuote || "",
       serial: item.serial || "",
       svg: item.svg || "",
@@ -74,17 +91,169 @@
     }
   }
 
+  function loadFlagDodgeBest() {
+    try {
+      const raw = localStorage.getItem(GAME_FLAG_DODGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function getUnlockStorageKey(collectionKey) {
+    if (collectionKey === "review-2026") return "bobamind_2026_unlocked_v1";
+    if (collectionKey === "read-defense") return "bobamind_read_defense_unlocked_v1";
+    return `bobamind_unlocked_${collectionKey}_v1`;
+  }
+
+  function getUnlockedList(collectionKey) {
+    if (!collectionKey) return [];
+    let list = [];
+    try {
+      const raw = localStorage.getItem(getUnlockStorageKey(collectionKey));
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) list = parsed.slice();
+      }
+    } catch (e) {
+      list = [];
+    }
+    // Seed smoothly from existing Passport / game high-score entry if user played prior to unlock-list upgrade
+    if (collectionKey === "read-defense") {
+      const gb = loadGameBest();
+      if (gb && gb.bestRankId && !list.includes(gb.bestRankId)) {
+        list.push(gb.bestRankId);
+      }
+    } else if (collectionKey === "flag-dodge") {
+      const fb = loadFlagDodgeBest();
+      if (fb && fb.bestRankId && !list.includes(fb.bestRankId)) {
+        list.push(fb.bestRankId);
+      }
+    } else {
+      const pd = loadPassport();
+      if (pd[collectionKey] && pd[collectionKey].id && !list.includes(pd[collectionKey].id)) {
+        list.push(pd[collectionKey].id);
+      }
+    }
+    return list;
+  }
+
+  function recordUnlock(collectionKey, itemId) {
+    if (!collectionKey || !itemId) return [];
+    const list = getUnlockedList(collectionKey);
+    if (!list.includes(itemId)) {
+      list.push(itemId);
+    }
+    try {
+      localStorage.setItem(getUnlockStorageKey(collectionKey), JSON.stringify(list));
+    } catch (e) {
+      // ignore storage errors
+    }
+    return list;
+  }
+
+  const MYSTERY_LOCKED_SVG = `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="#F5EDE2" stroke="#CBBBAE" stroke-width="2" stroke-dasharray="4 4"/><text x="32" y="39" text-anchor="middle" font-size="18" font-weight="700" fill="#9D887C">?</text></svg>`;
+
+  function renderCollectibleCatalog(container, items, opts) {
+    if (!container || !Array.isArray(items)) return;
+    const cfg = opts || {};
+    const unlockedSet = new Set(getUnlockedList(cfg.collectionKey));
+
+    if (cfg.progressEl) {
+      cfg.progressEl.textContent = `目前圖鑑收集進度：已解鎖 ${unlockedSet.size} / ${items.length} 款`;
+    } else if (container.previousElementSibling && container.previousElementSibling.classList.contains("catalog-head")) {
+      let pill = container.previousElementSibling.querySelector(".catalog-progress-pill");
+      if (!pill) {
+        pill = document.createElement("span");
+        pill.className = "catalog-progress-pill";
+        container.previousElementSibling.appendChild(pill);
+      }
+      pill.textContent = `🏆 目前圖鑑收集進度：已解鎖 ${unlockedSet.size} / ${items.length} 款`;
+    }
+
+    container.innerHTML = "";
+    items.forEach((item) => {
+      const unlocked = unlockedSet.has(item.id);
+      const isSsr = Boolean(cfg.isSsrFn && cfg.isSsrFn(item));
+
+      const card = document.createElement("article");
+      card.className =
+        "catalog-item" +
+        (unlocked ? "" : " is-locked-entry") +
+        (unlocked && isSsr ? " is-ssr-entry" : "");
+
+      const top = document.createElement("div");
+      top.className = "catalog-item-top";
+
+      const thumb = document.createElement("div");
+      thumb.className = "catalog-thumb";
+      thumb.innerHTML = unlocked ? cfg.getSvg(item) : MYSTERY_LOCKED_SVG;
+
+      const meta = document.createElement("div");
+      const ser = document.createElement("div");
+      ser.className = "catalog-serial";
+
+      const serialLabel = cfg.getSerial ? cfg.getSerial(item, unlocked) : (item.serial || item.code || "");
+      const serText = document.createElement("span");
+      serText.textContent = serialLabel;
+      const badge = document.createElement("span");
+      badge.className = "catalog-status-badge" + (unlocked ? "" : " is-locked");
+      badge.textContent = unlocked ? "✓ 已解鎖" : isSsr ? "🔒 SSR 隱藏" : "🔒 尚未解鎖";
+      ser.appendChild(serText);
+      ser.appendChild(badge);
+
+      const name = document.createElement("h3");
+      name.className = "catalog-name";
+      name.textContent = unlocked
+        ? (cfg.getName ? cfg.getName(item) : item.name || item.title)
+        : (cfg.lockedTitle ? cfg.lockedTitle(item) : isSsr ? "？？？【隱藏稀有稱號】" : "？？？【尚未解鎖】");
+
+      const sub = document.createElement("p");
+      sub.className = "catalog-title";
+      sub.textContent = unlocked
+        ? (cfg.getSubtitle ? cfg.getSubtitle(item) : item.subtitle || item.quote || item.resonanceQuote || "")
+        : (cfg.lockedSub ? cfg.lockedSub(item) : isSsr ? "達成特殊隱藏條件才會點亮…" : "完成測驗／挑戰後即可解鎖圖鑑");
+
+      meta.appendChild(ser);
+      meta.appendChild(name);
+      meta.appendChild(sub);
+      top.appendChild(thumb);
+      top.appendChild(meta);
+
+      const desc = document.createElement("p");
+      desc.className = "catalog-desc";
+      desc.textContent = unlocked
+        ? (cfg.getDescription ? cfg.getDescription(item) : item.description || item.comment || "")
+        : (cfg.lockedDesc ? cfg.lockedDesc(item) : "試著重新遊玩或嘗試不同選擇，點亮這格神秘圖鑑吧！");
+
+      card.appendChild(top);
+      card.appendChild(desc);
+      container.appendChild(card);
+    });
+  }
+
   function resetPassport() {
     try {
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(LEGACY_STORAGE_KEY);
       localStorage.removeItem(GAME_READ_DEFENSE_KEY);
+      localStorage.removeItem(GAME_FLAG_DODGE_KEY);
+      localStorage.removeItem(GAME_FLAG_DODGE_SKIN_KEY);
+      localStorage.removeItem(getUnlockStorageKey("read-defense"));
+      localStorage.removeItem(getUnlockStorageKey("flag-dodge"));
+      localStorage.removeItem(getUnlockStorageKey("review-2026"));
+      QUIZ_SLOTS.forEach((s) => localStorage.removeItem(getUnlockStorageKey(s.quizKey)));
     } catch (e) {
       // ignore
     }
     refreshAllPassportViews();
+    try {
+      window.dispatchEvent(new CustomEvent("bobamind:passport-reset"));
+    } catch (e) {}
     if (window.BobaSite) {
-      window.BobaSite.showToast("已重設護照與遊戲成就紀錄，隨時都能重新收集 ♡");
+      window.BobaSite.showToast("已重設護照與所有圖鑑解鎖紀錄，隨時都能重新收集 ♡");
     }
   }
 
@@ -102,6 +271,12 @@
     }
     if (quizKey === "weather" && window.BobaWeatherData) {
       return window.BobaWeatherData.svgs[resultId] || window.BobaWeatherData.svgs.hero;
+    }
+    if (quizKey === "adult-level" && window.BobaAdultLevelData) {
+      return window.BobaAdultLevelData.svgs[resultId] || window.BobaAdultLevelData.svgs.hero;
+    }
+    if (quizKey === "review-2026" && window.BobaReview2026Data) {
+      return window.BobaReview2026Data.svgs[resultId] || window.BobaReview2026Data.svgs.hero;
     }
     if (entry && typeof entry === "object" && entry.svg) {
       return entry.svg;
@@ -125,7 +300,7 @@
 
     const badge = document.createElement("span");
     badge.className = "passport-status" + (unlocked ? " is-done" : "");
-    badge.textContent = unlocked ? "已蓋章" : "未解鎖";
+    badge.textContent = unlocked ? (entry.badge ? `已蓋章・${entry.badge}` : "已蓋章") : "未解鎖";
     top.appendChild(badge);
     card.appendChild(top);
 
@@ -222,30 +397,62 @@
       gamePlayed && window.BobaCatalog && window.BobaCatalog.GAME_RANK_SVGS
         ? window.BobaCatalog.GAME_RANK_SVGS[gameBest.bestRankId || "dead-pro"]
         : null;
+
+    const flagBest = loadFlagDodgeBest();
+    const flagPlayed = Boolean(flagBest && typeof flagBest.gamesPlayed === "number" && flagBest.gamesPlayed > 0);
+    const flagRankSvg =
+      flagPlayed && window.BobaFlagDodgeData && window.BobaFlagDodgeData.RANK_SVGS
+        ? window.BobaFlagDodgeData.RANK_SVGS[flagBest.bestRankId || "dodge-master-2027"]
+        : null;
+    const flagFallbackSvg = flagRankSvg || (flagPlayed
+      ? `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="32" cy="34" r="22" fill="#FBF1D4" stroke="#E8BE67" stroke-width="2"/><path d="M22 25 L32 12 L42 25 Z" fill="#E88C8E" stroke="#433229" stroke-width="2"/><circle cx="32" cy="36" r="12" fill="#5C4338"/><circle cx="28" cy="35" r="1.8" fill="#FFFDF9"/><circle cx="36" cy="35" r="1.8" fill="#FFFDF9"/></svg>`
+      : `<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="#F6F1EA" stroke="#CBBBAE" stroke-width="2" stroke-dasharray="4 4"/><text x="32" y="38" text-anchor="middle" font-size="16" font-weight="700" fill="#9D887C">🎊</text></svg>`);
+    const anyGamePlayed = gamePlayed || flagPlayed;
+
     const gameBlock = document.createElement("div");
     gameBlock.className = "passport-game-block";
     gameBlock.innerHTML = `
       <div class="passport-game-head">
         <span class="passport-game-kicker">🎮 解壓小遊戲成就徽章</span>
-        <span class="passport-status ${gamePlayed ? "is-done" : ""}">${gamePlayed ? "已解鎖稱號" : "尚未挑戰"}</span>
+        <span class="passport-status ${anyGamePlayed ? "is-done" : ""}">${anyGamePlayed ? "已解鎖稱號" : "尚未挑戰"}</span>
       </div>
-      <div class="passport-slot ${gamePlayed ? "is-unlocked" : "is-locked"} is-compact">
-        <div class="passport-slot-top">
-          <span class="passport-issue">GAME 01 · 已讀亂回防禦戰</span>
-          <span class="passport-status ${gamePlayed ? "is-done" : ""}">${gamePlayed ? `最高 ${gameBest.bestWaves} 波` : "30 秒開玩"}</span>
-        </div>
-        <div class="passport-slot-body">
-          <div class="passport-thumb passport-game-emoji" aria-hidden="true">${rankSvg || (gamePlayed ? (gameBest.bestBadgeEmoji || "🛡️") : "📱")}</div>
-          <div class="passport-info">
-            ${
-              gamePlayed
-                ? `<div class="passport-result-name">${gameBest.bestTitle}</div>
-                   <div class="passport-result-quote">擋下最高 ${gameBest.bestWaves} 波訊息 ・ 最高連擊 ${gameBest.bestCombo} Combo</div>`
-                : `<div class="passport-empty-label">還沒在奪命連環訊下測試社交續命力</div>`
-            }
+      <div class="passport-game-grid">
+        <div class="passport-slot ${gamePlayed ? "is-unlocked" : "is-locked"} is-compact">
+          <div class="passport-slot-top">
+            <span class="passport-issue">GAME 01 · 已讀亂回防禦戰</span>
+            <span class="passport-status ${gamePlayed ? "is-done" : ""}">${gamePlayed ? `最高 ${gameBest.bestWaves} 波` : "30 秒開玩"}</span>
           </div>
+          <div class="passport-slot-body">
+            <div class="passport-thumb passport-game-emoji" aria-hidden="true">${rankSvg || (gamePlayed ? (gameBest.bestBadgeEmoji || "🛡️") : "📱")}</div>
+            <div class="passport-info">
+              ${
+                gamePlayed
+                  ? `<div class="passport-result-name">${gameBest.bestTitle}</div>
+                     <div class="passport-result-quote">擋下最高 ${gameBest.bestWaves} 波訊息 ・ 最高連擊 ${gameBest.bestCombo} Combo</div>`
+                  : `<div class="passport-empty-label">還沒在奪命連環訊下測試社交續命力</div>`
+              }
+            </div>
+          </div>
+          <a class="passport-link ${gamePlayed ? "is-revisit" : "is-unlock"}" href="/games/read-defense">${gamePlayed ? "再戰刷新紀錄 →" : "前往挑戰 →"}</a>
         </div>
-        <a class="passport-link ${gamePlayed ? "is-revisit" : "is-unlock"}" href="/games/read-defense">${gamePlayed ? "再戰刷新紀錄 →" : "前往挑戰 →"}</a>
+        <div class="passport-slot ${flagPlayed ? "is-unlocked" : "is-locked"} is-compact">
+          <div class="passport-slot-top">
+            <span class="passport-issue">GAME 02 · 新年 Flag 躲避球</span>
+            <span class="passport-status ${flagPlayed ? "is-done" : ""}">${flagPlayed ? "🏆 2027 躲避大師" : "跨年限定"}</span>
+          </div>
+          <div class="passport-slot-body">
+            <div class="passport-thumb passport-game-emoji" aria-hidden="true">${flagFallbackSvg}</div>
+            <div class="passport-info">
+              ${
+                flagPlayed
+                  ? `<div class="passport-result-name">${flagBest.bestTitle}</div>
+                     <div class="passport-result-quote">最高 ${flagBest.bestScore} 分 ・ 撐過 ${flagBest.bestSeconds}s ・ ${flagBest.bestCombo} Combo</div>`
+                  : `<div class="passport-empty-label">還沒挑戰過跨年 Flag 躲避，快來把毒誓通通閃開</div>`
+              }
+            </div>
+          </div>
+          <a class="passport-link ${flagPlayed ? "is-revisit" : "is-unlock"}" href="/games/flag-dodge">${flagPlayed ? "再閃一次刷高分 →" : "前往躲 Flag →"}</a>
+        </div>
       </div>
     `;
     container.appendChild(gameBlock);
@@ -258,7 +465,7 @@
     resetBtn.type = "button";
     resetBtn.className = "passport-reset-btn";
     resetBtn.textContent = "重設紀錄";
-    resetBtn.disabled = count === 0 && !gamePlayed;
+    resetBtn.disabled = count === 0 && !anyGamePlayed;
     resetBtn.addEventListener("click", resetPassport);
 
     foot.appendChild(resetBtn);
@@ -345,6 +552,10 @@
     saveEntry,
     loadPassport,
     loadGameBest,
+    loadFlagDodgeBest,
+    getUnlockedList,
+    recordUnlock,
+    renderCollectibleCatalog,
     resetPassport,
     openPassportModal,
     refreshAllPassportViews,

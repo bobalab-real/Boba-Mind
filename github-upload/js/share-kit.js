@@ -404,37 +404,6 @@
       }
     }
 
-    async function handleNativeShare() {
-      const p = cfg.getPayload();
-      if (!p) return;
-      playCopyFx();
-      const copied = window.BobaSite ? window.BobaSite.copyTextSyncNow(p.socialText) : false;
-
-      if (cache.blob) {
-        const res = await tryShareCardFile(cache.blob, p.filename, p.title, p.socialText);
-        if (res === "shared" || res === "aborted") return;
-      }
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: p.title, text: p.socialText, url: p.playUrl });
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-        }
-      }
-
-      const blob = cache.blob || (await cfg.generateBlob().catch(() => null));
-      if (blob) {
-        cache.blob = blob;
-        if (!cache.dataUrl) cache.dataUrl = await blobToDataUrl(blob);
-        downloadBlob(blob, p.filename);
-        openIgShareModal(blob);
-        showToast("已存好 4:5 圖卡並複製文案！");
-      } else if (copied) {
-        showToast("已複製！可以直接貼到 LINE 或 Threads 囉");
-      }
-    }
-
     async function handleIgShare() {
       const p = cfg.getPayload();
       if (!p) return;
@@ -523,7 +492,6 @@
 
     const els = cfg.els || {};
     if (els.downloadCardBtn) els.downloadCardBtn.addEventListener("click", handleDownloadClick);
-    if (els.nativeShareBtn) els.nativeShareBtn.addEventListener("click", handleNativeShare);
     if (els.shareIgBtn) els.shareIgBtn.addEventListener("click", handleIgShare);
     if (els.shareThreadsBtn) els.shareThreadsBtn.addEventListener("click", handleThreadsShare);
     if (els.shareFbBtn) els.shareFbBtn.addEventListener("click", handleFbShare);
@@ -533,7 +501,6 @@
       precache,
       resetCache,
       handleDownloadClick,
-      handleNativeShare,
       handleIgShare,
       handleThreadsShare,
       handleFbShare,

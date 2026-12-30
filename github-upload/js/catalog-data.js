@@ -71,10 +71,68 @@
       <circle cx="75" cy="96" r="3" fill="#9D887C"/>
       <circle cx="85" cy="96" r="3" fill="#9D887C"/>
       <circle cx="80" cy="89" r="3" fill="#D88C8E"/>
+    </svg>`,
+    "adult-level": `<svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <ellipse cx="80" cy="136" rx="52" ry="9" fill="#E8D8C8"/>
+      <rect x="28" y="34" width="104" height="88" rx="14" fill="#FFFDF9" stroke="${INK}" stroke-width="2.5"/>
+      <rect x="35" y="41" width="90" height="74" rx="9" fill="#FAF4EC" stroke="#D5C5B5" stroke-width="1.5" stroke-dasharray="4 3"/>
+      <rect x="44" y="54" width="32" height="36" rx="8" fill="#F6DFDD" stroke="${INK}" stroke-width="2"/>
+      <circle cx="60" cy="68" r="7" fill="#FFFDF9" stroke="${INK}" stroke-width="1.8"/>
+      <path d="M51 85 C52 78 68 78 69 85" fill="#D88C8E" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M84 58 H115 M84 69 H111 M84 80 H104" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cx="105" cy="96" r="15" fill="#F7E3E4" stroke="#B75D62" stroke-width="2" stroke-dasharray="3 2"/>
+      <path d="M98 96 L103 101 L113 91" stroke="#B75D62" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+    "review-2026": `<svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <ellipse cx="80" cy="136" rx="52" ry="9" fill="#E9D8C8"/>
+      <rect x="34" y="34" width="92" height="90" rx="14" fill="#FFFDF9" stroke="${INK}" stroke-width="2.5"/>
+      <rect x="34" y="34" width="92" height="22" rx="10" fill="#F2D7D5" stroke="${INK}" stroke-width="2.4"/>
+      <circle cx="54" cy="34" r="5" fill="#FFFDF9" stroke="${INK}" stroke-width="2"/>
+      <circle cx="106" cy="34" r="5" fill="#FFFDF9" stroke="${INK}" stroke-width="2"/>
+      <path d="M52 74 H88 M52 86 H82" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M92 124 L126 94 L126 112 C126 119 120 124 114 124 Z" fill="#F5EDE2" stroke="${INK}" stroke-width="2.1" stroke-linejoin="round"/>
+      <circle cx="103" cy="80" r="14" fill="#F9EAE0" stroke="#B85C60" stroke-width="2" stroke-dasharray="3 2"/>
+      <path d="M97 80 L101 84 L110 75" stroke="#B85C60" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M126 26 L128 32 L134 34 L128 36 L126 42 L124 36 L118 34 L124 32 Z" fill="#F2CB77" stroke="${INK}" stroke-width="1.4"/>
+    </svg>`,
+    "flag-dodge": `<svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect x="20" y="24" width="120" height="114" rx="22" fill="#322342" stroke="${INK}" stroke-width="2.4"/>
+      <circle cx="42" cy="44" r="2.2" fill="#FFF3C4"/>
+      <circle cx="118" cy="42" r="2.5" fill="#F4CE7C"/>
+      <circle cx="128" cy="94" r="2" fill="#FFF3C4"/>
+      <path d="M36 52 H124" stroke="#E8D1B2" stroke-width="1.4" stroke-dasharray="4 4"/>
+      <rect x="28" y="64" width="44" height="20" rx="10" fill="#FDF0EE" stroke="#E86F68" stroke-width="2" transform="rotate(-7 50 74)"/>
+      <path d="M38 74 H62" stroke="#7D2C2A" stroke-width="2" stroke-linecap="round" transform="rotate(-7 50 74)"/>
+      <rect x="92" y="76" width="40" height="18" rx="9" fill="#EFF9E9" stroke="#79AD5E" stroke-width="2" transform="rotate(6 112 85)"/>
+      <path d="M102 85 H122" stroke="#2E5422" stroke-width="2" stroke-linecap="round" transform="rotate(6 112 85)"/>
+      <ellipse cx="80" cy="126" rx="34" ry="6" fill="#1F152B" opacity="0.5"/>
+      <circle cx="80" cy="108" r="20" fill="#5C4338" stroke="#FFFDF9" stroke-width="2.2"/>
+      <path d="M70 90 L80 68 L90 90 Z" fill="#E88C8E" stroke="#FFFDF9" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="80" cy="66" r="4" fill="#F4CE7C" stroke="${INK}" stroke-width="1.4"/>
+      <circle cx="73" cy="107" r="2.2" fill="#FFFDF9"/>
+      <circle cx="87" cy="107" r="2.2" fill="#FFFDF9"/>
+      <path d="M76 113 Q80 117 84 113" stroke="#FFFDF9" stroke-width="2" stroke-linecap="round"/>
+      <path d="M116 112 L119 117 L125 119 L119 121 L116 126 L113 121 L107 119 L113 117 Z" fill="#F4CE7C"/>
     </svg>`
   };
 
   const testsData = [
+    {
+      id: "review-2026",
+      issue: "2026 跨年限定",
+      title: "2026 年度人生檢討報告",
+      shortTitle: "2026 年度人生檢討報告",
+      subtitle: "題庫隨機抽 8 題！每次重測都有新題目組合，生成你的 2026 存活認證書與動態「ㄅ級分」成績單，看看會不會抽出隱藏 SSR！",
+      specs: "30 題隨機抽 8 題 ・ 撕日曆儀式 ・ 16 款稱號含 SSR",
+      tags: ["跨年限定", "隨機 8 題"],
+      isLimited: true,
+      status: "live",
+      route: "/2026-review",
+      coverStyle: "peach",
+      emoji: "🎊",
+      svgKey: "review-2026",
+      ctaText: "開始 2026 檢討 →"
+    },
     {
       id: "bread-test",
       issue: "ISSUE 01",
@@ -119,10 +177,41 @@
       emoji: "🌤️",
       svgKey: "weather",
       ctaText: "立即開始測評 →"
+    },
+    {
+      id: "adult-level-test",
+      issue: "ISSUE 04",
+      title: "大人等級認證測驗：你是幾級偽裝大人？",
+      shortTitle: "大人等級認證測驗",
+      subtitle: "出社會會賺錢了，但靈魂真的有長大嗎？10 題台灣日常小劇場測出偽裝指數，頒發 Lv.0～Lv.9 官方證書與強弱項印章。",
+      specs: "10 題日常考驗 ・ 約 1.5 分鐘 ・ Lv.0～Lv.9 認證證書",
+      tags: ["已上線 · 本週新作", "證書圖卡"],
+      status: "live",
+      route: "/adult-level-test",
+      coverStyle: "rose",
+      emoji: "🪪",
+      svgKey: "adult-level",
+      ctaText: "立即開始認證 →"
     }
   ];
 
   const gamesData = [
+    {
+      id: "flag-dodge",
+      issue: "2026 跨年限定",
+      title: "新年 Flag 躲避球",
+      shortTitle: "新年 Flag 躲避球",
+      subtitle: "拖曳戴派對帽的波霸避開「每天 5 點起床」、「戒掉手搖」等毒 Flag！吸取奶茶補血、觸發極限閃避與 00:00 跨年煙火狂潮。",
+      specs: "60fps 觸控躲避 ・ 煙火護盾/緩速 ・ 3 款造型＋5 款稱號",
+      tags: ["跨年限定", "60fps 閃避"],
+      isLimited: true,
+      status: "live",
+      route: "/games/flag-dodge",
+      coverStyle: "peach",
+      emoji: "🎊",
+      svgKey: "flag-dodge",
+      ctaText: "開始新年閃避 →"
+    },
     {
       id: "read-defense",
       issue: "GAME 01",
@@ -140,7 +229,7 @@
     },
     {
       id: "clock-out-art",
-      issue: "GAME 02",
+      issue: "GAME 03",
       title: "準時下班藉口連擊王",
       shortTitle: "準時下班藉口連擊王",
       subtitle: "距離下班剩 3 分鐘卻突然被叫住！在主管眼神掃描前，挑選最無懈可擊的優雅理由滑出辦公室。",
@@ -155,7 +244,7 @@
     },
     {
       id: "boba-order-rush",
-      issue: "GAME 03",
+      issue: "GAME 04",
       title: "微糖少冰手搖記憶戰",
       shortTitle: "微糖少冰手搖記憶戰",
       subtitle: "辦公室下午茶一次點 6 杯不同客製甜度冰塊加料！考驗你在腦霧狀態下還會不會把波霸加成仙草。",
@@ -187,7 +276,10 @@
     const opts = options || {};
     const isLive = item.status === "live";
     const card = document.createElement("article");
-    card.className = "quiz-card " + (isLive ? "is-live" : "is-soon");
+    card.className =
+      "quiz-card " +
+      (isLive ? "is-live" : "is-soon") +
+      (item.isLimited ? " is-limited" : "");
 
     const cover = document.createElement("div");
     cover.className = coverClassForStyle(item.coverStyle);
@@ -198,7 +290,7 @@
     metaRow.className = "quiz-meta-row";
 
     const pill = document.createElement("span");
-    pill.className = "eyebrow-pill " + (isLive ? "is-matcha" : "is-muted");
+    pill.className = "eyebrow-pill " + (item.isLimited ? "is-limited" : (isLive ? "is-matcha" : "is-muted"));
     pill.textContent = (item.tags && item.tags[0]) || (isLive ? "已上線" : "敬請期待");
 
     const issue = document.createElement("span");
@@ -223,6 +315,13 @@
       const rec = document.createElement("div");
       rec.className = "game-card-record";
       rec.textContent = `🏆 你的最高紀錄：擋下 ${opts.gameRecord.bestWaves} 波（${opts.gameRecord.bestTitle}）`;
+      card.appendChild(rec);
+    }
+
+    if (opts.flagDodgeRecord && item.id === "flag-dodge" && opts.flagDodgeRecord.bestScore > 0) {
+      const rec = document.createElement("div");
+      rec.className = "game-card-record";
+      rec.textContent = `🏆 最高 ${opts.flagDodgeRecord.bestScore} 分（${opts.flagDodgeRecord.bestTitle} · ${opts.flagDodgeRecord.bestSeconds}s）`;
       card.appendChild(rec);
     }
 

@@ -278,6 +278,158 @@ window.BreadQuizAudio = (function () {
     playTone(329.63, 0.34, { type: "triangle", volume: 0.44, delay: 0.36 });
   }
 
+  function playPaperTear() {
+    if (muted) return;
+    unlockOnGesture();
+    const audioCtx = createOrGetContext();
+    if (!audioCtx || audioCtx.state !== "running") {
+      playWavFallback(1900, 0.055, 0.09);
+      return;
+    }
+    try {
+      const dur = 0.115;
+      const len = Math.max(256, Math.floor(audioCtx.sampleRate * dur));
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(1850, audioCtx.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(3400, audioCtx.currentTime + dur);
+      filter.Q.value = 2.1;
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.16, audioCtx.currentTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(audioCtx.currentTime);
+      src.stop(audioCtx.currentTime + dur + 0.02);
+    } catch (e) {
+      playWavFallback(1900, 0.055, 0.09);
+    }
+  }
+
+  function playStampThud() {
+    if (muted) return;
+    playTone(165, 0.12, { type: "triangle", volume: 0.44, endFreq: 56 });
+    playTone(320, 0.055, { type: "sine", volume: 0.24, endFreq: 110 });
+  }
+
+  function playSsrSparkle() {
+    if (muted) return;
+    playTone(880, 0.14, { type: "sine", volume: 0.28, delay: 0 });
+    playTone(1174.66, 0.14, { type: "sine", volume: 0.28, delay: 0.06 });
+    playTone(1567.98, 0.18, { type: "sine", volume: 0.3, delay: 0.12 });
+    playTone(2093.0, 0.32, { type: "sine", volume: 0.32, delay: 0.19 });
+  }
+
+  function playNearMiss() {
+    if (muted) return;
+    playTone(620, 0.09, { type: "triangle", volume: 0.22, endFreq: 1380 });
+    const audioCtx = createOrGetContext();
+    if (!audioCtx || audioCtx.state !== "running") return;
+    try {
+      const dur = 0.085;
+      const len = Math.max(256, Math.floor(audioCtx.sampleRate * dur));
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(1400, audioCtx.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(3800, audioCtx.currentTime + dur);
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.11, audioCtx.currentTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(audioCtx.currentTime);
+      src.stop(audioCtx.currentTime + dur + 0.015);
+    } catch (e) {}
+  }
+
+  function playHealChime() {
+    if (muted) return;
+    playTone(523.25, 0.12, { type: "sine", volume: 0.32, delay: 0 });
+    playTone(659.25, 0.13, { type: "sine", volume: 0.32, delay: 0.06 });
+    playTone(783.99, 0.2, { type: "triangle", volume: 0.34, delay: 0.12 });
+  }
+
+  function playShieldBell() {
+    if (muted) return;
+    playTone(1318.51, 0.28, { type: "sine", volume: 0.28, delay: 0 });
+    playTone(1975.53, 0.24, { type: "sine", volume: 0.2, delay: 0.02 });
+    playTone(2637.02, 0.22, { type: "sine", volume: 0.14, delay: 0.05 });
+  }
+
+  function playFlagCrash() {
+    if (muted) return;
+    unlockOnGesture();
+    playTone(145, 0.18, { type: "sawtooth", volume: 0.26, endFreq: 48 });
+    playTone(110, 0.22, { type: "triangle", volume: 0.42, endFreq: 42 });
+  }
+
+  function playFireworkPop() {
+    if (muted) return;
+    playTone(420, 0.14, { type: "sine", volume: 0.22, endFreq: 1350 });
+    playTone(1046.5, 0.18, { type: "sine", volume: 0.28, delay: 0.13 });
+    playTone(1567.98, 0.26, { type: "triangle", volume: 0.3, delay: 0.18 });
+    const audioCtx = createOrGetContext();
+    if (!audioCtx || audioCtx.state !== "running") return;
+    try {
+      const dur = 0.22;
+      const start = audioCtx.currentTime + 0.12;
+      const len = Math.max(512, Math.floor(audioCtx.sampleRate * dur));
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "highpass";
+      filter.frequency.value = 1800;
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.001, start);
+      gain.gain.linearRampToValueAtTime(0.18, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(start);
+      src.stop(start + dur + 0.02);
+    } catch (e) {}
+  }
+
+  function playBossWarning() {
+    if (muted) return;
+    unlockOnGesture();
+    playTone(587.33, 0.14, { type: "sawtooth", volume: 0.2, delay: 0, endFreq: 440 });
+    playTone(587.33, 0.14, { type: "sawtooth", volume: 0.2, delay: 0.19, endFreq: 440 });
+    playTone(220, 0.28, { type: "triangle", volume: 0.28, delay: 0.36, endFreq: 165 });
+  }
+
+  function playDeathJingle() {
+    if (muted) return;
+    unlockOnGesture();
+    playTone(392.0, 0.16, { type: "triangle", volume: 0.32, delay: 0 });
+    playTone(369.99, 0.16, { type: "triangle", volume: 0.3, delay: 0.16 });
+    playTone(349.23, 0.18, { type: "triangle", volume: 0.28, delay: 0.32 });
+    playTone(293.66, 0.36, { type: "sawtooth", volume: 0.22, delay: 0.48, endFreq: 196 });
+  }
+
   function isMuted() {
     return muted;
   }
@@ -310,6 +462,16 @@ window.BreadQuizAudio = (function () {
     playHitDamage,
     playTimeoutAlert,
     playGameOver,
+    playPaperTear,
+    playStampThud,
+    playSsrSparkle,
+    playNearMiss,
+    playHealChime,
+    playShieldBell,
+    playFlagCrash,
+    playFireworkPop,
+    playBossWarning,
+    playDeathJingle,
     isMuted,
     toggleMute
   };

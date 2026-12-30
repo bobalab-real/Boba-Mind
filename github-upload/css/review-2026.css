@@ -1,0 +1,410 @@
+/* Boba Mind - 2026 跨年限定《2026 年度人生檢討報告》專屬樣式（撕日曆轉場、年終卷宗歸檔與蓋章儀式、ㄅ級分存活認證書） */
+
+.cal-stage-wrap {
+  position: relative;
+  perspective: 900px;
+}
+
+.cal-under-card {
+  position: absolute;
+  inset: 10px 8px -6px;
+  border-radius: var(--radius-xl);
+  background: var(--surface-apricot);
+  border: 1px solid var(--border-hairline);
+  box-shadow: 0 8px 20px rgba(67, 50, 41, 0.05);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* 2026 桌曆撕頁卡片 */
+.cal-sheet {
+  position: relative;
+  z-index: 2;
+  background: var(--surface-card);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-soft);
+  overflow: hidden;
+  transform-origin: top left;
+  transition: transform 0.28s var(--ease-editorial), opacity 0.26s ease;
+}
+
+.cal-top-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 20px 11px;
+  background: linear-gradient(180deg, #F6E0DF, #F7E5E5);
+  border-bottom: 1.5px dashed var(--border-strong);
+  position: relative;
+}
+
+.cal-holes {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cal-hole {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--bg-ivory);
+  border: 1.5px solid var(--border-strong);
+}
+
+.cal-date-tag {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #8A464A;
+}
+
+.cal-cat-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-card);
+  border: 1px solid #DFBFC1;
+  color: var(--ink-cocoa);
+}
+
+.cal-body {
+  padding: 22px 24px 22px;
+}
+
+/* 日曆極端擺爛/內耗微抖與撕頁動畫 */
+.cal-sheet.is-extreme-shiver {
+  animation: calShiver 0.24s ease-in-out;
+}
+
+.cal-sheet.is-tearing-right {
+  animation: calTearRight 0.38s cubic-bezier(0.32, 0.05, 0.45, 1) forwards;
+}
+
+.cal-sheet.is-tearing-left {
+  animation: calTearLeft 0.38s cubic-bezier(0.32, 0.05, 0.45, 1) forwards;
+}
+
+.cal-sheet.is-emerging {
+  animation: calEmerge 0.32s var(--ease-editorial) forwards;
+}
+
+@keyframes calShiver {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  25% { transform: translateX(-5px) rotate(-0.8deg); }
+  55% { transform: translateX(5px) rotate(0.8deg); }
+  80% { transform: translateX(-3px) rotate(-0.4deg); }
+}
+
+@keyframes calTearRight {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  30% { transform: translate(18px, -10px) rotate(3deg); opacity: 0.96; }
+  100% { transform: translate(120%, -56px) rotate(13deg); opacity: 0; }
+}
+
+@keyframes calTearLeft {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  30% { transform: translate(-18px, -8px) rotate(-3deg); opacity: 0.96; }
+  100% { transform: translate(-120%, -44px) rotate(-12deg); opacity: 0; }
+}
+
+@keyframes calEmerge {
+  0% { transform: scale(0.96) translateY(8px); opacity: 0.55; box-shadow: 0 4px 12px rgba(67, 50, 41, 0.04); }
+  100% { transform: scale(1) translateY(0); opacity: 1; box-shadow: var(--shadow-soft); }
+}
+
+/* ==================== 年終歸檔＋蓋章過場舞台 ==================== */
+.archive-stage {
+  background: var(--surface-card);
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-soft);
+  padding: 36px 24px 32px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.archive-stage.is-microshake {
+  animation: stampImpactShake 0.24s ease-out;
+}
+
+@keyframes stampImpactShake {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(0, 5px); }
+  55% { transform: translate(0, -2px); }
+  100% { transform: translate(0, 0); }
+}
+
+.dossier-stage {
+  position: relative;
+  width: 216px;
+  height: 158px;
+  margin: 0 auto 20px;
+}
+
+.dossier-folder {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #F5E5CF, #ECD6B8);
+  border: 2.4px solid var(--ink-cocoa);
+  box-shadow: 0 12px 24px rgba(67, 50, 41, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 12px;
+  animation: folderGather 0.45s var(--ease-editorial);
+}
+
+.dossier-tab {
+  position: absolute;
+  top: -12px;
+  left: 16px;
+  width: 78px;
+  height: 14px;
+  border-radius: 8px 8px 0 0;
+  background: #E2C59E;
+  border: 2.2px solid var(--ink-cocoa);
+  border-bottom: none;
+}
+
+.dossier-clip {
+  position: absolute;
+  top: -10px;
+  right: 22px;
+  width: 22px;
+  height: 36px;
+  border: 3px solid #9D887C;
+  border-radius: 11px;
+  background: transparent;
+}
+
+.dossier-seal-strip {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  padding: 5px 14px;
+  border-radius: 6px;
+  background: var(--surface-card);
+  border: 1.5px dashed #B85C60;
+  color: var(--ink-cocoa);
+}
+
+.dossier-sub {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-latte);
+}
+
+@keyframes folderGather {
+  0% { transform: scale(1.1) translateY(-10px); opacity: 0.3; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.ceremony-stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 96px;
+  height: 96px;
+  margin-left: -48px;
+  margin-top: -42px;
+  border-radius: 50%;
+  background: rgba(255, 250, 248, 0.96);
+  border: 3px solid #B85C60;
+  color: #B85C60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+  box-shadow: 0 6px 16px rgba(184, 92, 96, 0.2);
+}
+
+.ceremony-stamp::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  border: 1.5px dashed #B85C60;
+}
+
+.ceremony-stamp .st-en {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.ceremony-stamp strong {
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  font-weight: 900;
+}
+
+.ceremony-stamp.is-slammed {
+  animation: stampSquashDrop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.15) forwards;
+}
+
+.ceremony-stamp.is-ssr-glow {
+  border-color: #C78A2B;
+  color: #9F6815;
+  box-shadow: 0 0 26px rgba(242, 203, 119, 0.85);
+}
+
+.ceremony-stamp.is-ssr-glow::after {
+  border-color: #C78A2B;
+}
+
+@keyframes stampSquashDrop {
+  0% { transform: translateY(-96px) scale(1.45) rotate(-18deg); opacity: 0; }
+  55% { transform: translateY(4px) scaleX(1.14) scaleY(0.84) rotate(-10deg); opacity: 1; }
+  80% { transform: translateY(-4px) scaleX(0.95) scaleY(1.06) rotate(-12deg); opacity: 1; }
+  100% { transform: translateY(0) scale(1) rotate(-11deg); opacity: 1; }
+}
+
+.ssr-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.ssr-star {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFFDF4 25%, #F2CB77 75%, transparent 100%);
+  animation: starFloat 0.95s ease-out forwards;
+}
+
+@keyframes starFloat {
+  0% { transform: scale(0.2) translateY(8px); opacity: 0; }
+  35% { transform: scale(1.25) translateY(-6px); opacity: 1; }
+  100% { transform: scale(0.75) translateY(-28px); opacity: 0; }
+}
+
+.archive-status-list {
+  max-width: 280px;
+  margin: 0 auto 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  text-align: left;
+}
+
+.archive-step-line {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--bg-ivory);
+  border: 1px solid var(--border-hairline);
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.archive-step-line.is-active {
+  color: var(--ink-cocoa);
+  background: var(--surface-apricot);
+  border-color: var(--border-strong);
+}
+
+/* ==================== 2026 存活認證書＆動態ㄅ級分 ==================== */
+.report-card.is-ssr-card {
+  border: 2px solid #DEB35E;
+  box-shadow: 0 16px 44px rgba(212, 165, 68, 0.22);
+}
+
+.ssr-pill-badge {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F9E3A6, #F4CE7C);
+  border: 1.5px solid #C8932F;
+  color: #6E470A;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+
+.bopomofo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.bopo-cell {
+  background: var(--res-box-bg, var(--bg-ivory));
+  border: 1px solid var(--res-divider, var(--border-hairline));
+  border-radius: var(--radius-md);
+  padding: 11px 8px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.bopo-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-latte);
+}
+
+.bopo-stamp {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid #B85C60;
+  background: rgba(255, 250, 248, 0.92);
+  color: #B85C60;
+  font-family: var(--font-display);
+  font-size: 1.38rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-6deg);
+}
+
+.bopo-note {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-cocoa);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cal-sheet,
+  .cal-sheet.is-extreme-shiver,
+  .cal-sheet.is-tearing-right,
+  .cal-sheet.is-tearing-left,
+  .cal-sheet.is-emerging,
+  .archive-stage.is-microshake,
+  .dossier-folder,
+  .ceremony-stamp.is-slammed,
+  .ssr-star {
+    animation: none !important;
+    transition: opacity 0.12s ease !important;
+  }
+
+  .ceremony-stamp.is-slammed {
+    opacity: 1 !important;
+    transform: rotate(-10deg) !important;
+  }
+}
