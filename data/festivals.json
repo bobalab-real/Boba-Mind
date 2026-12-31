@@ -1,0 +1,189 @@
+[
+  {
+    "id": "new-year-eve",
+    "name": "元旦／跨年迎新週",
+    "startDate": "12-28",
+    "endDate": "01-03",
+    "enabled": true,
+    "priority": 100,
+    "featuredSlug": "review-2026",
+    "effectType": "fireworks",
+    "themeVars": {
+      "accentColor": "#C47D3B",
+      "bannerBg": "linear-gradient(90deg, #FDF2D6 0%, #F8E5E3 100%)",
+      "badgeText": "🎊 跨年迎新｜把今年的忙碌輕輕收好，領一張 2026 溫柔存活認證 →",
+      "bannerCtaLabel": "寫下今年結語",
+      "bannerCtaHref": "/2026-review"
+    }
+  },
+  {
+    "id": "lunar-new-year",
+    "name": "農曆新年圍爐週",
+    "startDate": "01-20",
+    "endDate": "02-20",
+    "enabled": true,
+    "priority": 95,
+    "featuredSlug": "flag-dodge",
+    "effectType": "lantern",
+    "themeVars": {
+      "accentColor": "#C75A4E",
+      "bannerBg": "linear-gradient(90deg, #FBE7E1 0%, #FDF1D9 100%)",
+      "badgeText": "🏮 新春開運｜不怕長輩關心近況，先來躲一場可愛的 Flag 躲避球 →",
+      "bannerCtaLabel": "開運小遊戲",
+      "bannerCtaHref": "/games/flag-dodge"
+    }
+  },
+  {
+    "id": "valentines-day",
+    "name": "西洋情人節",
+    "startDate": "02-10",
+    "endDate": "02-16",
+    "enabled": true,
+    "priority": 90,
+    "featuredSlug": "sweet-soup-test",
+    "effectType": "hearts",
+    "themeVars": {
+      "accentColor": "#CC6D78",
+      "bannerBg": "linear-gradient(90deg, #FBE6EA 0%, #FAF0E4 100%)",
+      "badgeText": "💘 情人節微甜｜在熱呼呼的甜湯裡，看見你眼裡悄悄升溫的那個人 →",
+      "bannerCtaLabel": "測曖昧甜湯",
+      "bannerCtaHref": "/sweet-soup-test"
+    }
+  },
+  {
+    "id": "april-fools",
+    "name": "愚人節輕幽默",
+    "startDate": "03-30",
+    "endDate": "04-03",
+    "enabled": true,
+    "priority": 85,
+    "featuredSlug": "read-defense",
+    "effectType": "confetti",
+    "themeVars": {
+      "accentColor": "#638968",
+      "bannerBg": "linear-gradient(90deg, #EAF2E2 0%, #FDF2D8 100%)",
+      "badgeText": "🃏 愚人節休息日｜今天允許不那麼懂事，進來把「在嗎？」輕輕拍飛 →",
+      "bannerCtaLabel": "去拍飛訊息",
+      "bannerCtaHref": "/games/read-defense"
+    }
+  },
+  {
+    "id": "dragon-boat",
+    "name": "端午連假慢茶日",
+    "startDate": "05-28",
+    "endDate": "06-22",
+    "enabled": true,
+    "priority": 80,
+    "featuredSlug": "bread-test",
+    "effectType": "lantern",
+    "themeVars": {
+      "accentColor": "#5E7F61",
+      "bannerBg": "linear-gradient(90deg, #E8F1E2 0%, #FBF2DA 100%)",
+      "badgeText": "🍃 端午慢茶時間｜連假不用趕行程，挑一顆像此刻心情的小麵包 →",
+      "bannerCtaLabel": "測今日麵包",
+      "bannerCtaHref": "/bread-test"
+    }
+  },
+  {
+    "id": "qixi",
+    "name": "七夕微糖夜",
+    "startDate": "08-05",
+    "endDate": "08-17",
+    "enabled": true,
+    "priority": 88,
+    "featuredSlug": "sweet-soup-test",
+    "effectType": "hearts",
+    "themeVars": {
+      "accentColor": "#C66E7C",
+      "bannerBg": "linear-gradient(90deg, #F8E6EA 0%, #EFE8F6 100%)",
+      "badgeText": "🌙 七夕微糖夜｜單身也好、心裡有人也好，測測你的曖昧是哪碗甜湯 →",
+      "bannerCtaLabel": "測心動甜湯",
+      "bannerCtaHref": "/sweet-soup-test"
+    }
+  },
+  {
+    "id": "ghost-month",
+    "name": "中元／鬼月微療癒週",
+    "startDate": "08-18",
+    "endDate": "09-12",
+    "enabled": true,
+    "priority": 82,
+    "featuredSlug": "weather-soul-test",
+    "effectType": "spooky",
+    "themeVars": {
+      "accentColor": "#7B6C94",
+      "bannerBg": "linear-gradient(90deg, #EEE8F5 0%, #F8F0E5 100%)",
+      "badgeText": "🕯️ 微療癒週｜晚風變涼或心裡微亂時，替靈魂點一盞不趕人的暖光 →",
+      "bannerCtaLabel": "觀測靈魂天氣",
+      "bannerCtaHref": "/weather-soul-test"
+    }
+  },
+  {
+    "id": "mid-autumn",
+    "name": "中秋月圓賞茶夜",
+    "startDate": "09-20",
+    "endDate": "10-08",
+    "enabled": true,
+    "priority": 85,
+    "featuredSlug": "bread-test",
+    "effectType": "lantern",
+    "themeVars": {
+      "accentColor": "#C58B3B",
+      "bannerBg": "linear-gradient(90deg, #FBF0D3 0%, #F7E8DE 100%)",
+      "badgeText": "🌕 中秋賞茶夜｜月圓人不一定要完美，剛烤好的麵包陪你慢慢散步 →",
+      "bannerCtaLabel": "領麵包圖鑑",
+      "bannerCtaHref": "/bread-test"
+    }
+  },
+  {
+    "id": "halloween",
+    "name": "萬聖夜小怪物派對",
+    "startDate": "10-26",
+    "endDate": "11-02",
+    "enabled": true,
+    "priority": 86,
+    "featuredSlug": "flag-dodge",
+    "effectType": "spooky",
+    "themeVars": {
+      "accentColor": "#9C6978",
+      "bannerBg": "linear-gradient(90deg, #F2E9F6 0%, #FBEBD9 100%)",
+      "badgeText": "🎃 萬聖微糖夜｜把沒完成的待辦暫放門外，來躲一場溫柔的 Flag 雨 →",
+      "bannerCtaLabel": "開玩躲避球",
+      "bannerCtaHref": "/games/flag-dodge"
+    }
+  },
+  {
+    "id": "double-11",
+    "name": "雙 11 清醒小帳本",
+    "startDate": "11-08",
+    "endDate": "11-13",
+    "enabled": true,
+    "priority": 84,
+    "featuredSlug": "adult-level-test",
+    "effectType": "confetti",
+    "themeVars": {
+      "accentColor": "#B5645A",
+      "bannerBg": "linear-gradient(90deg, #F9E9E4 0%, #FBF1DB 100%)",
+      "badgeText": "🛍️ 雙 11 結帳前｜先看看購物車跟心理年齡，測出你的大人偽裝等級 →",
+      "bannerCtaLabel": "測大人等級",
+      "bannerCtaHref": "/adult-level-test"
+    }
+  },
+  {
+    "id": "christmas",
+    "name": "聖誕暖冬手搖季",
+    "startDate": "12-18",
+    "endDate": "12-27",
+    "enabled": true,
+    "priority": 92,
+    "featuredSlug": "weather-soul-test",
+    "effectType": "snow",
+    "themeVars": {
+      "accentColor": "#537863",
+      "bannerBg": "linear-gradient(90deg, #EAF1E6 0%, #F9E8E7 100%)",
+      "badgeText": "🎄 聖誕暖茶季｜冬夜微冷的時候，為自己領取一杯暖心的天氣處方 →",
+      "bannerCtaLabel": "測今日天氣",
+      "bannerCtaHref": "/weather-soul-test"
+    }
+  }
+]

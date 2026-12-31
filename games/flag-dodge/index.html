@@ -63,6 +63,7 @@
   <link rel="stylesheet" href="/css/bread-test.css" />
   <link rel="stylesheet" href="/css/read-defense.css" />
   <link rel="stylesheet" href="/css/flag-dodge.css" />
+  <link rel="stylesheet" href="/css/result-shared.css" />
   <meta name="google-adsense-account" content="ca-pub-3722216870250894" />
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3722216870250894"
      crossorigin="anonymous"></script>
@@ -204,71 +205,7 @@
 
           <!-- 3. Game Over Scorecard View -->
           <div id="viewGameOver" hidden>
-            <article id="overScoreCard" class="gameover-card is-keepsake" aria-labelledby="overRankTitle">
-              <div class="dodge-over-hero-band">
-                <div class="gameover-top">
-                  <span class="result-brand-tag is-gold">BOBA MIND · 2027 躲避大師</span>
-                  <span id="overCertCode" class="result-serial-pill is-gold">BM-2027-001</span>
-                </div>
-                <div class="gameover-badge" id="overBadgeSvg" aria-hidden="true"></div>
-                <div class="result-kicker is-cream">《新年 Flag 躲避球》跨年評定稱號</div>
-                <h2 id="overRankTitle" class="gameover-title is-cream">Flag 閃避戰神</h2>
-                <div id="overFatalPill" class="over-fatal-pill">💀 破防瞬間：每天 5 點起床</div>
-              </div>
-              <div id="overUnlockNote" class="unlock-toast-banner" hidden></div>
-
-              <div class="gameover-stats-grid" style="grid-template-columns: repeat(2, 1fr); margin-top: 14px;">
-                <div class="gameover-stat-box">
-                  <strong id="overFinalScore">0</strong>
-                  <span>跨年總分數</span>
-                </div>
-                <div class="gameover-stat-box">
-                  <strong id="overSurviveSec">0.0s</strong>
-                  <span>撐過秒數</span>
-                </div>
-                <div class="gameover-stat-box">
-                  <strong id="overDodgedCount">0</strong>
-                  <span>躲過毒 Flag 數</span>
-                </div>
-                <div class="gameover-stat-box">
-                  <strong id="overMaxCombo">0</strong>
-                  <span>最高 Combo</span>
-                </div>
-              </div>
-
-              <div id="overMostDodgedBox" class="over-most-dodged">🛡️ 本局閃避最多次：<strong>還來不及閃掉任何 Flag</strong></div>
-
-              <div id="overRankComment" class="gameover-comment"></div>
-
-              <div class="gameover-foot">
-                <span>bobamind.com/games/flag-dodge</span>
-                <span>2027 跨年躲避大師成績卡</span>
-              </div>
-            </article>
-
-            <div class="result-controls" style="margin-top:16px;">
-              <div class="share-box">
-                <div class="share-box-title">下載 4:5 跨年戰績圖卡（含 QR Code）或分享給朋友</div>
-                <button id="downloadCardBtn" class="btn-editorial btn-rose download-card-btn" type="button">
-                  <span>📥 下載 4:5 戰績圖（存進相簿）</span>
-                </button>
-                <div class="share-platform-grid">
-                  <button id="shareIgBtn" class="plat-btn" type="button">📸 IG 限動圖卡</button>
-                  <button id="shareThreadsBtn" class="plat-btn" type="button">@ 發到 Threads</button>
-                  <button id="shareFbBtn" class="plat-btn" type="button">👍 分享到 FB</button>
-                </div>
-              </div>
-
-              <div class="result-secondary-actions">
-                <button id="playAgainBtn" class="btn-editorial btn-soft" type="button">🔁 一鍵再戰</button>
-                <button id="copyLinkBtn" class="btn-editorial btn-soft" type="button">複製分享文案</button>
-              </div>
-
-              <div class="gameover-sub-actions">
-                <a class="btn-editorial btn-matcha" href="/games">← 回小遊戲區</a>
-                <a class="btn-editorial btn-soft" href="/">回首頁</a>
-              </div>
-            </div>
+            <div id="unifiedResultMount"></div>
 
             <!-- 預留 Google AdSense 廣告版位：新年 Flag 躲避球結算卡片下方 -->
           </div>
@@ -338,6 +275,8 @@
   <script src="/js/passport.js"></script>
   <script src="/js/qr.js"></script>
   <script src="/js/share-kit.js"></script>
+  <script src="/js/share-card.js"></script>
+  <script src="/js/result-view.js"></script>
   <script src="/js/flag-dodge.js"></script>
 </body>
 </html>

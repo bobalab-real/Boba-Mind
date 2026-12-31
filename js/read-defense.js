@@ -96,18 +96,7 @@
     defenderAvatar: document.getElementById("defenderAvatar"),
     optionsStack: document.getElementById("replyOptionsStack"),
 
-    overBadge: document.getElementById("overBadgeEmoji"),
-    overNewRecord: document.getElementById("overNewRecordPill"),
-    overTitle: document.getElementById("overRankTitle"),
-    overWaves: document.getElementById("overWavesNum"),
-    overCombo: document.getElementById("overComboNum"),
-    overComment: document.getElementById("overRankComment"),
-    playAgainBtn: document.getElementById("playAgainBtn"),
-    downloadCardBtn: document.getElementById("downloadCardBtn"),
-    shareIgBtn: document.getElementById("shareIgBtn"),
-    shareThreadsBtn: document.getElementById("shareThreadsBtn"),
-    shareFbBtn: document.getElementById("shareFbBtn"),
-    copyLinkBtn: document.getElementById("copyLinkBtn"),
+    unifiedResultMount: document.getElementById("unifiedResultMount"),
 
     catalogProgressText: document.getElementById("gameCatalogProgressText"),
     catalogGrid: document.getElementById("readDefenseCatalogGrid")
@@ -609,19 +598,14 @@
     const rank = Data.getRankForWaves(waves);
     const isNewRecord = saveGameResult(waves, combo, rank);
 
-    state.lastRunSummary = { waves, combo, rank };
+    state.lastRunSummary = { waves, combo, rank, isNewRecord };
 
-    const rankSvg = Catalog && Catalog.GAME_RANK_SVGS ? Catalog.GAME_RANK_SVGS[rank.id] : null;
-    if (rankSvg) {
-      els.overBadge.innerHTML = rankSvg;
-    } else {
-      els.overBadge.textContent = rank.badgeEmoji;
+    if (els.unifiedResultMount && window.BobaResultView) {
+      const rendered = window.BobaResultView.render(els.unifiedResultMount, buildReadDefenseResultConfig(state.lastRunSummary));
+      if (rendered && shareCtrl && typeof shareCtrl.wireEls === "function") {
+        shareCtrl.wireEls(rendered.els);
+      }
     }
-    els.overNewRecord.hidden = !isNewRecord;
-    els.overTitle.textContent = rank.title;
-    els.overWaves.textContent = `${waves}`;
-    els.overCombo.textContent = `${combo}`;
-    els.overComment.textContent = rank.comment;
 
     renderStartBestBanner();
     renderRankCatalog();
@@ -669,167 +653,98 @@
     ].join("\n");
   }
 
-  async function generateScoreCard4x5Blob(summary) {
-    if (!ShareKit || !summary) return null;
-    if (document.fonts && document.fonts.ready) {
-      await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 420))]);
-    }
-    const { waves, combo, rank } = summary;
-    const drawRoundRect = ShareKit.drawRoundRect;
-    const wrapLines = ShareKit.wrapLines;
-    const W = 1080;
-    const H = 1350;
-    const canvas = document.createElement("canvas");
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext("2d");
-
-    const theme = RANK_THEMES[rank.id] || RANK_THEMES["dead-pro"];
-    const COCOA = "#3B2316";
-    const SEPIA = "#7D5339";
-    const LATTE = ShareKit.LATTE;
-    const FONT = ShareKit.FONT;
-    const SERIF = ShareKit.ARTISAN_SERIF_FONT || FONT;
-    const HAND = ShareKit.ARTISAN_HAND_FONT || FONT;
-
-    let cx = 54, cy = 52, cw = W - 108, ch = H - 104;
-    if (typeof ShareKit.drawBookplateShell === "function") {
-      ShareKit.drawBookplateShell(ctx, {
-        width: W,
-        height: H,
-        tintBg: theme.canvasBg,
-        tintAlpha: 0.28,
-        headerLeft: "BOBA MIND · 已讀亂回防禦誌",
-        serialText: "社交續命戰績",
-        serialBg: theme.pillBg
-      });
-    } else {
-      ctx.fillStyle = "#FAF0C8";
-      ctx.fillRect(0, 0, W, H);
-      drawRoundRect(ctx, cx, cy, cw, ch, 22);
-      ctx.fillStyle = "#FFFDF6";
-      ctx.fill();
-    }
-
-    // Center Watercolor Badge with #FAF2D6 vignette + sage corner mounts
-    const artSize = 276;
-    const ax = (W - artSize) / 2;
-    const ay = cy + 122;
-
+  function buildReadDefenseResultConfig(summary) {
+    const s = summary || state.lastRunSummary;
+    const { waves, combo, rank, isNewRecord } = s;
     const rankSvg = Catalog && Catalog.GAME_RANK_SVGS ? Catalog.GAME_RANK_SVGS[rank.id] : null;
-    let svgImg = null;
-    if (rankSvg) {
-      try {
-        svgImg = await ShareKit.loadSvgAsImage(rankSvg);
-      } catch (e) {}
-    }
-    if (typeof ShareKit.drawBookplateArtwork === "function") {
-      ShareKit.drawBookplateArtwork(ctx, svgImg, {
-        ax,
-        ay,
-        size: artSize,
-        matBg: theme.artBg,
-        noteTop: "防禦成功！",
-        noteSub: "social shield"
-      });
-    }
+    const rankThemeKey =
+      rank.id === "vanish-legend"
+        ? "taro-lavender"
+        : rank.id === "taichi-master"
+          ? "matcha-sage"
+          : rank.id === "dead-pro"
+            ? "caramel-apricot"
+            : "strawberry-rose";
+    const ResultView = window.BobaResultView;
+    const theme = ResultView ? ResultView.getTheme(rankThemeKey, rank.id) : (RANK_THEMES[rank.id] || RANK_THEMES["dead-pro"]);
+    const unlockedList =
+      window.BobaPassport && typeof window.BobaPassport.getUnlockedList === "function"
+        ? window.BobaPassport.getUnlockedList("read-defense")
+        : [];
+    const grade = waves >= 15 ? "SSR" : waves >= 9 ? "S" : waves >= 4 ? "A" : "B";
+    const quoteText =
+      waves >= 15
+        ? "「訊息追不上你，電量滿格優雅下線。」"
+        : waves >= 9
+          ? "「一記太極推手，把麻煩訊通通滑開。」"
+          : "「就算沒電力，也要可愛地保住週末。」";
 
-    // Kicker + Giant Serif Rank Title
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#8C664C";
-    ctx.font = `700 22px ${HAND}`;
-    ctx.fillText("— 你的社交防禦稱號是 —", W / 2, ay + artSize + 34);
-
-    ctx.fillStyle = COCOA;
-    ctx.font = `900 54px ${SERIF}`;
-    ctx.fillText(rank.title, W / 2, ay + artSize + 88);
-
-    // Two Collector Stat Cards (Waves + Combo)
-    const sy = ay + artSize + 132;
-    const sw = (cw - 134) / 2;
-    const stats = [
-      { num: String(waves), label: "成功擋下訊息波數", bg: "#FCF6E6" },
-      { num: `${combo}`, label: "最高防禦連擊 Combo", bg: "#FCF6E6" }
-    ];
-    stats.forEach((st, i) => {
-      const bx = cx + 56 + i * (sw + 22);
-      drawRoundRect(ctx, bx, sy, sw, 148, 16);
-      ctx.fillStyle = st.bg;
-      ctx.fill();
-      ctx.lineWidth = 1.6;
-      ctx.strokeStyle = SEPIA;
-      ctx.stroke();
-
-      ctx.textAlign = "center";
-      ctx.fillStyle = COCOA;
-      ctx.font = `900 54px ${SERIF}`;
-      ctx.fillText(st.num, bx + sw / 2, sy + 56);
-
-      ctx.fillStyle = LATTE;
-      ctx.font = `700 22px ${HAND}`;
-      ctx.fillText(st.label, bx + sw / 2, sy + 112);
-    });
-
-    // Lined Parchment Comment Plaque
-    const qy = sy + 172;
-    const qw = cw - 112;
-    const qh = 172;
-    if (typeof ShareKit.drawRuledQuoteBox === "function") {
-      ShareKit.drawRuledQuoteBox(ctx, {
-        x: cx + 56,
-        y: qy,
-        w: qw,
-        h: qh,
-        bg: "#FAF2D8",
-        borderColor: SEPIA,
-        ink: theme.quoteInk || "#7D3B32",
-        text: rank.comment,
-        fontSize: 23,
-        lineHeight: 35,
-        maxLines: 4
-      });
-    }
-
-    // Bottom Challenge Callout Row
-    const py = qy + qh + 20;
-    const bw = (cw - 130) / 2;
-    drawRoundRect(ctx, cx + 56, py, bw, 92, 14);
-    ctx.fillStyle = "#EDF3E3";
-    ctx.fill();
-    ctx.lineWidth = 1.4;
-    ctx.strokeStyle = "rgba(125, 83, 57, 0.4)";
-    ctx.stroke();
-    drawRoundRect(ctx, cx + 74 + bw, py, bw, 92, 14);
-    ctx.fillStyle = "#FCF6E6";
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.textAlign = "left";
-    ctx.fillStyle = LATTE;
-    ctx.font = `700 18px ${SERIF}`;
-    ctx.fillText("🎮 防禦生存評等", cx + 80, py + 28);
-    ctx.fillText("⚡ 社交續命挑戰", cx + 98 + bw, py + 28);
-
-    ctx.fillStyle = COCOA;
-    ctx.font = `700 22px ${HAND}`;
-    ctx.fillText(waves >= 15 ? "已讀界最高殿堂" : waves >= 9 ? "超水準閃避大師" : "繼續挑戰破紀錄", cx + 80, py + 62);
-    ctx.fillText(`目標超越 ${waves} 波！`, cx + 98 + bw, py + 62);
-
-    // Bottom QR Code Strip
-    ShareKit.drawQrStrip(ctx, {
-      cardX: cx,
-      cardWidth: cw,
-      y: py + 110,
-      height: 96,
+    return {
+      theme,
+      metaLeft: "BOBA MIND · GAME 01",
+      serialText: isNewRecord ? "✨ 刷新紀錄" : `${waves} 波達成`,
+      isSsr: waves >= 15,
+      ssrBadgeText: "★ 人間蒸發傳說達成",
+      artHtmlOrUrl: rankSvg || rank.badgeEmoji,
+      fallbackEmoji: rank.badgeEmoji || "🛡️",
+      kickerText: "你的社交防禦稱號是——",
+      title: rank.title,
+      quote: quoteText,
+      awardPill: `${rank.badgeEmoji || "🛡️"} ${waves >= 15 ? "已讀界隱形傳說" : waves >= 9 ? "太極防禦段位" : "社交續命見習"}`,
+      stamp: {
+        topText: "GAME",
+        mainText: "防禦成功",
+        bottomText: `${waves} 波`,
+        color: waves >= 15 ? "#B07D20" : "#B85247"
+      },
+      metrics: [
+        { label: "成功擋下", value: `${waves}`, note: waves >= 15 ? "神級守備" : waves >= 9 ? "防線穩固" : "持續練功", color: "#5F8347" },
+        { label: "最高連擊", value: `${combo}x`, note: combo >= 8 ? "太極連段" : combo >= 4 ? "手感不錯" : "暖身起手", color: "#B97D32" },
+        { label: "防禦評等", value: grade, note: waves >= 15 ? "隱形傳說" : waves >= 9 ? "大師段位" : "裝死見習", color: "#B85C60" }
+      ],
+      analysisText: rank.comment,
+      tips: [
+        {
+          label: "🎮 防禦生存觀察",
+          text:
+            waves >= 15
+              ? "太極與裝死切換自如，社交電量守護天花板！"
+              : waves >= 9
+                ? "很懂得設下對話界線，點擊訊息拍開更從容。"
+                : "點擊飄來的訊息可先拍飛爭取 0.6 秒緩衝喔！",
+          tone: "a"
+        },
+        {
+          label: "⚡ 社交續命挑戰",
+          text: `下局目標突破 ${Math.max(waves + 3, 15)} 波・解鎖全部 4 枚防禦徽章`,
+          tone: "b"
+        }
+      ],
+      collection: {
+        title: "🏆 防禦稱號收集圖鑑",
+        unlockedCount: unlockedList.length,
+        totalCount: Data.RANK_TIERS.length,
+        passportNote: `目前擋下 ${waves} 波・成就已記錄於護照`
+      },
+      footerDomain: "bobamind.com/games/read-defense",
+      footerNote: "截圖分享戰績小卡",
+      downloadLabel: "📥 下載 4:5 戰績圖（存進相簿）",
+      retakeLabel: "🔁 再戰一局",
+      backHref: "/games",
+      backLabel: "← 回小遊戲區",
+      altRouteHref: "/tests",
+      altRouteLabel: "✨ 去逛心理測評館",
+      onRetake: startGame,
       shareUrl: getPlayGameUrl(),
-      titleText: "長按或掃描 QR Code 立即挑戰",
-      subText: "bobamind.com/games/read-defense · Boba Mind 解壓小遊戲",
-      borderColor: "rgba(125, 83, 57, 0.45)"
-    });
+      qrTitleText: "長按或掃描 QR Code 立即挑戰",
+      subText: "bobamind.com/games/read-defense · 解壓小遊戲",
+      collectionLabel: `圖鑑 ${unlockedList.length}/${Data.RANK_TIERS.length}`
+    };
+  }
 
-    return new Promise((resolve) => {
-      canvas.toBlob((blob) => resolve(blob), "image/png");
-    });
+  async function generateScoreCard4x5Blob(summary) {
+    if (!summary || !window.BobaShareCard) return null;
+    return window.BobaShareCard.generateBlob(buildReadDefenseResultConfig(summary));
   }
 
   const shareCtrl = ShareKit

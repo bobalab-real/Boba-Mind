@@ -303,6 +303,7 @@
       bakingMeterFill: document.getElementById("bakingMeterFill"),
       skipTransitionBtn: document.getElementById("skipTransitionBtn"),
 
+      unifiedResultMount: document.getElementById("unifiedResultMount"),
       resultCardWrap: document.querySelector("#viewResult .result-card-wrap"),
       resultSerial: document.getElementById("resultSerial"),
       resultCertCode: document.getElementById("resultCertCode"),
@@ -681,7 +682,181 @@
       if (shareCtrl) shareCtrl.precache();
     }
 
+    function getMetricNote(key, pct) {
+      const notes = {
+        hard: ["很有原則", "偶爾固執", "柔軟好捏"],
+        sweet: ["極度感性", "剛剛好甜", "低糖微涼"],
+        social: ["自帶風采", "挑人社交", "安靜充電"],
+        chaos: ["隨時爆漿", "偶爾迷糊", "穩妥不亂"],
+        chill: ["鬆弛滿點", "剛好發酵", "認真上進"],
+        heat: ["直球上桌", "文火慢熬", "冷靜慢熱"],
+        pull: ["拉扯高手", "微微試探", "乾淨俐落"],
+        guard: ["結界開啟", "保留分寸", "毫無防備"],
+        clarity: ["人間清醒", "微甜平衡", "容易心軟"],
+        energy: ["小太陽級", "剛好發光", "需要充電"],
+        emotion: ["共情滿點", "溫柔有度", "理性冷靜"],
+        radar: ["雷達全開", "直覺敏銳", "大智若愚"],
+        order: ["秩序滿分", "從容留白", "隨性慢活"],
+        impulse: ["想衝就衝", "微風吹拂", "穩如泰山"],
+        survival: ["生存滿級", "穩健過關", "還想依賴"],
+        taichi: ["太極宗師", "應對得體", "老實接球"],
+        wallet: ["精打細算", "收支平衡", "療癒課金"],
+        calm: ["穩如水泥", "微慌撐住", "容易驚呼"]
+      };
+      const pair = notes[key] || ["狀態滿格", "溫柔在線", "慢慢蓄力"];
+      if (pct >= 72) return pair[0];
+      if (pct >= 42) return pair[1];
+      return pair[2];
+    }
+
+    function shortCardText(text) {
+      if (config.resultVariant === "certificate") {
+        return String(text || "").trim();
+      }
+      return String(text || "").trim();
+    }
+
+    function buildQuizResultConfig(item, scores) {
+      const ResultView = window.BobaResultView;
+      const qKey = config.quizKey || "bread";
+      const baseTheme = getThemeForResult(item);
+      const theme = ResultView ? Object.assign({}, baseTheme, ResultView.getTheme(RESULT_THEME_KEY[item.id], item.id)) : baseTheme;
+      const unlockedList =
+        window.BobaPassport && typeof window.BobaPassport.getUnlockedList === "function"
+          ? window.BobaPassport.getUnlockedList(qKey)
+          : [];
+
+      const dimEntries = statMeta.map((meta) => {
+        const pct = calcPct((scores && scores[meta.key]) || 0, meta);
+        return { meta, pct };
+      });
+
+      let metrics;
+      if (qKey === "adult-level") {
+        const totalPts = Math.min(
+          99,
+          Math.max(8, scores && typeof scores.__totalScore === "number" ? scores.__totalScore : item.levelNum * 10 + 5)
+        );
+        const topStat = dimEntries.slice().sort((a, b) => b.pct - a.pct)[0] || { meta: statMeta[0], pct: 70 };
+        metrics = [
+          {
+            label: "認證等級",
+            value: item.levelTag || "Lv.0",
+            note: item.levelNum <= 2 ? "還想依賴" : item.levelNum <= 5 ? "努力長大" : item.levelNum <= 7 ? "漸入佳境" : "滿級宗師",
+            color: "#B85C60"
+          },
+          {
+            label: "偽裝指數",
+            value: `${totalPts}%`,
+            note: totalPts >= 75 ? "演技滿格" : totalPts >= 45 ? "半熟偽裝" : "純真寶寶",
+            color: "#B97D32"
+          },
+          {
+            label: topStat.meta.label,
+            value: `${topStat.pct}%`,
+            note: getMetricNote(topStat.meta.key, topStat.pct),
+            color: topStat.meta.color || "#5F8347"
+          }
+        ];
+      } else {
+        const top3 = dimEntries.slice().sort((a, b) => b.pct - a.pct).slice(0, 3);
+        metrics = top3.map((entry) => ({
+          label: entry.meta.label,
+          value: `${entry.pct}%`,
+          note: getMetricNote(entry.meta.key, entry.pct),
+          color: entry.meta.color || "#B85C60"
+        }));
+      }
+
+      const fallbackEmojiMap = {
+        bread: "🥐",
+        "sweet-soup": "🥣",
+        weather: "🌤️",
+        "adult-level": "🪪"
+      };
+      const stampMap = {
+        bread: { topText: "BAKED", mainText: "剛出爐", bottomText: item.serial || "NO.01" },
+        "sweet-soup": { topText: "BOBA", mainText: "甜度確認", bottomText: item.serial || "NO.02" },
+        weather: { topText: "SKY", mainText: "今日氣壓", bottomText: item.serial || "NO.03" },
+        "adult-level": { topText: "B.MIND", mainText: "已認證", bottomText: item.levelTag || "Lv.0" }
+      };
+
+      const awardPill =
+        qKey === "adult-level"
+          ? `🏅 ${item.rankName || item.name}`
+          : `✦ ${item.subtitle || item.title || (item.keywords && item.keywords[0]) || item.serial}`;
+
+      const tipLabelMap = {
+        bread: "🍀 今日幸運物：",
+        "sweet-soup": "✨ 曖昧加溫提醒：",
+        weather: "🌿 今日心靈小語：",
+        "adult-level": "✨ 大人小提醒："
+      };
+
+      const isSsrAdult = qKey === "adult-level" && item.levelNum === 9;
+      return {
+        theme,
+        metaLeft: qKey === "adult-level" ? "BOBA MIND · 社會化認證局" : config.issueLabel,
+        serialText: state.lastCertCode && qKey === "adult-level" ? `${item.levelTag} · ${state.lastCertCode}` : item.serial,
+        isSsr: isSsrAdult,
+        ssrBadgeText: isSsrAdult ? "★ 傳奇滿級大人認證" : "",
+        artHtmlOrUrl: getSvg(item.id),
+        fallbackEmoji: fallbackEmojiMap[qKey] || "🧋",
+        kickerText: config.kickerText,
+        title: item.name,
+        quote: item.quote || item.resonanceQuote || "",
+        awardPill,
+        keywords: item.keywords || [],
+        stamp: stampMap[qKey] || stampMap.bread,
+        levelMeter:
+          qKey === "adult-level" && typeof item.levelNum === "number"
+            ? {
+                leftLabel: "Lv.0",
+                rightLabel: "Lv.9 滿級",
+                pct: Math.max(10, Math.round(((item.levelNum + 1) / 10) * 100)),
+                caption: `認證進度：${item.levelTag} / Lv.9（${item.rankName}）`
+              }
+            : null,
+        metrics,
+        analysisText: item.description,
+        tips: [
+          { label: config.boxALabel, text: shortCardText(item[config.boxAKey]), tone: "a" },
+          { label: config.boxBLabel, text: shortCardText(item[config.boxBKey]), tone: "b" }
+        ],
+        luckyStrip: item[config.tipKey] ? { label: tipLabelMap[qKey] || "✨ 小提醒：", text: item[config.tipKey] } : null,
+        collection: {
+          title: "🏆 本款人格收集圖鑑",
+          unlockedCount: unlockedList.length,
+          totalCount: results.length
+        },
+        footerDomain: config.canonicalUrl.replace(/^https?:\/\//, ""),
+        footerNote: "截圖或下載 4:5 圖卡分享",
+        downloadLabel: qKey === "adult-level" ? "📥 下載 4:5 認證圖卡（存進相簿）" : "📥 下載 4:5 結果小卡（存進相簿）",
+        retakeLabel: "🔄 再測一次",
+        backHref: "/tests",
+        backLabel: "← 回心理測評區",
+        altRouteHref: "/games",
+        altRouteLabel: "🎮 去玩解壓小遊戲",
+        onRetake: () => {
+          if (shareCtrl) shareCtrl.resetCache();
+          startQuiz();
+        },
+        shareUrl: getPlayQuizUrl(),
+        qrTitleText: qKey === "adult-level" ? "長按或掃描 QR Code 立即認證" : "長按或掃描 QR Code 立即來測",
+        subText: config.footerDomainLabel,
+        collectionLabel: `圖鑑 ${unlockedList.length}/${results.length}`
+      };
+    }
+
     function renderResult(item, scores) {
+      if (els.unifiedResultMount && window.BobaResultView) {
+        const resCfg = buildQuizResultConfig(item, scores);
+        const rendered = window.BobaResultView.render(els.unifiedResultMount, resCfg);
+        if (rendered && shareCtrl && typeof shareCtrl.wireEls === "function") {
+          shareCtrl.wireEls(rendered.els);
+        }
+        return;
+      }
       const theme = getThemeForResult(item);
       if (els.resultCardWrap) {
         els.resultCardWrap.style.setProperty("--res-card-bg", theme.cardBg);
@@ -824,1314 +999,11 @@
       return config.buildSocialText(item, getPlayQuizUrl(), state.lastScores, calcPct);
     }
 
-    function shortCardText(text) {
-      if (config.resultVariant === "certificate") {
-        return String(text || "").trim();
-      }
-      return String(text || "").split("（")[0].trim();
-    }
-
-    async function generateCertificate4x5CardBlob(item, scores) {
-      const drawRoundRect = ShareKit.drawRoundRect;
-      const wrapLines = ShareKit.wrapLines;
-      const W = 1080;
-      const H = 1350;
-      const canvas = document.createElement("canvas");
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext("2d");
-
-      const theme = getThemeForResult(item);
-      const COCOA = ShareKit.COCOA;
-      const LATTE = ShareKit.LATTE;
-      const FONT = ShareKit.FONT;
-      const quoteStr = item.quote || item.resonanceQuote || "";
-
-      ctx.fillStyle = theme.canvasBg;
-      ctx.fillRect(0, 0, W, H);
-
-      const cx = 56;
-      const cy = 48;
-      const cw = W - 112;
-      const ch = H - 96;
-
-      drawRoundRect(ctx, cx, cy, cw, ch, 34);
-      ctx.fillStyle = theme.cardBg;
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.stroke();
-
-      // Inner certificate dashed border
-      ctx.save();
-      ctx.setLineDash([8, 6]);
-      drawRoundRect(ctx, cx + 16, cy + 16, cw - 32, ch - 32, 24);
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.stroke();
-      ctx.restore();
-
-      // Header: Brand/Bureau + Cert Code left, Lv.X/Lv.9 pill right
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "#9D887C";
-      ctx.font = `700 20px ${FONT}`;
-      ctx.fillText("BOBA MIND · 社會化程度認證證書", cx + 48, cy + 50);
-
-      ctx.fillStyle = LATTE;
-      ctx.font = `700 18px ${FONT}`;
-      const certLabel = `認證編號：${state.lastCertCode || item.certCode || item.serial}`;
-      ctx.fillText(certLabel, cx + 48, cy + 80);
-
-      drawRoundRect(ctx, cx + cw - 204, cy + 38, 156, 46, 23);
-      ctx.fillStyle = theme.pillBg;
-      ctx.fill();
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.stroke();
-
-      ctx.textAlign = "center";
-      ctx.fillStyle = COCOA;
-      ctx.font = `900 22px ${FONT}`;
-      ctx.fillText(item.serial, cx + cw - 126, cy + 62);
-
-      ctx.beginPath();
-      ctx.moveTo(cx + 48, cy + 106);
-      ctx.lineTo(cx + cw - 48, cy + 106);
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      // Lv.0 ~ Lv.9 level meter bar
-      const lvPct = Math.max(0.1, ((item.levelNum || 0) + 1) / 10);
-      const barY = cy + 132;
-      ctx.textAlign = "left";
-      ctx.fillStyle = LATTE;
-      ctx.font = `700 18px ${FONT}`;
-      ctx.fillText("Lv.0", cx + 52, barY + 9);
-
-      const trackX = cx + 114;
-      const trackW = cw - 266;
-      drawRoundRect(ctx, trackX, barY, trackW, 18, 9);
-      ctx.fillStyle = theme.trackBg;
-      ctx.fill();
-
-      const fillW = Math.max(30, Math.round(trackW * lvPct));
-      drawRoundRect(ctx, trackX, barY, fillW, 18, 9);
-      ctx.fillStyle = "#D88C8E";
-      ctx.fill();
-
-      ctx.textAlign = "right";
-      ctx.fillStyle = COCOA;
-      ctx.font = `700 18px ${FONT}`;
-      ctx.fillText("Lv.9 滿級", cx + cw - 52, barY + 9);
-
-      // Center illustration badge on #FAF2D6 watercolor cameo + sage corners + crimson official stamp
-      const artSize = 258;
-      const ax = (W - artSize) / 2;
-      const ay = cy + 178;
-
-      try {
-        const svgImg = await ShareKit.loadSvgAsImage(getSvg(item.id));
-        if (typeof ShareKit.drawBookplateArtwork === "function") {
-          ShareKit.drawBookplateArtwork(ctx, svgImg, {
-            ax,
-            ay,
-            size: artSize,
-            matBg: theme.artBg,
-            noteTop: null
-          });
-        } else {
-          drawRoundRect(ctx, ax, ay, artSize, artSize, 16);
-          ctx.fillStyle = "#FAF2D6";
-          ctx.fill();
-          ctx.drawImage(svgImg, ax + 14, ay + 14, artSize - 28, artSize - 28);
-        }
-      } catch (e) {}
-
-      // Tilted official rubber stamp in top-right of art frame
-      if (typeof ShareKit.drawRubberStamp === "function") {
-        ShareKit.drawRubberStamp(ctx, {
-          x: ax + artSize + 18,
-          y: ay + 36,
-          radius: 56,
-          angle: -0.22,
-          color: "#B85247",
-          topText: "CERTIFIED",
-          mainText: "已認證",
-          bottomText: item.levelTag || "Lv.0"
-        });
-      }
-
-      // Kicker & Big Serif Title
-      const SERIF = ShareKit.ARTISAN_SERIF_FONT || FONT;
-      const HAND = ShareKit.ARTISAN_HAND_FONT || FONT;
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#8C664C";
-      ctx.font = `700 20px ${HAND}`;
-      ctx.fillText(config.kickerText, W / 2, ay + 290);
-
-      ctx.fillStyle = "#3B2316";
-      ctx.font = `900 48px ${SERIF}`;
-      if (ctx.measureText(item.name).width > cw - 108) {
-        ctx.font = `900 40px ${SERIF}`;
-      }
-      ctx.fillText(item.name, W / 2, ay + 344);
-
-      // Lined Parchment Quote Plaque
-      const qx = cx + 52;
-      const qy = ay + 388;
-      const qw = cw - 104;
-      const qh = 116;
-      if (typeof ShareKit.drawRuledQuoteBox === "function") {
-        ShareKit.drawRuledQuoteBox(ctx, {
-          x: qx,
-          y: qy,
-          w: qw,
-          h: qh,
-          bg: "#FAF2D8",
-          borderColor: "#7D5339",
-          ink: "#7D3B32",
-          text: quoteStr,
-          fontSize: 24,
-          lineHeight: 36,
-          maxLines: 2
-        });
-      }
-
-      // 3 Keyword Stamp Seals
-      const stampBgs = ["#F4E7C1", "#FCEBE7", "#EDF4E5"];
-      ctx.font = `700 20px ${HAND}`;
-      const widths = item.keywords.map((k) => ctx.measureText(`#${k}`).width + 42);
-      const totalW = widths.reduce((a, b) => a + b, 0) + 32;
-      let kwX = (W - totalW) / 2;
-      const kwY = qy + qh + 20;
-      item.keywords.forEach((kw, i) => {
-        const w = widths[i];
-        drawRoundRect(ctx, kwX, kwY, w, 44, 9);
-        ctx.fillStyle = stampBgs[i % stampBgs.length];
-        ctx.fill();
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = "#7D5339";
-        ctx.stroke();
-        ctx.fillStyle = "#3B2316";
-        ctx.fillText(`#${kw}`, kwX + w / 2, kwY + 22);
-        kwX += w + 16;
-      });
-
-      // 4 Adulting Bars
-      const sy = kwY + 66;
-      const sh = 172;
-      drawRoundRect(ctx, cx + 52, sy, cw - 104, sh, 22);
-      ctx.fillStyle = theme.boxBg;
-      ctx.fill();
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.stroke();
-
-      ctx.textAlign = "left";
-      statMeta.forEach((meta, i) => {
-        const pct = calcPct((scores && scores[meta.key]) || 0, meta);
-        const ry = sy + 32 + i * 36;
-        ctx.fillStyle = LATTE;
-        ctx.font = `700 20px ${FONT}`;
-        ctx.fillText(meta.label, cx + 80, ry);
-
-        const bx = cx + 200;
-        const bwBar = cw - 360;
-        drawRoundRect(ctx, bx, ry - 8, bwBar, 16, 8);
-        ctx.fillStyle = theme.trackBg;
-        ctx.fill();
-
-        const fw = Math.max(18, Math.round((bwBar * pct) / 100));
-        drawRoundRect(ctx, bx, ry - 8, fw, 16, 8);
-        ctx.fillStyle = meta.color;
-        ctx.fill();
-
-        ctx.textAlign = "right";
-        ctx.fillStyle = COCOA;
-        ctx.font = `700 20px ${FONT}`;
-        ctx.fillText(`${pct}%`, cx + cw - 80, ry);
-        ctx.textAlign = "left";
-      });
-
-      // Strength & Weakness Tags Grid
-      const py = sy + sh + 18;
-      const bw = (cw - 122) / 2;
-      drawRoundRect(ctx, cx + 52, py, bw, 114, 18);
-      ctx.fillStyle = theme.pairABg;
-      ctx.fill();
-
-      drawRoundRect(ctx, cx + 70 + bw, py, bw, 114, 18);
-      ctx.fillStyle = theme.pairBBg;
-      ctx.fill();
-
-      ctx.fillStyle = "#6B574B";
-      ctx.font = `700 18px ${FONT}`;
-      ctx.fillText(config.boxALabel, cx + 76, py + 28);
-      ctx.fillText(config.boxBLabel, cx + 94 + bw, py + 28);
-
-      const valA = shortCardText(item[config.boxAKey]);
-      const valB = shortCardText(item[config.boxBKey]);
-      ctx.fillStyle = COCOA;
-      [
-        { text: valA, x: cx + 76 },
-        { text: valB, x: cx + 94 + bw }
-      ].forEach(({ text, x }) => {
-        ctx.font = `700 21px ${FONT}`;
-        let lines = wrapLines(ctx, text, bw - 48);
-        if (lines.length > 1) {
-          ctx.font = `700 18px ${FONT}`;
-          lines = wrapLines(ctx, text, bw - 48).slice(0, 2);
-        }
-        const yBase = lines.length === 1 ? py + 68 : py + 58;
-        lines.forEach((l, idx) => {
-          ctx.fillText(l, x, yBase + idx * 25);
-        });
-      });
-
-      // Scannable Bottom QR Code Strip
-      ShareKit.drawQrStrip(ctx, {
-        cardX: cx,
-        cardWidth: cw,
-        y: py + 128,
-        height: 96,
-        shareUrl: getPlayQuizUrl(),
-        titleText: "長按或掃描 QR Code 立即認證",
-        subText: config.footerDomainLabel,
-        borderColor: theme.cardBorder
-      });
-
-      return new Promise((resolve) => {
-        canvas.toBlob((blob) => resolve(blob), "image/png");
-      });
-    }
-
-    async function generateBakeryZine4x5CardBlob(item, scores) {
-      if (document.fonts && document.fonts.ready) {
-        await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 380))]);
-      }
-      const drawRoundRect = ShareKit.drawRoundRect;
-      const wrapLines = ShareKit.wrapLines;
-      const W = 1080;
-      const H = 1350;
-      const canvas = document.createElement("canvas");
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext("2d");
-
-      const theme = getThemeForResult(item);
-      const COCOA = ShareKit.COCOA;
-      const LATTE = ShareKit.LATTE;
-      const FONT = ShareKit.FONT;
-      const STORY_FONT = ShareKit.STORY_FONT || FONT;
-      const DISPLAY_FONT = ShareKit.DISPLAY_FONT || FONT;
-      const quoteStr = item.quote || item.resonanceQuote || "";
-
-      // 1. Pastel Gingham Stationery Outer Margin
-      ctx.fillStyle = theme.canvasBg;
-      ctx.fillRect(0, 0, W, H);
-
-      const gStep = 54;
-      ctx.fillStyle = "rgba(255, 253, 249, 0.48)";
-      for (let gx = 0; gx < W; gx += gStep * 2) {
-        ctx.fillRect(gx, 0, gStep, H);
-      }
-      for (let gy = 0; gy < H; gy += gStep * 2) {
-        ctx.fillRect(0, gy, W, gStep);
-      }
-
-      // Subtle hand-drawn sparkles & crumb dots in outer gingham margin
-      const drawPlusSparkle = (px, py, size, color) => {
-        ctx.save();
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 2.6;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(px - size, py);
-        ctx.lineTo(px + size, py);
-        ctx.moveTo(px, py - size);
-        ctx.lineTo(px, py + size);
-        ctx.stroke();
-        ctx.restore();
-      };
-      drawPlusSparkle(30, 120, 8, "rgba(125, 103, 91, 0.45)");
-      drawPlusSparkle(W - 30, 210, 7, "rgba(216, 140, 142, 0.55)");
-      drawPlusSparkle(28, 860, 7, "rgba(143, 167, 118, 0.65)");
-      drawPlusSparkle(W - 28, 1080, 8, "rgba(125, 103, 91, 0.45)");
-      [
-        [34, 430], [W - 32, 540], [32, 1210], [W - 34, 1245]
-      ].forEach(([dx, dy]) => {
-        ctx.beginPath();
-        ctx.arc(dx, dy, 4, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(185, 152, 126, 0.5)";
-        ctx.fill();
-      });
-
-      // 2. Main Storybook Sheet with Soft Shadow & Stitched Inner Frame
-      const cx = 54;
-      const cy = 52;
-      const cw = W - 108;
-      const ch = H - 104;
-
-      ctx.save();
-      ctx.shadowColor = "rgba(67, 50, 41, 0.1)";
-      ctx.shadowBlur = 24;
-      ctx.shadowOffsetY = 8;
-      drawRoundRect(ctx, cx, cy, cw, ch, 40);
-      ctx.fillStyle = theme.cardBg;
-      ctx.fill();
-      ctx.restore();
-
-      drawRoundRect(ctx, cx, cy, cw, ch, 40);
-      ctx.lineWidth = 2.4;
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.stroke();
-
-      // Inner dashed quilting border
-      ctx.save();
-      drawRoundRect(ctx, cx + 14, cy + 14, cw - 28, ch - 28, 30);
-      ctx.setLineDash([7, 7]);
-      ctx.lineWidth = 1.6;
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.stroke();
-      ctx.restore();
-
-      // Sage Green Ribbon Bow Pinning Top Center (reference motif!)
-      ctx.save();
-      ctx.translate(W / 2, cy);
-      drawRoundRect(ctx, -78, -16, 156, 30, 8);
-      ctx.fillStyle = "#E1EBDA";
-      ctx.fill();
-      ctx.lineWidth = 1.6;
-      ctx.strokeStyle = "#8FA776";
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(0, -10);
-      ctx.bezierCurveTo(-24, -30, -40, -10, -24, 2);
-      ctx.bezierCurveTo(-12, 8, -4, 0, 0, -4);
-      ctx.bezierCurveTo(4, 0, 12, 8, 24, 2);
-      ctx.bezierCurveTo(40, -10, 24, -30, 0, -10);
-      ctx.fillStyle = "#8CB369";
-      ctx.fill();
-      ctx.strokeStyle = COCOA;
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(0, -5, 5, 0, Math.PI * 2);
-      ctx.fillStyle = "#6E9450";
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-
-      // 3. Header Strip
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "#8F776A";
-      ctx.font = `700 22px ${STORY_FONT}`;
-      ctx.fillText("BOBA MIND · 麵包靈魂圖鑑", cx + 48, cy + 56);
-
-      drawRoundRect(ctx, cx + cw - 164, cy + 34, 116, 44, 22);
-      ctx.fillStyle = theme.pillBg;
-      ctx.fill();
-      ctx.lineWidth = 1.8;
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.stroke();
-      ctx.textAlign = "center";
-      ctx.fillStyle = COCOA;
-      ctx.font = `700 22px ${STORY_FONT}`;
-      ctx.fillText(item.serial, cx + cw - 106, cy + 57);
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.setLineDash([5, 5]);
-      ctx.moveTo(cx + 48, cy + 96);
-      ctx.lineTo(cx + cw - 48, cy + 96);
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-      ctx.restore();
-
-      // 4. Center Cutout Sticker Art Mat (#FFF8EC seamless match) + Hand-drawn Loop Arrow
-      const artSize = 304;
-      const ax = (W - artSize) / 2;
-      const ay = cy + 114;
-
-      // Pastel backdrop halo cushion
-      drawRoundRect(ctx, ax - 14, ay - 10, artSize + 28, artSize + 24, 46);
-      ctx.fillStyle = theme.artBg;
-      ctx.fill();
-
-      drawRoundRect(ctx, ax, ay, artSize, artSize, 36);
-      ctx.fillStyle = "#FFF8EC";
-      ctx.fill();
-      ctx.lineWidth = 2.2;
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.stroke();
-
-      ctx.save();
-      drawRoundRect(ctx, ax + 8, ay + 8, artSize - 16, artSize - 16, 28);
-      ctx.setLineDash([5, 5]);
-      ctx.lineWidth = 1.4;
-      ctx.strokeStyle = "rgba(185, 152, 126, 0.52)";
-      ctx.stroke();
-      ctx.restore();
-
-      try {
-        const artImg = await ShareKit.loadSvgAsImage(getSvg(item.id));
-        ctx.save();
-        drawRoundRect(ctx, ax + 12, ay + 12, artSize - 24, artSize - 24, 26);
-        ctx.clip();
-        ctx.drawImage(artImg, ax + 12, ay + 12, artSize - 24, artSize - 24);
-        ctx.restore();
-      } catch (e) {}
-
-      // Decorative angled washi tape top-left of art sticker
-      ctx.save();
-      ctx.translate(ax + 34, ay + 8);
-      ctx.rotate(-0.42);
-      drawRoundRect(ctx, -38, -11, 76, 22, 4);
-      ctx.fillStyle = "rgba(218, 193, 162, 0.62)";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(125, 103, 91, 0.35)";
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      ctx.restore();
-
-      // Hand-drawn doodle curved loop arrow + handwriting label (reference 3 nod)
-      ctx.save();
-      ctx.strokeStyle = COCOA;
-      ctx.lineWidth = 2.5;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(ax + artSize + 68, ay + 78);
-      ctx.bezierCurveTo(ax + artSize + 44, ay + 58, ax + artSize + 24, ay + 92, ax + artSize + 42, ay + 102);
-      ctx.bezierCurveTo(ax + artSize + 58, ay + 110, ax + artSize + 22, ay + 118, ax + artSize + 10, ay + 114);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(ax + artSize + 22, ay + 104);
-      ctx.lineTo(ax + artSize + 8, ay + 114);
-      ctx.lineTo(ax + artSize + 20, ay + 125);
-      ctx.stroke();
-      ctx.textAlign = "left";
-      ctx.fillStyle = LATTE;
-      ctx.font = `700 20px ${STORY_FONT}`;
-      ctx.fillText("freshly", ax + artSize + 32, ay + 24);
-      ctx.fillText("baked!", ax + artSize + 40, ay + 47);
-      ctx.restore();
-
-      // Left-side sparkle accents beside sticker
-      drawPlusSparkle(ax - 54, ay + 90, 9, theme.quoteInk);
-      ctx.beginPath();
-      ctx.arc(ax - 38, ay + 230, 5, 0, Math.PI * 2);
-      ctx.fillStyle = theme.pillBg;
-      ctx.fill();
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      // 5. Kicker & Storybook Bread Name
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#9D887C";
-      ctx.font = `700 21px ${STORY_FONT}`;
-      ctx.fillText("— 你今天出爐的身分是 —", W / 2, ay + artSize + 32);
-
-      ctx.fillStyle = COCOA;
-      ctx.font = `900 50px ${DISPLAY_FONT}`;
-      if (ctx.measureText(item.name).width > cw - 110) {
-        ctx.font = `900 42px ${DISPLAY_FONT}`;
-      }
-      ctx.fillText(item.name, W / 2, ay + artSize + 84);
-
-      // 6. Kraft / Recipe Sleeve Quote Plaque
-      const qx = cx + 52;
-      const qy = ay + artSize + 122;
-      const qw = cw - 104;
-      const qh = 122;
-      drawRoundRect(ctx, qx, qy, qw, qh, 24);
-      ctx.fillStyle = theme.boxBg;
-      ctx.fill();
-      ctx.lineWidth = 1.8;
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.stroke();
-
-      ctx.save();
-      drawRoundRect(ctx, qx + 7, qy + 7, qw - 14, qh - 14, 18);
-      ctx.setLineDash([4, 4]);
-      ctx.lineWidth = 1.2;
-      ctx.strokeStyle = "rgba(185, 152, 126, 0.36)";
-      ctx.stroke();
-      ctx.restore();
-
-      ctx.fillStyle = theme.quoteInk;
-      ctx.font = `700 25px ${STORY_FONT}`;
-      const qLines = wrapLines(ctx, quoteStr, qw - 88).slice(0, 3);
-      const qLineH = 36;
-      const qStartY = qy + qh / 2 - ((qLines.length - 1) * qLineH) / 2;
-      qLines.forEach((l, i) => {
-        ctx.fillText(l, W / 2, qStartY + i * qLineH);
-      });
-
-      // 7. 3 Pastel Sticker Chips
-      const kwBg = theme.kwBgs;
-      ctx.font = `700 21px ${STORY_FONT}`;
-      const widths = item.keywords.map((k) => ctx.measureText(`#${k}`).width + 44);
-      const totalW = widths.reduce((a, b) => a + b, 0) + 28;
-      let kwX = (W - totalW) / 2;
-      const kwY = qy + qh + 18;
-      item.keywords.forEach((kw, i) => {
-        const w = widths[i];
-        drawRoundRect(ctx, kwX, kwY, w, 44, 22);
-        ctx.fillStyle = kwBg[i % kwBg.length];
-        ctx.fill();
-        ctx.lineWidth = 1.6;
-        ctx.strokeStyle = theme.cardBorder;
-        ctx.stroke();
-        ctx.fillStyle = COCOA;
-        ctx.fillText(`#${kw}`, kwX + w / 2, kwY + 22);
-        kwX += w + 14;
-      });
-
-      // 8. 5-Dimension Baking Gauge
-      const sy = kwY + 62;
-      const sh = 192;
-      drawRoundRect(ctx, cx + 52, sy, cw - 104, sh, 22);
-      ctx.fillStyle = theme.boxBg;
-      ctx.fill();
-      ctx.lineWidth = 1.6;
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.stroke();
-
-      ctx.textAlign = "left";
-      statMeta.forEach((meta, i) => {
-        const pct = calcPct((scores && scores[meta.key]) || 0, meta);
-        const ry = sy + 30 + i * 33;
-        ctx.fillStyle = LATTE;
-        ctx.font = `700 20px ${STORY_FONT}`;
-        ctx.fillText(meta.label, cx + 80, ry);
-
-        const bx = cx + 196;
-        const bwBar = cw - 352;
-        drawRoundRect(ctx, bx, ry - 8, bwBar, 15, 7.5);
-        ctx.fillStyle = theme.trackBg;
-        ctx.fill();
-
-        const fw = Math.max(16, Math.round((bwBar * pct) / 100));
-        drawRoundRect(ctx, bx, ry - 8, fw, 15, 7.5);
-        ctx.fillStyle = meta.color;
-        ctx.fill();
-
-        ctx.textAlign = "right";
-        ctx.fillStyle = COCOA;
-        ctx.font = `700 20px ${FONT}`;
-        ctx.fillText(`${pct}%`, cx + cw - 80, ry);
-        ctx.textAlign = "left";
-      });
-
-      // 9. Companion Recipe Slips
-      const py = sy + sh + 16;
-      const bw = (cw - 122) / 2;
-      drawRoundRect(ctx, cx + 52, py, bw, 94, 18);
-      ctx.fillStyle = theme.pairABg;
-      ctx.fill();
-      ctx.lineWidth = 1.4;
-      ctx.strokeStyle = "rgba(143, 167, 118, 0.45)";
-      ctx.stroke();
-
-      drawRoundRect(ctx, cx + 70 + bw, py, bw, 94, 18);
-      ctx.fillStyle = theme.pairBBg;
-      ctx.fill();
-      ctx.strokeStyle = "rgba(216, 140, 142, 0.45)";
-      ctx.stroke();
-
-      ctx.fillStyle = "#6B574B";
-      ctx.font = `700 18px ${STORY_FONT}`;
-      ctx.fillText(config.boxALabel, cx + 74, py + 26);
-      ctx.fillText(config.boxBLabel, cx + 92 + bw, py + 26);
-
-      const valA = shortCardText(item[config.boxAKey]);
-      const valB = shortCardText(item[config.boxBKey]);
-      ctx.fillStyle = COCOA;
-      [
-        { text: valA, x: cx + 74 },
-        { text: valB, x: cx + 92 + bw }
-      ].forEach(({ text, x }) => {
-        ctx.font = `700 21px ${STORY_FONT}`;
-        let lines = wrapLines(ctx, text, bw - 44);
-        if (lines.length > 1) {
-          ctx.font = `700 18.5px ${STORY_FONT}`;
-          lines = wrapLines(ctx, text, bw - 44).slice(0, 2);
-        }
-        const yBase = lines.length === 1 ? py + 62 : py + 54;
-        lines.forEach((l, idx) => {
-          ctx.fillText(l, x, yBase + idx * 23);
-        });
-      });
-
-      // 10. Perforated Bakery Receipt Stub + Scannable QR Strip
-      const tearY = py + 110;
-      ctx.save();
-      ctx.beginPath();
-      ctx.setLineDash([7, 7]);
-      ctx.moveTo(cx + 38, tearY);
-      ctx.lineTo(cx + cw - 38, tearY);
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-      ctx.restore();
-
-      ShareKit.drawQrStrip(ctx, {
-        cardX: cx,
-        cardWidth: cw,
-        y: tearY + 14,
-        height: 92,
-        shareUrl: getPlayQuizUrl(),
-        titleText: "長按或掃描 QR Code 立即烤一顆",
-        subText: config.footerDomainLabel,
-        borderColor: theme.cardBorder
-      });
-
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#9D887C";
-      ctx.font = `500 17px ${STORY_FONT}`;
-      ctx.fillText("♡ 喜歡這張麵包身分證嗎？截圖轉發給你的拍檔與天敵 ♡", W / 2, cy + ch - 28);
-
-      return new Promise((resolve) => {
-        canvas.toBlob((blob) => resolve(blob), "image/png");
-      });
-    }
-
-    async function generateArtisanWatercolor4x5CardBlob(item, scores) {
-      if (document.fonts && document.fonts.ready) {
-        await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 420))]);
-      }
-      const drawRoundRect = ShareKit.drawRoundRect;
-      const wrapLines = ShareKit.wrapLines;
-      const W = 1080;
-      const H = 1350;
-      const canvas = document.createElement("canvas");
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext("2d");
-
-      const theme = getThemeForResult(item);
-      const COCOA = "#3B2316";
-      const SEPIA = "#7D5339";
-      const FONT = ShareKit.FONT;
-      const SERIF = ShareKit.ARTISAN_SERIF_FONT || FONT;
-      const HAND = ShareKit.ARTISAN_HAND_FONT || FONT;
-      const quoteStr = item.quote || item.resonanceQuote || "";
-
-      // 1. Vintage Butter Parchment Outer Margin harmonised subtly with per-bread mood tint
-      ctx.fillStyle = "#FAF0C8";
-      ctx.fillRect(0, 0, W, H);
-      ctx.save();
-      ctx.globalAlpha = 0.28;
-      ctx.fillStyle = theme.canvasBg;
-      ctx.fillRect(0, 0, W, H);
-      ctx.restore();
-
-      // Delicate outer bookplate frame line & watercolor berry crumb speckles in margin
-      ctx.strokeStyle = "rgba(125, 83, 57, 0.4)";
-      ctx.lineWidth = 1.4;
-      ctx.strokeRect(24, 24, W - 48, H - 48);
-
-      const drawCrossTick = (tx, ty, sz, col) => {
-        ctx.save();
-        ctx.strokeStyle = col;
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(tx - sz, ty); ctx.lineTo(tx + sz, ty);
-        ctx.moveTo(tx, ty - sz); ctx.lineTo(tx, ty + sz);
-        ctx.stroke();
-        ctx.restore();
-      };
-      drawCrossTick(24, 24, 7, SEPIA);
-      drawCrossTick(W - 24, 24, 7, SEPIA);
-      drawCrossTick(24, H - 24, 7, SEPIA);
-      drawCrossTick(W - 24, H - 24, 7, SEPIA);
-
-      [
-        [36, 360, "#CE6B5F"], [W - 36, 480, "#7BA35D"],
-        [38, 920, "#DFA94D"], [W - 36, 1020, "#CE6B5F"]
-      ].forEach(([dx, dy, col]) => {
-        ctx.beginPath();
-        ctx.arc(dx, dy, 4, 0, Math.PI * 2);
-        ctx.fillStyle = col;
-        ctx.globalAlpha = 0.55;
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      });
-
-      // 2. Archival Double-Ruled Bookplate Card Base
-      const cx = 54;
-      const cy = 52;
-      const cw = W - 108;
-      const ch = H - 104;
-
-      ctx.save();
-      ctx.shadowColor = "rgba(59, 35, 22, 0.14)";
-      ctx.shadowBlur = 24;
-      ctx.shadowOffsetY = 9;
-      drawRoundRect(ctx, cx, cy, cw, ch, 22);
-      ctx.fillStyle = "#FFFDF6";
-      ctx.fill();
-      ctx.restore();
-
-      drawRoundRect(ctx, cx, cy, cw, ch, 22);
-      ctx.lineWidth = 2.4;
-      ctx.strokeStyle = SEPIA;
-      ctx.stroke();
-
-      drawRoundRect(ctx, cx + 11, cy + 11, cw - 22, ch - 22, 14);
-      ctx.lineWidth = 1.2;
-      ctx.strokeStyle = "rgba(125, 83, 57, 0.42)";
-      ctx.stroke();
-
-      // Top-Center Vintage Sage Ribbon & Satin Bow Bookmark (echoing hero.png)
-      ctx.save();
-      ctx.translate(W / 2, cy);
-      drawRoundRect(ctx, -64, -14, 128, 24, 5);
-      ctx.fillStyle = "#7BA35D";
-      ctx.fill();
-      ctx.strokeStyle = "#4D6E37";
-      ctx.lineWidth = 1.8;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(0, -4);
-      ctx.bezierCurveTo(-24, -24, -38, -6, -22, 4);
-      ctx.bezierCurveTo(-12, 10, -4, 3, 0, -1);
-      ctx.bezierCurveTo(4, 3, 12, 10, 22, 4);
-      ctx.bezierCurveTo(38, -6, 24, -24, 0, -4);
-      ctx.fillStyle = "#8BB36E";
-      ctx.fill();
-      ctx.strokeStyle = "#3B2316";
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(0, -2, 4.5, 0, Math.PI * 2);
-      ctx.fillStyle = "#5B8042";
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
-
-      // 3. Literary Header & Stamp Pill (Adapts across Bread / Sweet Soup / Weather)
-      const qKey = config.quizKey || "bread";
-      const artisanHeader =
-        qKey === "sweet-soup"
-          ? "BOBA MIND TEAHOUSE · 甜湯誌"
-          : qKey === "weather"
-            ? "BOBA MIND SKYLOG · 微氣候手札"
-            : "BOBA MIND PATISSERIE · 烘焙誌";
-      const noteZh =
-        qKey === "sweet-soup" ? "曖昧升溫中" : qKey === "weather" ? "今日小氣壓" : "剛出爐！";
-      const noteEn =
-        qKey === "sweet-soup" ? "sweet simmer" : qKey === "weather" ? "soul weather" : "freshly baked";
-      const kickerLabel =
-        qKey === "bread" ? "— 本期烘焙鑑定結果 —" : (config.kickerText || "本期測評鑑定");
-
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = SEPIA;
-      ctx.font = `700 22px ${SERIF}`;
-      ctx.fillText(artisanHeader, cx + 44, cy + 56);
-
-      const serialLabel = item.serial || (qKey === "sweet-soup" ? "ISSUE 02" : "ISSUE 03");
-      drawRoundRect(ctx, cx + cw - 154, cy + 35, 110, 42, 8);
-      ctx.fillStyle = "#FAF0D1";
-      ctx.fill();
-      ctx.lineWidth = 1.6;
-      ctx.strokeStyle = SEPIA;
-      ctx.stroke();
-      ctx.textAlign = "center";
-      ctx.fillStyle = COCOA;
-      ctx.font = `700 21px ${SERIF}`;
-      ctx.fillText(serialLabel, cx + cw - 99, cy + 57);
-
-      ctx.beginPath();
-      ctx.moveTo(cx + 44, cy + 96);
-      ctx.lineTo(cx + cw - 44, cy + 96);
-      ctx.strokeStyle = "rgba(125, 83, 57, 0.38)";
-      ctx.lineWidth = 1.4;
-      ctx.stroke();
-
-      // 4. Center Archival Butter-Parchment Frame (#FAF2D6 seamless match!) + Photo Album Corners
-      const artSize = 310;
-      const ax = (W - artSize) / 2;
-      const ay = cy + 114;
-
-      drawRoundRect(ctx, ax - 10, ay - 10, artSize + 20, artSize + 20, 18);
-      ctx.fillStyle = theme.artBg;
-      ctx.fill();
-
-      drawRoundRect(ctx, ax, ay, artSize, artSize, 14);
-      ctx.fillStyle = "#FAF2D6";
-      ctx.fill();
-      ctx.lineWidth = 2.4;
-      ctx.strokeStyle = SEPIA;
-      ctx.stroke();
-
-      drawRoundRect(ctx, ax + 8, ay + 8, artSize - 16, artSize - 16, 10);
-      ctx.lineWidth = 1.1;
-      ctx.strokeStyle = "rgba(125, 83, 57, 0.35)";
-      ctx.stroke();
-
-      try {
-        const artImg = await ShareKit.loadSvgAsImage(getSvg(item.id));
-        ctx.save();
-        drawRoundRect(ctx, ax + 11, ay + 11, artSize - 22, artSize - 22, 10);
-        ctx.clip();
-        ctx.drawImage(artImg, ax + 11, ay + 11, artSize - 22, artSize - 22);
-        ctx.restore();
-      } catch (e) {}
-
-      // Sage photo-album corner mounts (signature artisan vignette)
-      const drawPhotoCorner = (px, py, dx, dy) => {
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(px + dx * 28, py);
-        ctx.lineTo(px, py + dy * 28);
-        ctx.closePath();
-        ctx.fillStyle = "#7BA35D";
-        ctx.fill();
-        ctx.strokeStyle = "#4D6E37";
-        ctx.lineWidth = 1.4;
-        ctx.stroke();
-        ctx.restore();
-      };
-      drawPhotoCorner(ax - 2, ay - 2, 1, 1);
-      drawPhotoCorner(ax + artSize + 2, ay + artSize + 2, -1, -1);
-
-      // Hand-drawn sepia nib loop arrow & journal annotation
-      ctx.save();
-      ctx.strokeStyle = SEPIA;
-      ctx.lineWidth = 2.2;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(ax + artSize + 68, ay + 82);
-      ctx.bezierCurveTo(ax + artSize + 44, ay + 62, ax + artSize + 26, ay + 94, ax + artSize + 42, ay + 104);
-      ctx.bezierCurveTo(ax + artSize + 58, ay + 112, ax + artSize + 22, ay + 120, ax + artSize + 10, ay + 116);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(ax + artSize + 22, ay + 106);
-      ctx.lineTo(ax + artSize + 8, ay + 116);
-      ctx.lineTo(ax + artSize + 20, ay + 127);
-      ctx.stroke();
-      ctx.textAlign = "left";
-      ctx.fillStyle = SEPIA;
-      ctx.font = `700 20px ${HAND}`;
-      ctx.fillText(noteZh, ax + artSize + 24, ay + 28);
-      ctx.font = `500 18px ${SERIF}`;
-      ctx.fillText(noteEn, ax + artSize + 24, ay + 52);
-      ctx.restore();
-
-      // 5. Literary Kicker & Serif Hero Name
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#8C664C";
-      ctx.font = `700 21px ${HAND}`;
-      ctx.fillText(kickerLabel, W / 2, ay + artSize + 32);
-
-      ctx.fillStyle = COCOA;
-      ctx.font = `900 48px ${SERIF}`;
-      if (ctx.measureText(item.name).width > cw - 110) {
-        ctx.font = `900 40px ${SERIF}`;
-      }
-      ctx.fillText(item.name, W / 2, ay + artSize + 84);
-
-      // 6. Lined Parchment Quote Plaque
-      const qx = cx + 50;
-      const qy = ay + artSize + 120;
-      const qw = cw - 100;
-      const qh = 118;
-      drawRoundRect(ctx, qx, qy, qw, qh, 12);
-      ctx.fillStyle = "#FAF2D8";
-      ctx.fill();
-      ctx.lineWidth = 1.6;
-      ctx.strokeStyle = SEPIA;
-      ctx.stroke();
-
-      // Subtle journal ruling lines inside quote box
-      ctx.save();
-      ctx.strokeStyle = "rgba(138, 93, 65, 0.14)";
-      ctx.lineWidth = 1;
-      for (let ry = qy + 38; ry < qy + qh - 14; ry += 36) {
-        ctx.beginPath();
-        ctx.moveTo(qx + 22, ry);
-        ctx.lineTo(qx + qw - 22, ry);
-        ctx.stroke();
-      }
-      ctx.restore();
-
-      ctx.fillStyle = "#7D3B32";
-      ctx.font = `700 25px ${HAND}`;
-      const qLines = wrapLines(ctx, quoteStr, qw - 84).slice(0, 3);
-      const qLineH = 36;
-      const qStartY = qy + qh / 2 - ((qLines.length - 1) * qLineH) / 2;
-      qLines.forEach((l, i) => {
-        ctx.fillText(l, W / 2, qStartY + i * qLineH);
-      });
-
-      // 7. 3 Stamp Seals (#關鍵字)
-      const stampColors = ["#F4E7C1", "#FCEBE7", "#EDF4E5"];
-      ctx.font = `700 20px ${HAND}`;
-      const widths = item.keywords.map((k) => ctx.measureText(`#${k}`).width + 42);
-      const totalW = widths.reduce((a, b) => a + b, 0) + 28;
-      let kwX = (W - totalW) / 2;
-      const kwY = qy + qh + 18;
-      item.keywords.forEach((kw, i) => {
-        const w = widths[i];
-        drawRoundRect(ctx, kwX, kwY, w, 42, 9);
-        ctx.fillStyle = stampColors[i % stampColors.length];
-        ctx.fill();
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = SEPIA;
-        ctx.stroke();
-        ctx.fillStyle = COCOA;
-        ctx.fillText(`#${kw}`, kwX + w / 2, kwY + 21);
-        kwX += w + 14;
-      });
-
-      // 8. Patisserie 5-Dimension Progress Panel
-      const sy = kwY + 60;
-      const sh = 192;
-      drawRoundRect(ctx, cx + 50, sy, cw - 100, sh, 14);
-      ctx.fillStyle = "#FCF6E6";
-      ctx.fill();
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = "rgba(125, 83, 57, 0.45)";
-      ctx.stroke();
-
-      ctx.textAlign = "left";
-      statMeta.forEach((meta, i) => {
-        const pct = calcPct((scores && scores[meta.key]) || 0, meta);
-        const ry = sy + 30 + i * 33;
-        ctx.fillStyle = "#5C3A26";
-        ctx.font = `700 20px ${SERIF}`;
-        ctx.fillText(meta.label, cx + 78, ry);
-
-        const bx = cx + 194;
-        const bwBar = cw - 348;
-        drawRoundRect(ctx, bx, ry - 7.5, bwBar, 14, 7);
-        ctx.fillStyle = "#EFE2BD";
-        ctx.fill();
-
-        const fw = Math.max(16, Math.round((bwBar * pct) / 100));
-        drawRoundRect(ctx, bx, ry - 7.5, fw, 14, 7);
-        ctx.fillStyle = meta.color;
-        ctx.fill();
-
-        ctx.textAlign = "right";
-        ctx.fillStyle = COCOA;
-        ctx.font = `700 20px ${FONT}`;
-        ctx.fillText(`${pct}%`, cx + cw - 78, ry);
-        ctx.textAlign = "left";
-      });
-
-      // 9. Companion Cards
-      const py = sy + sh + 16;
-      const bw = (cw - 118) / 2;
-      drawRoundRect(ctx, cx + 50, py, bw, 94, 12);
-      ctx.fillStyle = "#EDF4E5";
-      ctx.fill();
-      ctx.lineWidth = 1.4;
-      ctx.strokeStyle = "#7BA35D";
-      ctx.stroke();
-
-      drawRoundRect(ctx, cx + 68 + bw, py, bw, 94, 12);
-      ctx.fillStyle = "#FCEBE7";
-      ctx.fill();
-      ctx.strokeStyle = "#CE6B5F";
-      ctx.stroke();
-
-      ctx.fillStyle = "#5C3A26";
-      ctx.font = `700 18px ${SERIF}`;
-      ctx.fillText(config.boxALabel, cx + 72, py + 26);
-      ctx.fillText(config.boxBLabel, cx + 90 + bw, py + 26);
-
-      const valA = shortCardText(item[config.boxAKey]);
-      const valB = shortCardText(item[config.boxBKey]);
-      ctx.fillStyle = COCOA;
-      [
-        { text: valA, x: cx + 72 },
-        { text: valB, x: cx + 90 + bw }
-      ].forEach(({ text, x }) => {
-        ctx.font = `700 21px ${HAND}`;
-        let lines = wrapLines(ctx, text, bw - 44);
-        if (lines.length > 1) {
-          ctx.font = `700 18.5px ${HAND}`;
-          lines = wrapLines(ctx, text, bw - 44).slice(0, 2);
-        }
-        const yBase = lines.length === 1 ? py + 62 : py + 54;
-        lines.forEach((l, idx) => {
-          ctx.fillText(l, x, yBase + idx * 23);
-        });
-      });
-
-      // 10. Perforated Archival Tear Line & Scannable QR Postcard Stub
-      const tearY = py + 110;
-      ctx.save();
-      ctx.beginPath();
-      ctx.setLineDash([7, 7]);
-      ctx.moveTo(cx + 38, tearY);
-      ctx.lineTo(cx + cw - 38, tearY);
-      ctx.strokeStyle = SEPIA;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.restore();
-
-      const qrHeadline =
-        qKey === "sweet-soup"
-          ? "掃描 QR Code 測你的曖昧甜湯"
-          : qKey === "weather"
-            ? "掃描 QR Code 測你的靈魂天氣"
-            : "掃描 QR Code 立即開烤你的麵包圖鑑";
-      const footerRibbonNote =
-        qKey === "sweet-soup"
-          ? "✦ BOBA MIND 甜湯戀愛手札 · 歡迎截圖傳給心動對象 ✦"
-          : qKey === "weather"
-            ? "✦ BOBA MIND 微氣候靈魂誌 · 歡迎截圖分享給朋友 ✦"
-            : "✦ BOBA MIND 復古手繪烘焙誌 · 歡迎截圖傳給拍檔 ✦";
-
-      ShareKit.drawQrStrip(ctx, {
-        cardX: cx,
-        cardWidth: cw,
-        y: tearY + 14,
-        height: 92,
-        shareUrl: getPlayQuizUrl(),
-        titleText: qrHeadline,
-        subText: config.footerDomainLabel,
-        borderColor: SEPIA
-      });
-
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#8C664C";
-      ctx.font = `500 17px ${SERIF}`;
-      ctx.fillText(footerRibbonNote, W / 2, cy + ch - 28);
-
-      return new Promise((resolve) => {
-        canvas.toBlob((blob) => resolve(blob), "image/png");
-      });
-    }
-
     async function generate4x5CardBlob(item, scores) {
-      if (config.resultVariant === "certificate") {
-        return generateCertificate4x5CardBlob(item, scores);
+      if (window.BobaShareCard) {
+        return window.BobaShareCard.generateBlob(buildQuizResultConfig(item, scores));
       }
-      if (config.resultVariant === "bakery-zine") {
-        return generateBakeryZine4x5CardBlob(item, scores);
-      }
-      return generateArtisanWatercolor4x5CardBlob(item, scores);
-      const drawRoundRect = ShareKit.drawRoundRect;
-      const wrapLines = ShareKit.wrapLines;
-      const W = 1080;
-      const H = 1350;
-      const canvas = document.createElement("canvas");
-      canvas.width = W;
-      canvas.height = H;
-      const ctx = canvas.getContext("2d");
-
-      const theme = getThemeForResult(item);
-      const COCOA = ShareKit.COCOA;
-      const LATTE = ShareKit.LATTE;
-      const FONT = ShareKit.FONT;
-      const quoteStr = item.quote || item.resonanceQuote || "";
-
-      ctx.fillStyle = theme.canvasBg;
-      ctx.fillRect(0, 0, W, H);
-
-      const cx = 64;
-      const cy = 56;
-      const cw = W - 128;
-      const ch = H - 112;
-
-      drawRoundRect(ctx, cx, cy, cw, ch, 36);
-      ctx.fillStyle = theme.cardBg;
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.stroke();
-
-      // Brand label + Quiz Name in Header
-      ctx.textAlign = "left";
-      ctx.fillStyle = "#9D887C";
-      ctx.font = `700 22px ${FONT}`;
-      ctx.textBaseline = "middle";
-      const headerTitle = config.quizTitle ? `${config.issueLabel} · ${config.quizTitle}` : config.issueLabel;
-      ctx.fillText(headerTitle, cx + 48, cy + 56);
-
-      drawRoundRect(ctx, cx + cw - 160, cy + 34, 112, 44, 22);
-      ctx.fillStyle = theme.pillBg;
-      ctx.fill();
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.stroke();
-
-      ctx.textAlign = "center";
-      ctx.fillStyle = COCOA;
-      ctx.font = `700 22px ${FONT}`;
-      ctx.fillText(item.serial, cx + cw - 104, cy + 57);
-
-      ctx.beginPath();
-      ctx.moveTo(cx + 48, cy + 98);
-      ctx.lineTo(cx + cw - 48, cy + 98);
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      // Center Hero Illustration (Larger visual centerpiece)
-      const artSize = 288;
-      const ax = (W - artSize) / 2;
-      const ay = cy + 124;
-      drawRoundRect(ctx, ax, ay, artSize, artSize, 36);
-      ctx.fillStyle = theme.artBg;
-      ctx.fill();
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.stroke();
-
-      try {
-        const svgImg = await ShareKit.loadSvgAsImage(getSvg(item.id));
-        ctx.drawImage(svgImg, ax + 22, ay + 22, 244, 244);
-      } catch (e) {}
-
-      // Kicker + Giant Result Name
-      ctx.textAlign = "center";
-      ctx.fillStyle = "#9D887C";
-      ctx.font = `500 22px ${FONT}`;
-      ctx.fillText(config.kickerText, W / 2, ay + 324);
-
-      ctx.fillStyle = COCOA;
-      ctx.font = `900 54px ${FONT}`;
-      if (ctx.measureText(item.name).width > cw - 110) {
-        ctx.font = `900 46px ${FONT}`;
-      }
-      ctx.fillText(item.name, W / 2, ay + 380);
-
-      // Highlighted Resonance Quote Spotlight Box (replaces dense essay)
-      const qx = cx + 56;
-      const qy = ay + 430;
-      const qw = cw - 112;
-      const qh = 138;
-      drawRoundRect(ctx, qx, qy, qw, qh, 24);
-      ctx.fillStyle = theme.boxBg;
-      ctx.fill();
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.stroke();
-
-      ctx.fillStyle = theme.quoteInk;
-      ctx.font = `700 26px ${FONT}`;
-      const qLines = wrapLines(ctx, quoteStr, qw - 88).slice(0, 3);
-      const qLineH = 38;
-      const qStartY = qy + qh / 2 - ((qLines.length - 1) * qLineH) / 2;
-      qLines.forEach((l, i) => {
-        ctx.fillText(l, W / 2, qStartY + i * qLineH);
-      });
-
-      // 3 Hashtag Chips
-      const kwBg = theme.kwBgs;
-      ctx.font = `700 22px ${FONT}`;
-      const widths = item.keywords.map((k) => ctx.measureText(`#${k}`).width + 46);
-      const totalW = widths.reduce((a, b) => a + b, 0) + 32;
-      let kwX = (W - totalW) / 2;
-      const kwY = qy + qh + 24;
-      item.keywords.forEach((kw, i) => {
-        const w = widths[i];
-        drawRoundRect(ctx, kwX, kwY, w, 46, 23);
-        ctx.fillStyle = kwBg[i % kwBg.length];
-        ctx.fill();
-        ctx.lineWidth = 1.5;
-        ctx.strokeStyle = theme.cardBorder;
-        ctx.stroke();
-        ctx.fillStyle = COCOA;
-        ctx.fillText(`#${kw}`, kwX + w / 2, kwY + 23);
-        kwX += w + 16;
-      });
-
-      // Visual 5-Dimension Energy Bars
-      const sy = kwY + 72;
-      drawRoundRect(ctx, cx + 56, sy, cw - 112, 210, 24);
-      ctx.fillStyle = theme.boxBg;
-      ctx.fill();
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.stroke();
-
-      ctx.textAlign = "left";
-      statMeta.forEach((meta, i) => {
-        const pct = calcPct((scores && scores[meta.key]) || 0, meta);
-        const ry = sy + 35 + i * 35;
-        ctx.fillStyle = LATTE;
-        ctx.font = `700 21px ${FONT}`;
-        ctx.fillText(meta.label, cx + 84, ry);
-
-        const bx = cx + 206;
-        const bwBar = cw - 368;
-        drawRoundRect(ctx, bx, ry - 8, bwBar, 16, 8);
-        ctx.fillStyle = theme.trackBg;
-        ctx.fill();
-
-        const fw = Math.max(18, Math.round((bwBar * pct) / 100));
-        drawRoundRect(ctx, bx, ry - 8, fw, 16, 8);
-        ctx.fillStyle = meta.color;
-        ctx.fill();
-
-        ctx.textAlign = "right";
-        ctx.fillStyle = COCOA;
-        ctx.font = `700 21px ${FONT}`;
-        ctx.fillText(`${pct}%`, cx + cw - 84, ry);
-        ctx.textAlign = "left";
-      });
-
-      // Pair cards slightly more compact so QR + domain scan strip sits cleanly inside card bottom
-      const py = sy + 228;
-      const bw = (cw - 130) / 2;
-      drawRoundRect(ctx, cx + 56, py, bw, 102, 18);
-      ctx.fillStyle = theme.pairABg;
-      ctx.fill();
-
-      drawRoundRect(ctx, cx + 74 + bw, py, bw, 102, 18);
-      ctx.fillStyle = theme.pairBBg;
-      ctx.fill();
-
-      ctx.fillStyle = "#6B574B";
-      ctx.font = `700 18px ${FONT}`;
-      ctx.fillText(config.boxALabel, cx + 80, py + 28);
-      ctx.fillText(config.boxBLabel, cx + 98 + bw, py + 28);
-
-      const valA = shortCardText(item[config.boxAKey]);
-      const valB = shortCardText(item[config.boxBKey]);
-
-      ctx.fillStyle = COCOA;
-      [
-        { text: valA, x: cx + 80 },
-        { text: valB, x: cx + 98 + bw }
-      ].forEach(({ text, x }) => {
-        ctx.font = `700 22px ${FONT}`;
-        let lines = wrapLines(ctx, text, bw - 48);
-        if (lines.length > 1) {
-          ctx.font = `700 19px ${FONT}`;
-          lines = wrapLines(ctx, text, bw - 48).slice(0, 2);
-        }
-        const yBase = lines.length === 1 ? py + 66 : py + 58;
-        lines.forEach((l, idx) => {
-          ctx.fillText(l, x, yBase + idx * 24);
-        });
-      });
-
-      // Bottom Scannable QR Code Strip (shared helper)
-      ShareKit.drawQrStrip(ctx, {
-        cardX: cx,
-        cardWidth: cw,
-        y: py + 114,
-        height: 96,
-        shareUrl: getPlayQuizUrl(),
-        titleText: "長按或掃描 QR Code 立即來測",
-        subText: config.footerDomainLabel,
-        borderColor: theme.cardBorder
-      });
-
-      return new Promise((resolve) => {
-        canvas.toBlob((blob) => resolve(blob), "image/png");
-      });
+      return null;
     }
 
     const shareCtrl = ShareKit
@@ -2190,10 +1062,12 @@
         if (shareCtrl) shareCtrl.resetCache();
         startQuiz();
       });
-      els.retakeBtn.addEventListener("click", () => {
-        if (shareCtrl) shareCtrl.resetCache();
-        startQuiz();
-      });
+      if (els.retakeBtn) {
+        els.retakeBtn.addEventListener("click", () => {
+          if (shareCtrl) shareCtrl.resetCache();
+          startQuiz();
+        });
+      }
       els.prevQuestionBtn.addEventListener("click", () => {
         if (state.currentIndex === 0) return;
         clearTimers();

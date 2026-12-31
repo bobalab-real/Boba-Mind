@@ -58,6 +58,7 @@
   <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/theme.css" />
   <link rel="stylesheet" href="/css/bread-test.css" />
+  <link rel="stylesheet" href="/css/result-shared.css" />
   <meta name="google-adsense-account" content="ca-pub-3722216870250894" />
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3722216870250894"
      crossorigin="anonymous"></script>
@@ -191,68 +192,7 @@
 
           <!-- 4. Result View (4:5 High-Aesthetic Card) -->
           <div id="viewResult" class="quiz-view" hidden>
-            <article class="result-card-wrap" aria-labelledby="resultBreadName">
-              <div class="result-top-ribbon">
-                <span class="result-brand-tag">BOBA MIND · ISSUE 01</span>
-                <span id="resultSerial" class="result-serial-pill">NO. 01</span>
-              </div>
-
-              <div class="result-hero-center">
-                <div id="resultArtFrame" class="result-art-frame"></div>
-                <div class="result-kicker">你今天是——</div>
-                <h2 id="resultBreadName" class="result-bread-name">麵包名稱</h2>
-                <p id="resultResonance" class="result-resonance">「共鳴短句」</p>
-                <div id="resultKeywords" class="result-keywords"></div>
-              </div>
-
-              <div id="resultStatsBox" class="result-stats-box" aria-label="烘焙性格維度"></div>
-
-              <div class="result-essay-box">
-                <p id="resultEssayText"></p>
-              </div>
-
-              <div class="result-pair-grid">
-                <div class="pair-card is-partner">
-                  <div class="pair-label">💚 最佳拍檔</div>
-                  <div id="resultPartner" class="pair-text"></div>
-                </div>
-                <div class="pair-card is-nemesis">
-                  <div class="pair-label">⚡ 天生天敵</div>
-                  <div id="resultNemesis" class="pair-text"></div>
-                </div>
-              </div>
-
-              <div class="result-lucky-strip">
-                <strong>🍀 今日幸運物：</strong><span id="resultLuckyItem"></span>
-              </div>
-
-              <div class="result-card-foot">
-                <span>bobamind.com/bread-test</span>
-                <span>截圖轉發給你的拍檔與天敵</span>
-              </div>
-            </article>
-
-            <!-- Share & Action Controls -->
-            <div class="result-controls">
-              <div class="share-box">
-                <div class="share-box-title">下載高畫質 4:5 圖卡或分享到限動 / Threads</div>
-                <button id="downloadCardBtn" class="btn-editorial btn-rose download-card-btn" type="button">
-                  <span>📥 儲存結果圖（存手機相簿／發限動）</span>
-                </button>
-                <div class="share-platform-grid">
-                  <button id="shareIgBtn" class="plat-btn" type="button">📸 IG 限動圖卡</button>
-                  <button id="shareThreadsBtn" class="plat-btn" type="button">@ 發到 Threads</button>
-                  <button id="shareFbBtn" class="plat-btn" type="button">👍 分享到 FB</button>
-                </div>
-              </div>
-
-              <div class="result-secondary-actions">
-                <button id="retakeBtn" class="btn-editorial btn-soft" type="button">重新測驗</button>
-                <button id="copyLinkBtn" class="btn-editorial btn-soft" type="button">複製結果與連結</button>
-              </div>
-
-              <a class="btn-editorial btn-matcha other-tests-link" href="/">查看我的測評護照與大廳 →</a>
-            </div>
+            <div id="unifiedResultMount"></div>
 
             <div class="next-quizzes-box">
               <div class="next-quizzes-head">
@@ -338,6 +278,8 @@
   <script src="/js/passport.js"></script>
   <script src="/js/qr.js"></script>
   <script src="/js/share-kit.js"></script>
+  <script src="/js/share-card.js"></script>
+  <script src="/js/result-view.js"></script>
   <script src="/js/quiz-engine.js"></script>
   <script src="/js/bread-test.js"></script>
 </body>

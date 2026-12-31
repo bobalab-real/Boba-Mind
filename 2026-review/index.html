@@ -58,6 +58,7 @@
   <link rel="stylesheet" href="/css/theme.css" />
   <link rel="stylesheet" href="/css/bread-test.css" />
   <link rel="stylesheet" href="/css/review-2026.css" />
+  <link rel="stylesheet" href="/css/result-shared.css" />
   <meta name="google-adsense-account" content="ca-pub-3722216870250894" />
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3722216870250894"
      crossorigin="anonymous"></script>
@@ -222,81 +223,7 @@
 
           <!-- 4. Report Result View -->
           <div id="viewResult" class="quiz-view" hidden>
-            <article id="reportCardWrap" class="result-card-wrap is-certificate report-card" aria-labelledby="resultRankName">
-              <div class="result-top-ribbon">
-                <span class="result-brand-tag">BOBA MIND · 2026 跨年限定</span>
-                <span id="resultCertCode" class="result-serial-pill">BM-2026-001</span>
-              </div>
-
-              <div class="result-hero-center">
-                <div id="ssrBadge" class="ssr-pill-badge" hidden>★ 稀有隱藏款 SSR 達成</div>
-                <div class="cert-art-stage">
-                  <div id="resultArtFrame" class="result-art-frame"></div>
-                  <div class="cert-seal-stamp" aria-hidden="true">
-                    <span class="seal-sub">2026</span>
-                    <strong>存活確認</strong>
-                    <span class="seal-lv">PASSED</span>
-                  </div>
-                </div>
-                <div class="result-kicker">《 2026 存活認證書 》・年度稱號評定</div>
-                <h2 id="resultRankName" class="result-bread-name">年度稱號</h2>
-                <p id="resultSummaryQuote" class="result-resonance">「年度總結」</p>
-                <div class="result-keywords">
-                  <span id="resultBadgePill" class="kw-chip">#跨年限定認證</span>
-                </div>
-              </div>
-
-              <div id="bopoGradeGrid" class="bopomofo-grid" aria-label="2026 動態ㄅ級分"></div>
-
-              <div class="result-essay-box">
-                <p id="resultEssayText"></p>
-              </div>
-
-              <div class="result-pair-grid">
-                <div class="pair-card is-partner">
-                  <div class="pair-label">✨ 2027 開運建議</div>
-                  <div id="lucky2027Text" class="pair-text"></div>
-                </div>
-                <div class="pair-card is-nemesis">
-                  <div class="pair-label">⚡ 2027 避雷提醒</div>
-                  <div id="avoid2027Text" class="pair-text"></div>
-                </div>
-              </div>
-
-              <div class="unlock-progress-strip">
-                <span>🏆 稱號收集圖鑑</span>
-                <span id="unlockCountPill" class="unlock-count-pill">已解鎖 1 / 16 款</span>
-              </div>
-
-              <div class="result-card-foot">
-                <span>bobamind.com/2026-review</span>
-                <span>跨年限定 2026 存活認證書</span>
-              </div>
-            </article>
-
-            <div class="result-controls">
-              <div class="share-box">
-                <div class="share-box-title">下載 4:5 存活認證書圖卡（含 QR Code）或分享給朋友</div>
-                <button id="downloadCardBtn" class="btn-editorial btn-rose download-card-btn" type="button">
-                  <span>📥 下載 4:5 存活認證書（存進相簿）</span>
-                </button>
-                <div class="share-platform-grid">
-                  <button id="shareIgBtn" class="plat-btn" type="button">📸 IG 限動圖卡</button>
-                  <button id="shareThreadsBtn" class="plat-btn" type="button">@ 發到 Threads</button>
-                  <button id="shareFbBtn" class="plat-btn" type="button">👍 分享到 FB</button>
-                </div>
-              </div>
-
-              <div class="result-secondary-actions">
-                <button id="retake2026Btn" class="btn-editorial btn-soft" type="button">🔄 再抽 8 題重測（解鎖新稱號）</button>
-                <button id="copyLinkBtn" class="btn-editorial btn-soft" type="button">複製分享文案</button>
-              </div>
-
-              <div class="cert-route-actions">
-                <a class="btn-editorial btn-soft" href="/tests">← 回心理測評區</a>
-                <a class="btn-editorial btn-matcha" href="/games">🎮 去玩解壓小遊戲</a>
-              </div>
-            </div>
+            <div id="unifiedResultMount"></div>
 
             <p class="bookmark-note">喜歡 Boba Mind 嗎？把這個網站加入手機主畫面或書籤，跨年夜丟進群組大家互看成績單 ♡</p>
 
@@ -371,6 +298,8 @@
   <script src="/js/passport.js"></script>
   <script src="/js/qr.js"></script>
   <script src="/js/share-kit.js"></script>
+  <script src="/js/share-card.js"></script>
+  <script src="/js/result-view.js"></script>
   <script src="/js/review-2026.js"></script>
 </body>
 </html>

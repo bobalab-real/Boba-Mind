@@ -57,6 +57,7 @@
   <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/theme.css" />
   <link rel="stylesheet" href="/css/bread-test.css" />
+  <link rel="stylesheet" href="/css/result-shared.css" />
   <meta name="google-adsense-account" content="ca-pub-3722216870250894" />
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3722216870250894"
      crossorigin="anonymous"></script>
@@ -187,68 +188,7 @@
 
           <!-- 4. Result View -->
           <div id="viewResult" class="quiz-view" hidden>
-            <article class="result-card-wrap" aria-labelledby="resultBreadName">
-              <div class="result-top-ribbon">
-                <span class="result-brand-tag">BOBA MIND · ISSUE 03</span>
-                <span id="resultSerial" class="result-serial-pill">NO. 01</span>
-              </div>
-
-              <div class="result-hero-center">
-                <div id="resultArtFrame" class="result-art-frame"></div>
-                <div class="result-kicker">你的靈魂天氣是——</div>
-                <h2 id="resultBreadName" class="result-bread-name">天氣名稱</h2>
-                <p id="resultResonance" class="result-resonance">「靈魂氣息短句」</p>
-                <div id="resultKeywords" class="result-keywords"></div>
-              </div>
-
-              <div id="resultHighlights" class="result-highlights" hidden></div>
-              <div id="resultStatsBox" class="result-stats-box" aria-label="靈魂氣象指標"></div>
-
-              <div class="result-essay-box">
-                <p id="resultEssayText"></p>
-              </div>
-
-              <div class="result-pair-grid">
-                <div class="pair-card is-partner">
-                  <div class="pair-label">🧥 今日穿搭／飲品建議</div>
-                  <div id="resultPartner" class="pair-text"></div>
-                </div>
-                <div class="pair-card is-nemesis">
-                  <div class="pair-label">🌤️ 最合拍的天氣</div>
-                  <div id="resultNemesis" class="pair-text"></div>
-                </div>
-              </div>
-
-              <div class="result-lucky-strip">
-                <strong>🌿 今日心靈小語：</strong><span id="resultLuckyItem"></span>
-              </div>
-
-              <div class="result-card-foot">
-                <span>bobamind.com/weather-soul-test</span>
-                <span>把今天的晴雨分享給懂你的人</span>
-              </div>
-            </article>
-
-            <div class="result-controls">
-              <div class="share-box">
-                <div class="share-box-title">下載高畫質 4:5 圖卡或分享到限動 / Threads</div>
-                <button id="downloadCardBtn" class="btn-editorial btn-rose download-card-btn" type="button">
-                  <span>📥 儲存結果圖（存手機相簿／發限動）</span>
-                </button>
-                <div class="share-platform-grid">
-                  <button id="shareIgBtn" class="plat-btn" type="button">📸 IG 限動圖卡</button>
-                  <button id="shareThreadsBtn" class="plat-btn" type="button">@ 發到 Threads</button>
-                  <button id="shareFbBtn" class="plat-btn" type="button">👍 分享到 FB</button>
-                </div>
-              </div>
-
-              <div class="result-secondary-actions">
-                <button id="retakeBtn" class="btn-editorial btn-soft" type="button">重新測驗</button>
-                <button id="copyLinkBtn" class="btn-editorial btn-soft" type="button">複製結果與連結</button>
-              </div>
-
-              <a class="btn-editorial btn-matcha other-tests-link" href="/">查看我的測評護照與大廳 →</a>
-            </div>
+            <div id="unifiedResultMount"></div>
 
             <div class="next-quizzes-box">
               <div class="next-quizzes-head">
@@ -330,6 +270,8 @@
   <script src="/js/passport.js"></script>
   <script src="/js/qr.js"></script>
   <script src="/js/share-kit.js"></script>
+  <script src="/js/share-card.js"></script>
+  <script src="/js/result-view.js"></script>
   <script src="/js/quiz-engine.js"></script>
   <script>
     window.BobaQuizEngine.initBobaQuiz(window.BobaWeatherData.config);

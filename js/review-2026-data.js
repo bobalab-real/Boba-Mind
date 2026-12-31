@@ -697,7 +697,7 @@ window.BobaReview2026Data = (function () {
       sleepNote = "飽足回血";
     } else if (dims.anxiety >= 20) {
       sleepG = "ㄎ";
-      sleepNote = "困但還在想";
+      sleepNote = "微困失眠";
     } else if ((item && item.id === "revenge-night-champ") || dims.sloth + dims.delivery >= 28) {
       sleepG = "ㄗ";
       sleepNote = "自由熬夜";

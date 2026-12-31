@@ -34,23 +34,115 @@
     ctx.closePath();
   }
 
+  function tokenizeForWrap(str) {
+    const raw = String(str || "");
+    const tokens = [];
+    // Keep "QR Code" paired plus ASCII words/tokens (letters, digits, +, ., -, /) atomic
+    const re = /QR\s+Code|[A-Za-z0-9]+(?:[.+/\-][A-Za-z0-9]+)*|\n|./g;
+    let m;
+    while ((m = re.exec(raw)) !== null) {
+      tokens.push(m[0]);
+    }
+    return tokens;
+  }
+
   function wrapLines(ctx, text, maxWidth) {
     const noStartPunct = /^[），。！？、：；」』),.!?]/;
+    const tokens = tokenizeForWrap(text);
     const lines = [];
     let current = "";
-    const str = String(text || "");
-    for (let i = 0; i < str.length; i++) {
-      const ch = str[i];
-      const test = current + ch;
-      if (ctx.measureText(test).width > maxWidth && current.length > 0 && !noStartPunct.test(ch)) {
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i];
+      if (tok === "\n") {
         lines.push(current);
-        current = ch;
+        current = "";
+        continue;
+      }
+      const test = current + tok;
+      if (ctx.measureText(test).width > maxWidth && current.length > 0 && !noStartPunct.test(tok)) {
+        lines.push(current.trimEnd());
+        current = tok === " " ? "" : tok;
       } else {
         current = test;
       }
     }
-    if (current) lines.push(current);
+    if (current.trim().length > 0) lines.push(current.trimEnd());
     return lines;
+  }
+
+  function extractImageSrc(svgOrHtmlOrUrl) {
+    const raw = String(svgOrHtmlOrUrl || "").trim();
+    if (/^<img\b/i.test(raw)) {
+      const match = raw.match(/\bsrc\s*=\s*["']([^"']+)["']/i);
+      if (match && match[1]) return match[1];
+    }
+    if (/^(?:\/|https?:|data:image\/)/i.test(raw)) return raw;
+    if (raw.startsWith("<svg")) {
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(raw);
+    }
+    return null;
+  }
+
+  function cropArtworkToCanvas(img, padRatio) {
+    if (!img) return null;
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    if (!w || !h) return null;
+    try {
+      const tmp = document.createElement("canvas");
+      tmp.width = w;
+      tmp.height = h;
+      const tctx = tmp.getContext("2d", { willReadFrequently: true });
+      tctx.drawImage(img, 0, 0, w, h);
+      const data = tctx.getImageData(0, 0, w, h).data;
+      const bgR = data[0];
+      const bgG = data[1];
+      const bgB = data[2];
+      const bgA = data[3];
+      let minX = w, minY = h, maxX = -1, maxY = -1;
+      for (let y = 0; y < h; y += 2) {
+        const rowOff = y * w * 4;
+        for (let x = 0; x < w; x += 2) {
+          const i = rowOff + x * 4;
+          const a = data[i + 3];
+          if (bgA < 20) {
+            if (a > 24) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          } else if (a > 20) {
+            const diff = Math.abs(data[i] - bgR) + Math.abs(data[i + 1] - bgG) + Math.abs(data[i + 2] - bgB);
+            if (diff > 22) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+      }
+      if (maxX <= minX || maxY <= minY) return null;
+      const bw = maxX - minX + 2;
+      const bh = maxY - minY + 2;
+      const ratio = typeof padRatio === "number" ? padRatio : 0.06;
+      const side = Math.min(Math.max(w, h), Math.round(Math.max(bw, bh) * (1 + ratio * 2)));
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+      const sx = Math.max(0, Math.min(w - side, Math.round(cx - side / 2)));
+      const sy = Math.max(0, Math.min(h - side, Math.round(cy - side / 2)));
+      const sw = Math.min(side, w - sx);
+      const sh = Math.min(side, h - sy);
+      const out = document.createElement("canvas");
+      out.width = sw;
+      out.height = sh;
+      const octx = out.getContext("2d");
+      octx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+      return out;
+    } catch (e) {
+      return null;
+    }
   }
 
   function loadSvgAsImage(svgOrHtmlOrUrl) {
@@ -82,18 +174,31 @@
   function drawQrStrip(ctx, opts) {
     const { cardX, cardWidth, y, height, shareUrl, titleText, subText, borderColor } = opts;
     const qrBoxSize = 96;
-    const qrBoxX = cardX + cardWidth - 56 - qrBoxSize;
+    const qrBoxX = cardX + cardWidth - 46 - qrBoxSize;
+    const textMaxW = qrBoxX - (cardX + 46) - 24;
     const qrMatrix = window.BobaQR ? window.BobaQR.makeMatrix(shareUrl) : null;
 
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.fillStyle = COCOA;
-    ctx.font = `700 20px ${FONT}`;
-    ctx.fillText(titleText || "長按或掃描 QR Code 立即來玩", cardX + 60, y + 33);
+    const headline = titleText || "長按或掃描 QR Code 立即來玩";
+    let headSize = 20;
+    while (headSize > 16) {
+      ctx.font = `700 ${headSize}px ${FONT}`;
+      if (ctx.measureText(headline).width <= textMaxW) break;
+      headSize -= 1;
+    }
+    ctx.fillText(headline, cardX + 46, y + 34);
 
     ctx.fillStyle = "#8C7669";
-    ctx.font = `500 17px ${FONT}`;
-    ctx.fillText(subText || "bobamind.com · Boba Mind 療癒系人格誌", cardX + 60, y + 64);
+    const subline = subText || "bobamind.com · Boba Mind 療癒系人格誌";
+    let subSize = 17;
+    while (subSize > 14) {
+      ctx.font = `500 ${subSize}px ${FONT}`;
+      if (ctx.measureText(subline).width <= textMaxW) break;
+      subSize -= 1;
+    }
+    ctx.fillText(subline, cardX + 46, y + 66);
 
     if (qrMatrix) {
       const qy = y + (height - qrBoxSize) / 2;
@@ -511,16 +616,26 @@
         .catch(() => {});
     }
 
-    const els = cfg.els || {};
-    if (els.downloadCardBtn) els.downloadCardBtn.addEventListener("click", handleDownloadClick);
-    if (els.shareIgBtn) els.shareIgBtn.addEventListener("click", handleIgShare);
-    if (els.shareThreadsBtn) els.shareThreadsBtn.addEventListener("click", handleThreadsShare);
-    if (els.shareFbBtn) els.shareFbBtn.addEventListener("click", handleFbShare);
-    if (els.copyLinkBtn) els.copyLinkBtn.addEventListener("click", handleCopyLink);
+    function wireEls(elsMap) {
+      const m = elsMap || {};
+      const bind = (el, key, fn) => {
+        if (!el || el[`__bobaBound_${key}`]) return;
+        el[`__bobaBound_${key}`] = true;
+        el.addEventListener("click", fn);
+      };
+      bind(m.downloadCardBtn, "dl", handleDownloadClick);
+      bind(m.shareIgBtn, "ig", handleIgShare);
+      bind(m.shareThreadsBtn, "th", handleThreadsShare);
+      bind(m.shareFbBtn, "fb", handleFbShare);
+      bind(m.copyLinkBtn, "cp", handleCopyLink);
+    }
+
+    wireEls(cfg.els);
 
     return {
       precache,
       resetCache,
+      wireEls,
       handleDownloadClick,
       handleIgShare,
       handleThreadsShare,
@@ -808,13 +923,27 @@
     ctx.setLineDash([]);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
+    const fitStampText = (txt, weight, startSize, maxW) => {
+      let sz = startSize;
+      while (sz > 8) {
+        ctx.font = `${weight} ${sz}px ${SERIF}`;
+        if (ctx.measureText(txt).width <= maxW) break;
+        sz -= 1;
+      }
+      return sz;
+    };
     ctx.fillStyle = col;
-    ctx.font = `700 13px ${SERIF}`;
-    ctx.fillText(o.topText || "CERTIFIED", 0, -20);
-    ctx.font = `900 21px ${SERIF}`;
-    ctx.fillText(o.mainText || "已認證", 0, 1);
-    ctx.font = `700 14px ${SERIF}`;
-    ctx.fillText(o.bottomText || "", 0, 23);
+    const topStr = String(o.topText || "CERTIFIED");
+    const mainStr = String(o.mainText || "已認證");
+    const botStr = String(o.bottomText || "");
+    fitStampText(topStr, 700, 12, (r - 12) * 1.48);
+    ctx.fillText(topStr, 0, -Math.round(r * 0.37));
+    fitStampText(mainStr, 900, 20, (r - 12) * 1.82);
+    ctx.fillText(mainStr, 0, 1);
+    if (botStr) {
+      fitStampText(botStr, 700, 12, (r - 12) * 1.48);
+      ctx.fillText(botStr, 0, Math.round(r * 0.39));
+    }
     ctx.restore();
   }
 
@@ -828,6 +957,8 @@
     LATTE,
     drawRoundRect,
     wrapLines,
+    extractImageSrc,
+    cropArtworkToCanvas,
     loadSvgAsImage,
     drawQrStrip,
     drawBookplateShell,

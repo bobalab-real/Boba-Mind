@@ -61,6 +61,7 @@
   <link rel="stylesheet" href="/css/theme.css" />
   <link rel="stylesheet" href="/css/bread-test.css" />
   <link rel="stylesheet" href="/css/read-defense.css" />
+  <link rel="stylesheet" href="/css/result-shared.css" />
   <meta name="google-adsense-account" content="ca-pub-3722216870250894" />
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3722216870250894"
      crossorigin="anonymous"></script>
@@ -215,59 +216,7 @@
 
           <!-- 3. Game Over / Shareable Score Card View -->
           <div id="viewGameOver" hidden>
-            <article class="gameover-card" aria-labelledby="overRankTitle">
-              <div class="result-top-ribbon">
-                <span class="result-brand-tag">BOBA MIND · GAME 01</span>
-                <span class="result-serial-pill">社交電量結算</span>
-              </div>
-
-              <div id="overBadgeEmoji" class="gameover-badge" aria-hidden="true">🛡️</div>
-              <div id="overNewRecordPill" class="gameover-record-pill" hidden>🎉 刷新個人最高紀錄！</div>
-              <div class="result-kicker">你的社交防禦稱號是——</div>
-              <h2 id="overRankTitle" class="gameover-title">專業裝死戶</h2>
-
-              <div class="gameover-stats-grid">
-                <div class="gameover-stat-box">
-                  <div id="overWavesNum" class="gameover-stat-num">0</div>
-                  <div class="gameover-stat-label">成功擋下波數</div>
-                </div>
-                <div class="gameover-stat-box">
-                  <div id="overComboNum" class="gameover-stat-num">0</div>
-                  <div class="gameover-stat-label">最高防禦連擊 Combo</div>
-                </div>
-              </div>
-
-              <div id="overRankComment" class="gameover-comment"></div>
-
-              <div class="gameover-foot">
-                <span>bobamind.com/games/read-defense</span>
-                <span>截圖分享戰績小卡</span>
-              </div>
-            </article>
-
-            <div class="result-controls" style="margin-top:16px;">
-              <div class="share-box">
-                <div class="share-box-title">下載高畫質 4:5 戰績圖卡或分享到限動 / Threads</div>
-                <button id="downloadCardBtn" class="btn-editorial btn-rose download-card-btn" type="button">
-                  <span>📥 儲存戰績圖（存手機相簿／發限動）</span>
-                </button>
-                <div class="share-platform-grid">
-                  <button id="shareIgBtn" class="plat-btn" type="button">📸 IG 限動圖卡</button>
-                  <button id="shareThreadsBtn" class="plat-btn" type="button">@ 發到 Threads</button>
-                  <button id="shareFbBtn" class="plat-btn" type="button">👍 分享到 FB</button>
-                </div>
-              </div>
-
-              <div class="result-secondary-actions">
-                <button id="playAgainBtn" class="btn-editorial btn-soft" type="button">🔁 再戰一局</button>
-                <button id="copyLinkBtn" class="btn-editorial btn-soft" type="button">複製戰績與連結</button>
-              </div>
-
-              <div class="gameover-sub-actions">
-                <a class="btn-editorial btn-matcha" href="/games">← 回小遊戲區</a>
-                <a class="btn-editorial btn-soft" href="/">回首頁</a>
-              </div>
-            </div>
+            <div id="unifiedResultMount"></div>
 
             <!-- 預留 Google AdSense 廣告版位：小遊戲結算卡片下方 -->
           </div>
@@ -339,6 +288,8 @@
   <script src="/js/passport.js"></script>
   <script src="/js/qr.js"></script>
   <script src="/js/share-kit.js"></script>
+  <script src="/js/share-card.js"></script>
+  <script src="/js/result-view.js"></script>
   <script src="/js/read-defense.js"></script>
 </body>
 </html>

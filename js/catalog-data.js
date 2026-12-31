@@ -4,8 +4,6 @@
 (function () {
   "use strict";
 
-  const INK = "#433229";
-
   const COVERS_SVG = {
     bread: `<img class="catalog-bread-cover catalog-art-cover" src="/assets/bread/hero.png" alt="你今天是什麼麵包？手繪水彩插畫封面" decoding="async" />`,
     "sweet-soup": `<img class="catalog-bread-cover catalog-art-cover" src="/assets/sweet-soup/hero.png" alt="你的曖昧像哪一種甜湯？手繪水彩插畫封面" decoding="async" />`,
@@ -26,6 +24,8 @@
       subtitle: "題庫隨機抽 8 題！每次重測都有新題目組合，生成你的 2026 存活認證書與動態「ㄅ級分」成績單，看看會不會抽出隱藏 SSR！",
       specs: "30 題隨機抽 8 題 ・ 撕日曆儀式 ・ 16 款稱號含 SSR",
       tags: ["跨年限定", "隨機 8 題"],
+      cornerBadge: "跨年限定",
+      cornerTone: "limited",
       isLimited: true,
       status: "live",
       route: "/2026-review",
@@ -42,6 +42,8 @@
       subtitle: "表面金黃酥脆、內心已經悄悄擺爛的過期菠蘿，還是逼急就草莓爆漿的壓扁吐司？從 100 道荒謬日常隨機烤出 15 題，測出你的真實烘焙狀態。",
       specs: "15 題情境問答 ・ 約 2 分鐘 ・ 15 種人格圖鑑",
       tags: ["已上線 · 人氣 NO.1", "烘焙人格"],
+      cornerBadge: "最多人測",
+      cornerTone: "rose",
       status: "live",
       route: "/bread-test",
       coverStyle: "apricot",
@@ -57,6 +59,8 @@
       subtitle: "慢熱卻越嚼越香的芋圓仙草、冷掉會結塊的燒仙草，還是自帶微酸拉扯感的楊枝甘露？測出你的曖昧甜度與容易踩雷對象。",
       specs: "12 題心動情境 ・ 約 2 分鐘 ・ 10 種甜湯圖鑑",
       tags: ["已上線 · 戀愛特輯", "台灣甜湯"],
+      cornerBadge: "戀愛必測",
+      cornerTone: "rose",
       status: "live",
       route: "/sweet-soup-test",
       coverStyle: "peach",
@@ -72,6 +76,8 @@
       subtitle: "下班秒關機的午後暖陽、直覺準到像警報器的颱風前夕，還是把日常活成電影的傍晚火燒雲？領取你的今日天氣與飲品處方。",
       specs: "12 題情緒觀察 ・ 約 2 分鐘 ・ 10 種天氣圖鑑",
       tags: ["已上線 · MBTI 靈感", "情緒微氣候"],
+      cornerBadge: "超有共鳴",
+      cornerTone: "matcha",
       status: "live",
       route: "/weather-soul-test",
       coverStyle: "matcha",
@@ -87,6 +93,8 @@
       subtitle: "出社會會賺錢了，但靈魂真的有長大嗎？10 題台灣日常小劇場測出偽裝指數，頒發 Lv.0～Lv.9 官方證書與強弱項印章。",
       specs: "10 題日常考驗 ・ 約 1.5 分鐘 ・ Lv.0～Lv.9 認證證書",
       tags: ["已上線 · 本週新作", "證書圖卡"],
+      cornerBadge: "2 分鐘",
+      cornerTone: "amber",
       status: "live",
       route: "/adult-level-test",
       coverStyle: "rose",
@@ -105,6 +113,8 @@
       subtitle: "拖曳戴派對帽的波霸避開「每天 5 點起床」、「戒掉手搖」等毒 Flag！吸取奶茶補血、觸發極限閃避與 00:00 跨年煙火狂潮。",
       specs: "60fps 觸控躲避 ・ 煙火護盾/緩速 ・ 3 款造型＋5 款稱號",
       tags: ["跨年限定", "60fps 閃避"],
+      cornerBadge: "跨年限定",
+      cornerTone: "limited",
       isLimited: true,
       status: "live",
       route: "/games/flag-dodge",
@@ -121,6 +131,8 @@
       subtitle: "在你的社交電量歸零前，你能擋下幾波奪命連環訊？面對「在嗎？」、半夜急件與長輩問候，限時挑出最保命的敷衍或太極回覆！",
       specs: "30+ 台灣日常訊息 ・ 限時倒數 ・ Combo 生存戰",
       tags: ["已上線 · 社交續命", "限時反應"],
+      cornerBadge: "30秒解壓",
+      cornerTone: "matcha",
       status: "live",
       route: "/games/read-defense",
       coverStyle: "rose",
@@ -136,6 +148,8 @@
       subtitle: "距離下班剩 3 分鐘卻突然被叫住！在主管眼神掃描前，挑選最無懈可擊的優雅理由滑出辦公室。",
       specs: "快節奏職場解壓 ・ 預計收錄 20+ 脫身情境",
       tags: ["新遊戲籌備中", "敬請期待"],
+      cornerBadge: "即將推出",
+      cornerTone: "muted",
       status: "coming_soon",
       route: "/games",
       coverStyle: "muted",
@@ -151,6 +165,8 @@
       subtitle: "辦公室下午茶一次點 6 杯不同客製甜度冰塊加料！考驗你在腦霧狀態下還會不會把波霸加成仙草。",
       specs: "30 秒手速記憶 ・ 預計近期更新上線",
       tags: ["新遊戲籌備中", "敬請期待"],
+      cornerBadge: "敬請期待",
+      cornerTone: "muted",
       status: "coming_soon",
       route: "/games",
       coverStyle: "muted",
@@ -173,6 +189,38 @@
     return "quiz-cover";
   }
 
+  function bindCoverFallback(coverEl, item) {
+    const img = coverEl.querySelector("img");
+    if (!img) return;
+    if (window.BobaSite && window.BobaSite.attachImgFallback) {
+      window.BobaSite.attachImgFallback(img, {
+        emoji: item.emoji || "🧁",
+        title: item.shortTitle || item.title,
+        tone: item.coverStyle || "apricot"
+      });
+    } else {
+      img.addEventListener("error", () => {
+        img.style.display = "none";
+        coverEl.classList.add("is-img-fallback", `is-fallback-${item.coverStyle || "apricot"}`);
+        const box = document.createElement("div");
+        box.className = "cover-fallback-box";
+        box.innerHTML = `<span class="cover-fallback-emoji">${item.emoji || "🧁"}</span><span class="cover-fallback-title"></span>`;
+        box.querySelector(".cover-fallback-title").textContent = item.shortTitle || item.title;
+        coverEl.appendChild(box);
+      });
+    }
+  }
+
+  function isFestivalFeatured(item) {
+    let resolved = window.BobaActiveFestival;
+    if (!resolved && window.BobaFestivalsData && window.BobaFestivalsData.resolveActiveFestival) {
+      resolved = window.BobaFestivalsData.resolveActiveFestival(new Date());
+    }
+    if (!resolved || !resolved.festival || !resolved.festival.featuredSlug) return false;
+    const slug = resolved.festival.featuredSlug;
+    return slug === item.id || (item.route && item.route.replace(/^\//, "").endsWith(slug));
+  }
+
   function renderCard(item, options) {
     const opts = options || {};
     const isLive = item.status === "live";
@@ -181,10 +229,27 @@
       "quiz-card " +
       (isLive ? "is-live" : "is-soon") +
       (item.isLimited ? " is-limited" : "");
+    card.setAttribute("data-item-id", item.id);
+    if (item.route) card.setAttribute("data-item-route", item.route);
 
     const cover = document.createElement("div");
     cover.className = coverClassForStyle(item.coverStyle);
     cover.innerHTML = COVERS_SVG[item.svgKey] || COVERS_SVG["coming-soon"];
+    bindCoverFallback(cover, item);
+
+    if (item.cornerBadge) {
+      const cBadge = document.createElement("span");
+      cBadge.className = "cover-corner-badge is-tone-" + (item.cornerTone || "rose");
+      cBadge.textContent = item.cornerBadge;
+      cover.appendChild(cBadge);
+    }
+
+    const festBadge = document.createElement("span");
+    festBadge.className = "cover-fest-badge";
+    festBadge.textContent = "✨ 節慶主推";
+    festBadge.hidden = !isFestivalFeatured(item);
+    cover.appendChild(festBadge);
+
     card.appendChild(cover);
 
     const metaRow = document.createElement("div");
@@ -247,6 +312,17 @@
     return card;
   }
 
+  function refreshFeaturedFestivalBadges() {
+    document.querySelectorAll(".quiz-card[data-item-id]").forEach((card) => {
+      const id = card.getAttribute("data-item-id");
+      const route = card.getAttribute("data-item-route") || "";
+      const badge = card.querySelector(".cover-fest-badge");
+      if (badge) {
+        badge.hidden = !isFestivalFeatured({ id, route });
+      }
+    });
+  }
+
   function renderGrid(containerId, items, options) {
     const el = document.getElementById(containerId);
     if (!el) return;
@@ -281,7 +357,8 @@
     GAME_RANK_SVGS,
     getLiveCount,
     renderGrid,
-    updateLiveCounts
+    updateLiveCounts,
+    refreshFeaturedFestivalBadges
   };
 
   if (document.readyState === "loading") {

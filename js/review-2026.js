@@ -69,26 +69,7 @@
     archLine3: document.getElementById("archLine3"),
     skipArchiveBtn: document.getElementById("skipArchiveBtn"),
 
-    resultCardWrap: document.getElementById("reportCardWrap"),
-    resultCertCode: document.getElementById("resultCertCode"),
-    ssrBadge: document.getElementById("ssrBadge"),
-    resultArtFrame: document.getElementById("resultArtFrame"),
-    resultTitle: document.getElementById("resultRankName"),
-    resultSummary: document.getElementById("resultSummaryQuote"),
-    resultBadgePill: document.getElementById("resultBadgePill"),
-    bopoGrid: document.getElementById("bopoGradeGrid"),
-    resultEssay: document.getElementById("resultEssayText"),
-    lucky2027: document.getElementById("lucky2027Text"),
-    avoid2027: document.getElementById("avoid2027Text"),
-    unlockCountPill: document.getElementById("unlockCountPill"),
-
-    downloadCardBtn: document.getElementById("downloadCardBtn"),
-    shareIgBtn: document.getElementById("shareIgBtn"),
-    shareThreadsBtn: document.getElementById("shareThreadsBtn"),
-    shareFbBtn: document.getElementById("shareFbBtn"),
-    retakeBtn: document.getElementById("retake2026Btn"),
-    copyLinkBtn: document.getElementById("copyLinkBtn"),
-
+    unifiedResultMount: document.getElementById("unifiedResultMount"),
     catalogProgressText: document.getElementById("catalogProgressText"),
     catalogGrid: document.getElementById("reviewCatalogGrid")
   };
@@ -404,49 +385,70 @@
     if (shareCtrl) shareCtrl.precache();
   }
 
+  function buildReviewConfig(item, unlockedList) {
+    const ResultView = window.BobaResultView;
+    const theme = ResultView ? ResultView.getTheme(item.theme, item.id) : (RESULT_THEMES[item.theme] || RESULT_THEMES["caramel-apricot"]);
+    const grades = state.lastGrades || [];
+    const advice = state.lastAdvice || DATA.getAdviceFor2027(item);
+    const unlocked = unlockedList || loadUnlockedIds();
+    const metricColors = ["#B85C60", "#B97D32", "#5F8347"];
+
+    return {
+      theme,
+      metaLeft: "BOBA MIND · 2026 跨年限定",
+      serialText: state.lastCertCode,
+      isSsr: Boolean(item.isSsr),
+      ssrBadgeText: "★ 稀有隱藏款 SSR 達成",
+      artHtmlOrUrl: DATA.svgs[item.id] || DATA.svgs.hero,
+      fallbackEmoji: item.isSsr ? "🌟" : "🎊",
+      kickerText: "《 2026 存活認證書 》・年度稱號",
+      title: item.name,
+      quote: `「${item.summary}」`,
+      awardPill: `🏆 ${item.badgeText}`,
+      stamp: {
+        topText: "2026",
+        mainText: "存活確認",
+        bottomText: "PASSED",
+        color: item.isSsr ? "#B07D20" : "#B85247"
+      },
+      metrics: grades.slice(0, 3).map((g, i) => ({
+        label: g.label,
+        value: g.grade,
+        note: g.note,
+        color: metricColors[i % metricColors.length]
+      })),
+      analysisText: item.description,
+      tips: [
+        { label: "✨ 2027 開運建議", text: advice.lucky, tone: "a" },
+        { label: "⚡ 2027 避雷提醒", text: advice.avoid, tone: "b" }
+      ],
+      collection: {
+        title: "🏆 稱號收集圖鑑",
+        unlockedCount: unlocked.length,
+        totalCount: DATA.results.length
+      },
+      footerDomain: "bobamind.com/2026-review",
+      footerNote: "跨年限定 2026 存活認證書",
+      downloadLabel: "📥 下載 4:5 存活認證書（存進相簿）",
+      retakeLabel: "🔄 再抽 8 題重測",
+      backHref: "/tests",
+      backLabel: "← 回心理測評區",
+      altRouteHref: "/games",
+      altRouteLabel: "🎮 去玩解壓小遊戲",
+      onRetake: startQuiz,
+      shareUrl: getPlayUrl(),
+      qrTitleText: "長按或掃描 QR Code 領 2026 證書",
+      subText: "bobamind.com/2026-review · 跨年限定",
+      collectionLabel: `圖鑑 ${unlocked.length}/${DATA.results.length}`
+    };
+  }
+
   function renderResultCard(item, unlockedList) {
-    const theme = RESULT_THEMES[item.theme] || RESULT_THEMES["caramel-apricot"];
-    if (els.resultCardWrap) {
-      els.resultCardWrap.classList.toggle("is-ssr-card", Boolean(item.isSsr));
-      els.resultCardWrap.style.setProperty("--res-card-bg", theme.cardBg);
-      els.resultCardWrap.style.setProperty("--res-card-border", theme.cardBorder);
-      els.resultCardWrap.style.setProperty("--res-divider", theme.cardBorder);
-      els.resultCardWrap.style.setProperty("--res-pill-bg", theme.pillBg);
-      els.resultCardWrap.style.setProperty("--res-art-bg", theme.artBg);
-      els.resultCardWrap.style.setProperty("--res-quote-ink", theme.quoteInk);
-      els.resultCardWrap.style.setProperty("--res-box-bg", theme.boxBg);
-      els.resultCardWrap.style.setProperty("--res-essay-bg", theme.artBg);
-      els.resultCardWrap.style.setProperty("--res-pair-a", theme.pairABg);
-      els.resultCardWrap.style.setProperty("--res-pair-b", theme.pairBBg);
-    }
-
-    els.resultCertCode.textContent = state.lastCertCode;
-    if (els.ssrBadge) els.ssrBadge.hidden = !item.isSsr;
-    els.resultArtFrame.innerHTML = DATA.svgs[item.id] || DATA.svgs.hero;
-    els.resultTitle.textContent = item.name;
-    els.resultSummary.textContent = `「${item.summary}」`;
-    if (els.resultBadgePill) els.resultBadgePill.textContent = item.badgeText;
-
-    if (els.bopoGrid) {
-      els.bopoGrid.innerHTML = "";
-      state.lastGrades.forEach((g) => {
-        const cell = document.createElement("div");
-        cell.className = "bopo-cell";
-        cell.innerHTML = `
-          <span class="bopo-label">${g.label}</span>
-          <span class="bopo-stamp">${g.grade}</span>
-          <span class="bopo-note">${g.note}</span>
-        `;
-        els.bopoGrid.appendChild(cell);
-      });
-    }
-
-    els.resultEssay.textContent = item.description;
-    els.lucky2027.textContent = state.lastAdvice.lucky;
-    els.avoid2027.textContent = state.lastAdvice.avoid;
-
-    if (els.unlockCountPill) {
-      els.unlockCountPill.textContent = `已解鎖 ${unlockedList.length} / ${DATA.results.length} 款`;
+    if (!els.unifiedResultMount || !window.BobaResultView) return;
+    const cfg = buildReviewConfig(item, unlockedList);
+    const rendered = window.BobaResultView.render(els.unifiedResultMount, cfg);
+    if (rendered && shareCtrl && typeof shareCtrl.wireEls === "function") {
+      shareCtrl.wireEls(rendered.els);
     }
   }
 
@@ -479,243 +481,10 @@
   }
 
   async function generate4x5ReportBlob() {
-    if (!state.lastEval) return null;
-    if (document.fonts && document.fonts.ready) {
-      await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 420))]);
-    }
+    if (!state.lastEval || !window.BobaShareCard) return null;
     const { item } = state.lastEval;
-    const grades = state.lastGrades;
-    const advice = state.lastAdvice;
-    const theme = RESULT_THEMES[item.theme] || RESULT_THEMES["caramel-apricot"];
-    const drawRoundRect = ShareKit.drawRoundRect;
-    const wrapLines = ShareKit.wrapLines;
-    const FONT = ShareKit.ARTISAN_SERIF_FONT || ShareKit.FONT;
-    const COCOA = "#3B2316";
-    const LATTE = "#6E503B";
-
-    const W = 1080;
-    const H = 1350;
-    const canvas = document.createElement("canvas");
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext("2d");
-
-    const cx = 54;
-    const cy = 48;
-    const cw = W - 108;
-    const ch = H - 96;
-
-    if (typeof ShareKit.drawBookplateShell === "function") {
-      ShareKit.drawBookplateShell(ctx, {
-        width: W,
-        height: H,
-        cx,
-        cy,
-        cw,
-        ch,
-        tintBg: item.isSsr ? "#F6DE98" : theme.canvasBg,
-        tintAlpha: item.isSsr ? 0.36 : 0.28,
-        borderColor: item.isSsr ? "#C89436" : "#7D5339",
-        outerBorderWidth: item.isSsr ? 3.2 : 2.4,
-        ribbonFill: item.isSsr ? "#E5B457" : "#CE6B5F",
-        ribbonStroke: item.isSsr ? "#8C5D18" : "#8F3D34",
-        bowFill: item.isSsr ? "#F2CA74" : "#DF7E72",
-        bowKnotFill: item.isSsr ? "#A67122" : "#9E453B"
-      });
-    } else {
-      ctx.fillStyle = item.isSsr ? "#F9EFD4" : theme.canvasBg;
-      ctx.fillRect(0, 0, W, H);
-      drawRoundRect(ctx, cx, cy, cw, ch, 22);
-      ctx.fillStyle = "#FFFDF6";
-      ctx.fill();
-    }
-    ctx.restore();
-
-    // Header
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "#9D887C";
-    ctx.font = `700 20px ${FONT}`;
-    ctx.fillText("BOBA MIND · 2026 跨年限定認證局", cx + 48, cy + 48);
-
-    ctx.fillStyle = LATTE;
-    ctx.font = `700 18px ${FONT}`;
-    ctx.fillText(`認證編號：${state.lastCertCode}`, cx + 48, cy + 78);
-
-    drawRoundRect(ctx, cx + cw - 208, cy + 36, 160, 44, 22);
-    ctx.fillStyle = item.isSsr ? "#F7DF9C" : theme.pillBg;
-    ctx.fill();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = item.isSsr ? "#C8932F" : theme.cardBorder;
-    ctx.stroke();
-
-    ctx.textAlign = "center";
-    ctx.fillStyle = item.isSsr ? "#734B0A" : COCOA;
-    ctx.font = `900 19px ${FONT}`;
-    ctx.fillText(item.isSsr ? "★ SSR 隱藏款" : "2026 存活認證書", cx + cw - 128, cy + 59);
-
-    ctx.beginPath();
-    ctx.moveTo(cx + 48, cy + 104);
-    ctx.lineTo(cx + cw - 48, cy + 104);
-    ctx.strokeStyle = theme.cardBorder;
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    // Main title
-    ctx.textAlign = "center";
-    ctx.fillStyle = COCOA;
-    ctx.font = `900 32px ${FONT}`;
-    ctx.fillText("《 2026 存活認證書 》", W / 2, cy + 136);
-
-    // Hero badge + SVG + Seal using unified #FAF2D6 watercolor showcase
-    const artSize = 236;
-    const ax = (W - artSize) / 2;
-    const ay = cy + 178;
-
-    let svgImg = null;
-    try {
-      svgImg = await ShareKit.loadSvgAsImage(DATA.svgs[item.id] || DATA.svgs.hero);
-    } catch (e) {}
-    if (typeof ShareKit.drawBookplateArtwork === "function") {
-      ShareKit.drawBookplateArtwork(ctx, svgImg, {
-        ax,
-        ay,
-        size: artSize,
-        matBg: theme.artBg,
-        borderColor: item.isSsr ? "#C89436" : "#7D5339",
-        cornerFill: item.isSsr ? "#E5B457" : "#7BA35D",
-        cornerStroke: item.isSsr ? "#8C5D18" : "#4D6E37",
-        noteTop: null
-      });
-    } else {
-      drawRoundRect(ctx, ax, ay, artSize, artSize, 16);
-      ctx.fillStyle = "#FAF2D6";
-      ctx.fill();
-      if (svgImg) ctx.drawImage(svgImg, ax + 12, ay + 12, artSize - 24, artSize - 24);
-    }
-
-    // Tilted 2026 PASSED Rubber Stamp
-    if (typeof ShareKit.drawRubberStamp === "function") {
-      ShareKit.drawRubberStamp(ctx, {
-        x: ax + artSize + 18,
-        y: ay + 36,
-        radius: 52,
-        angle: -0.2,
-        color: item.isSsr ? "#B07D20" : "#B85247",
-        topText: "2026 ARCHIVE",
-        mainText: "存活確認",
-        bottomText: "PASSED"
-      });
-    }
-
-    // Rank Name
-    ctx.fillStyle = "#9D887C";
-    ctx.font = `700 20px ${FONT}`;
-    ctx.fillText(item.badgeText, W / 2, ay + 258);
-
-    ctx.fillStyle = COCOA;
-    ctx.font = `900 48px ${FONT}`;
-    if (ctx.measureText(item.name).width > cw - 96) {
-      ctx.font = `900 40px ${FONT}`;
-    }
-    ctx.fillText(item.name, W / 2, ay + 308);
-
-    // Quote Box
-    const qx = cx + 50;
-    const qy = ay + 350;
-    const qw = cw - 100;
-    const qh = 100;
-    drawRoundRect(ctx, qx, qy, qw, qh, 22);
-    ctx.fillStyle = theme.boxBg;
-    ctx.fill();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = theme.cardBorder;
-    ctx.stroke();
-
-    ctx.fillStyle = theme.quoteInk;
-    ctx.font = `700 25px ${FONT}`;
-    const qLines = wrapLines(ctx, `「${item.summary}」`, qw - 76).slice(0, 2);
-    const qStartY = qy + qh / 2 - ((qLines.length - 1) * 34) / 2;
-    qLines.forEach((l, i) => ctx.fillText(l, W / 2, qStartY + i * 34));
-
-    // 3 Dynamic Bopomofo Transcript Cells
-    const by = qy + qh + 20;
-    const bwCell = (cw - 124) / 3;
-    const bhCell = 154;
-    grades.forEach((g, idx) => {
-      const gx = cx + 50 + idx * (bwCell + 12);
-      drawRoundRect(ctx, gx, by, bwCell, bhCell, 20);
-      ctx.fillStyle = theme.boxBg;
-      ctx.fill();
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = theme.cardBorder;
-      ctx.stroke();
-
-      ctx.textAlign = "center";
-      ctx.fillStyle = LATTE;
-      ctx.font = `700 18px ${FONT}`;
-      ctx.fillText(g.label, gx + bwCell / 2, by + 28);
-
-      // Circular grade stamp
-      const rcx = gx + bwCell / 2;
-      const rcy = by + 80;
-      ctx.beginPath();
-      ctx.arc(rcx, rcy, 30, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(255, 250, 248, 0.96)";
-      ctx.fill();
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = "#B85C60";
-      ctx.stroke();
-
-      ctx.fillStyle = "#B85C60";
-      ctx.font = `900 30px ${FONT}`;
-      ctx.fillText(g.grade, rcx, rcy + 2);
-
-      ctx.fillStyle = COCOA;
-      ctx.font = `700 18px ${FONT}`;
-      ctx.fillText(g.note, gx + bwCell / 2, by + 131);
-    });
-
-    // 2027 Advice Pair Cards
-    const py = by + bhCell + 18;
-    const pbw = (cw - 118) / 2;
-    drawRoundRect(ctx, cx + 50, py, pbw, 124, 18);
-    ctx.fillStyle = theme.pairABg;
-    ctx.fill();
-
-    drawRoundRect(ctx, cx + 68 + pbw, py, pbw, 124, 18);
-    ctx.fillStyle = theme.pairBBg;
-    ctx.fill();
-
-    ctx.textAlign = "left";
-    ctx.fillStyle = "#6B574B";
-    ctx.font = `700 18px ${FONT}`;
-    ctx.fillText("✨ 2027 開運建議", cx + 72, py + 28);
-    ctx.fillText("⚡ 2027 避雷提醒", cx + 90 + pbw, py + 28);
-
-    ctx.fillStyle = COCOA;
-    [
-      { text: advice.lucky, x: cx + 72 },
-      { text: advice.avoid, x: cx + 90 + pbw }
-    ].forEach(({ text, x }) => {
-      ctx.font = `700 19px ${FONT}`;
-      const lines = wrapLines(ctx, text, pbw - 44).slice(0, 3);
-      lines.forEach((l, idx) => ctx.fillText(l, x, py + 60 + idx * 24));
-    });
-
-    // QR Code Strip
-    ShareKit.drawQrStrip(ctx, {
-      cardX: cx,
-      cardWidth: cw,
-      y: py + 138,
-      height: 96,
-      shareUrl: getPlayUrl(),
-      titleText: "長按或掃描 QR Code 來領 2026 存活證書",
-      subText: "bobamind.com/2026-review · Boba Mind 跨年限定",
-      borderColor: theme.cardBorder
-    });
-
-    return new Promise((resolve) => canvas.toBlob((b) => resolve(b), "image/png"));
+    const unlocked = loadUnlockedIds();
+    return window.BobaShareCard.generateBlob(buildReviewConfig(item, unlocked));
   }
 
   const shareCtrl = ShareKit
@@ -758,7 +527,7 @@
       });
     }
     els.startBtn.addEventListener("click", startQuiz);
-    els.retakeBtn.addEventListener("click", startQuiz);
+    if (els.retakeBtn) els.retakeBtn.addEventListener("click", startQuiz);
     els.prevQuestionBtn.addEventListener("click", () => {
       if (state.tearing || state.currentIndex === 0) return;
       if (AudioFX) AudioFX.playBack();

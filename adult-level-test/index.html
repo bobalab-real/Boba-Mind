@@ -57,6 +57,7 @@
   <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/theme.css" />
   <link rel="stylesheet" href="/css/bread-test.css" />
+  <link rel="stylesheet" href="/css/result-shared.css" />
   <meta name="google-adsense-account" content="ca-pub-3722216870250894" />
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3722216870250894"
      crossorigin="anonymous"></script>
@@ -189,94 +190,7 @@
 
           <!-- 4. Result Certificate View -->
           <div id="viewResult" class="quiz-view" hidden>
-            <article class="result-card-wrap is-certificate" aria-labelledby="resultBreadName">
-              <div class="result-top-ribbon">
-                <span class="result-brand-tag">BOBA MIND · 社會化認證局</span>
-                <span id="resultSerial" class="result-serial-pill">Lv.0 / Lv.9</span>
-              </div>
-
-              <div class="cert-meta-bar">
-                <span>認證編號：<strong id="resultCertCode">BM-ADULT-00</strong></span>
-                <span>正式核發・僅供娛樂認證</span>
-              </div>
-
-              <div class="cert-level-meter" aria-label="大人等級進度">
-                <div class="cert-level-row">
-                  <span>Lv.0</span>
-                  <div class="cert-level-track">
-                    <div id="certLevelFill" class="cert-level-fill" style="width: 10%;"></div>
-                  </div>
-                  <span>Lv.9 滿級</span>
-                </div>
-                <div id="certLevelCaption" class="cert-level-caption">認證進度：Lv.0 / Lv.9</div>
-              </div>
-
-              <div class="result-hero-center">
-                <div class="cert-art-stage">
-                  <div id="resultArtFrame" class="result-art-frame"></div>
-                  <div class="cert-seal-stamp" aria-hidden="true">
-                    <span class="seal-sub">CERTIFIED</span>
-                    <strong>已認證</strong>
-                    <span id="resultStampLv" class="seal-lv">Lv.0</span>
-                  </div>
-                </div>
-                <div class="result-kicker">經系統嚴格鑑定・頒發等級認證：</div>
-                <h2 id="resultBreadName" class="result-bread-name">大人等級稱號</h2>
-                <p id="resultResonance" class="result-resonance">「一句扎心短評」</p>
-                <div id="resultKeywords" class="result-keywords"></div>
-              </div>
-
-              <div id="resultHighlights" class="result-highlights" hidden></div>
-              <div id="resultStatsBox" class="result-stats-box" aria-label="大人四維度分析"></div>
-
-              <div class="result-essay-box">
-                <p id="resultEssayText"></p>
-              </div>
-
-              <div class="result-pair-grid">
-                <div class="pair-card is-partner">
-                  <div class="pair-label">💪 認證強項</div>
-                  <div id="resultPartner" class="pair-text"></div>
-                </div>
-                <div class="pair-card is-nemesis">
-                  <div class="pair-label">⚠️ 弱項警示</div>
-                  <div id="resultNemesis" class="pair-text"></div>
-                </div>
-              </div>
-
-              <div class="result-lucky-strip">
-                <strong>✨ 給目前等級的大人小提醒：</strong><span id="resultLuckyItem"></span>
-              </div>
-
-              <div class="result-card-foot">
-                <span>bobamind.com/adult-level-test</span>
-                <span>儲存 4:5 證書圖卡丟限動互虧</span>
-              </div>
-            </article>
-
-            <div class="result-controls">
-              <div class="share-box">
-                <div class="share-box-title">下載 4:5 認證圖卡（含品牌字樣與專屬網址 QR）或分享給朋友</div>
-                <button id="downloadCardBtn" class="btn-editorial btn-rose download-card-btn" type="button">
-                  <span>📥 下載 4:5 認證圖卡（存進相簿）</span>
-                </button>
-                <div class="share-platform-grid">
-                  <button id="shareIgBtn" class="plat-btn" type="button">📸 IG 限動圖卡</button>
-                  <button id="shareThreadsBtn" class="plat-btn" type="button">@ 發到 Threads</button>
-                  <button id="shareFbBtn" class="plat-btn" type="button">👍 分享到 FB</button>
-                </div>
-              </div>
-
-              <div class="result-secondary-actions">
-                <button id="retakeBtn" class="btn-editorial btn-soft" type="button">再測一次</button>
-                <button id="copyLinkBtn" class="btn-editorial btn-soft" type="button">複製分享文案</button>
-              </div>
-
-              <div class="cert-route-actions">
-                <a class="btn-editorial btn-soft" href="/tests">← 回心理測評區</a>
-                <a class="btn-editorial btn-matcha" href="/games">🎮 去解壓小遊戲區</a>
-              </div>
-            </div>
+            <div id="unifiedResultMount"></div>
 
             <div class="next-quizzes-box">
               <div class="next-quizzes-head">
@@ -357,6 +271,8 @@
   <script src="/js/passport.js"></script>
   <script src="/js/qr.js"></script>
   <script src="/js/share-kit.js"></script>
+  <script src="/js/share-card.js"></script>
+  <script src="/js/result-view.js"></script>
   <script src="/js/quiz-engine.js"></script>
   <script>
     window.BobaQuizEngine.initBobaQuiz(window.BobaAdultLevelData.config);

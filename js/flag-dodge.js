@@ -43,25 +43,7 @@
     deathNextBtn: document.getElementById("deathNextBtn"),
     arenaSkipBtn: document.getElementById("arenaSkipBtn"),
 
-    overCard: document.getElementById("overScoreCard"),
-    overCertNo: document.getElementById("overCertCode"),
-    overBadgeSvg: document.getElementById("overBadgeSvg"),
-    overTitle: document.getElementById("overRankTitle"),
-    overFatalPill: document.getElementById("overFatalPill"),
-    overMostDodgedBox: document.getElementById("overMostDodgedBox"),
-    overComment: document.getElementById("overRankComment"),
-    overScore: document.getElementById("overFinalScore"),
-    overTime: document.getElementById("overSurviveSec"),
-    overDodged: document.getElementById("overDodgedCount"),
-    overCombo: document.getElementById("overMaxCombo"),
-    overUnlockNote: document.getElementById("overUnlockNote"),
-
-    playAgainBtn: document.getElementById("playAgainBtn"),
-    downloadCardBtn: document.getElementById("downloadCardBtn"),
-    shareIgBtn: document.getElementById("shareIgBtn"),
-    shareThreadsBtn: document.getElementById("shareThreadsBtn"),
-    shareFbBtn: document.getElementById("shareFbBtn"),
-    copyLinkBtn: document.getElementById("copyLinkBtn"),
+    unifiedResultMount: document.getElementById("unifiedResultMount"),
 
     catalogProgressText: document.getElementById("gameCatalogProgressText"),
     catalogGrid: document.getElementById("flagDodgeCatalogGrid")
@@ -1826,36 +1808,14 @@
       rank,
       certCode,
       fatalCause: state.fatalCause || "歲末毒 Flag 浪潮",
-      skin: Data.SKINS.find((sk) => sk.id === state.selectedSkinId) || Data.SKINS[0]
+      skin: Data.SKINS.find((sk) => sk.id === state.selectedSkinId) || Data.SKINS[0],
+      unlockedSkins
     };
 
-    if (els.overCertNo) els.overCertNo.textContent = certCode;
-    if (els.overBadgeSvg) els.overBadgeSvg.innerHTML = Data.RANK_SVGS[rank.svgKey] || Data.RANK_SVGS.hero;
-    if (els.overTitle) els.overTitle.textContent = rank.name;
-    if (els.overFatalPill) els.overFatalPill.textContent = `💀 破防瞬間：${state.lastSummary.fatalCause}`;
-    if (els.overMostDodgedBox) {
-      els.overMostDodgedBox.innerHTML = "";
-      if (mostDodged.count > 0) {
-        els.overMostDodgedBox.append("🛡️ 本局閃避最多次的 Flag：");
-        const strong = document.createElement("strong");
-        strong.textContent = `「${mostDodged.text}」`;
-        els.overMostDodgedBox.appendChild(strong);
-        els.overMostDodgedBox.append(`（閃過 ${mostDodged.count} 次）`);
-      } else {
-        els.overMostDodgedBox.textContent = "💨 本局開局就中招，還沒閃過半個 Flag！";
-      }
-    }
-    if (els.overComment) els.overComment.textContent = rank.comment;
-    if (els.overScore) els.overScore.textContent = `${finalScore}`;
-    if (els.overTime) els.overTime.textContent = `${seconds}s`;
-    if (els.overDodged) els.overDodged.textContent = `${state.dodgedCount}`;
-    if (els.overCombo) els.overCombo.textContent = `${state.maxCombo}`;
-    if (els.overUnlockNote) {
-      if (unlockedSkins.length > 0) {
-        els.overUnlockNote.textContent = `🎉 恭喜解鎖新波霸造型：${unlockedSkins.join("、")}！`;
-        els.overUnlockNote.hidden = false;
-      } else {
-        els.overUnlockNote.hidden = true;
+    if (els.unifiedResultMount && window.BobaResultView) {
+      const rendered = window.BobaResultView.render(els.unifiedResultMount, buildFlagDodgeResultConfig(state.lastSummary));
+      if (rendered && shareCtrl && typeof shareCtrl.wireEls === "function") {
+        shareCtrl.wireEls(rendered.els);
       }
     }
 
@@ -1986,358 +1946,114 @@
     });
   }
 
+  function buildFlagDodgeResultConfig(s) {
+    const summary = s || state.lastSummary;
+    const ResultView = window.BobaResultView;
+    const theme = ResultView
+      ? ResultView.getTheme(summary.rank.theme || "taro-lavender", summary.rank.id)
+      : { canvasBg: "#FAF0D8", cardBg: "#FFFDF6", cardBorder: "#B9A3D1", artBg: "#EAE0F4", boxBg: "#F6F1FB", pillBg: "#E6DAF2", quoteInk: "#664882", pairABg: "#ECE6F4", pairBBg: "#F8E7EB" };
+    const unlockedList =
+      window.BobaPassport && typeof window.BobaPassport.getUnlockedList === "function"
+        ? window.BobaPassport.getUnlockedList("flag-dodge")
+        : [];
+    const playUrl = window.location.href.startsWith("http")
+      ? window.location.origin + window.location.pathname
+      : "https://bobamind.com/games/flag-dodge";
+
+    const scoreDisp = summary.score >= 10000 ? `${(summary.score / 1000).toFixed(1)}k` : `${summary.score}`;
+    const quoteText =
+      summary.mostDodged && summary.mostDodged.count > 0
+        ? `「最擅長閃掉『${summary.mostDodged.text}』！」`
+        : "「先睡飽吃好，再決定明天要不要改過。」";
+
+    const extraSkinsHtml =
+      Array.isArray(summary.unlockedSkins) && summary.unlockedSkins.length > 0
+        ? `🎉 解鎖新波霸造型：<strong>${summary.unlockedSkins.join("、")}</strong>`
+        : "";
+
+    return {
+      theme,
+      metaLeft: "BOBA MIND · GAME 02",
+      serialText: summary.certCode,
+      isSsr: Boolean(summary.rank.isSsr),
+      ssrBadgeText: "★ 2027 傳說躲避大師（SSR）",
+      artHtmlOrUrl: Data.RANK_SVGS[summary.rank.svgKey] || Data.RANK_SVGS.hero,
+      fallbackEmoji: "🎊",
+      kickerText: "《新年 Flag 躲避球》跨年稱號",
+      title: summary.rank.name,
+      quote: quoteText,
+      awardPill: `🏅 ${summary.rank.badge}`,
+      extraPill: `💀 破防：${summary.fatalCause || "歲末毒 Flag"}`,
+      extraPillDanger: true,
+      stamp: {
+        topText: "2027",
+        mainText: "躲避認證",
+        bottomText: `${summary.seconds}s`,
+        color: summary.rank.isSsr ? "#B07D20" : "#B85247"
+      },
+      metrics: [
+        {
+          label: "跨年總分",
+          value: scoreDisp,
+          note: summary.score >= 12000 ? "傳說紀錄" : summary.score >= 4200 ? "身手矯健" : "剛開局暖",
+          color: "#B85C60"
+        },
+        {
+          label: "撐過秒數",
+          value: `${summary.seconds}s`,
+          note: summary.seconds >= 40 ? "魔王倖存" : summary.seconds >= 25 ? "跨過零點" : "早睡保身",
+          color: "#B97D32"
+        },
+        {
+          label: "躲過 Flag",
+          value: `${summary.dodged}`,
+          note: summary.maxCombo >= 8 ? `${summary.maxCombo}連擊狂` : `連擊 ${summary.maxCombo}x`,
+          color: "#5F8347"
+        }
+      ],
+      analysisText: summary.rank.comment,
+      analysisExtraHtml: extraSkinsHtml,
+      tips: [
+        {
+          label: "🛡️ 本局閃最多",
+          text:
+            summary.mostDodged && summary.mostDodged.count > 0
+              ? `成功閃過「${summary.mostDodged.text}」共 ${summary.mostDodged.count} 次`
+              : "開局就撞上毒誓，下次記得滑動閃避！",
+          tone: "a"
+        },
+        {
+          label: "🔥 最高連擊",
+          text: `達成 ${summary.maxCombo}x 極限擦身 Combo・下局留護盾抗魔王`,
+          tone: "b"
+        }
+      ],
+      collection: {
+        title: "🏆 跨年躲避稱號圖鑑",
+        unlockedCount: unlockedList.length,
+        totalCount: Data.RANK_TIERS.length,
+        passportNote: `最高 ${summary.score} 分・已記入我的護照`
+      },
+      footerDomain: "bobamind.com/games/flag-dodge",
+      footerNote: "2027 跨年躲避大師成績卡",
+      downloadLabel: "📥 下載 4:5 戰績圖（存進相簿）",
+      retakeLabel: "🔁 一鍵再戰",
+      backHref: "/games",
+      backLabel: "← 回小遊戲區",
+      altRouteHref: "/tests",
+      altRouteLabel: "✨ 去逛心理測評館",
+      onRetake: startGame,
+      shareUrl: playUrl,
+      qrTitleText: "掃描 QR Code 挑戰能撐幾秒",
+      subText: "bobamind.com/games/flag-dodge · Boba Mind 跨年限定",
+      collectionLabel: `圖鑑 ${unlockedList.length}/${Data.RANK_TIERS.length}`
+    };
+  }
+
   async function generate4x5ScorecardBlob() {
     const s = state.lastSummary;
-    if (!s || !ShareKit) return null;
-    if (document.fonts && document.fonts.ready) {
-      await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 420))]);
-    }
-    const drawRoundRect = ShareKit.drawRoundRect;
-    const wrapLines = ShareKit.wrapLines;
-    const FONT = ShareKit.ARTISAN_SERIF_FONT || ShareKit.FONT;
-    const HAND = ShareKit.ARTISAN_HAND_FONT || ShareKit.FONT;
-    const COCOA = "#3B2316";
-    const LATTE = "#6E503B";
-
-    const THEME_MAP = {
-      "flag-magnet": { bg: "#F6E9EE", skyTop: "#3D2E4B", skyBot: "#6D4E59", accent: "#C45B62", border: "#7D5339" },
-      "boba-dodger": { bg: "#FAF0D8", skyTop: "#3B2B47", skyBot: "#684F58", accent: "#9C6D3B", border: "#7D5339" },
-      "firework-shield": { bg: "#FAF1D6", skyTop: "#392949", skyBot: "#6A4E59", accent: "#B87D28", border: "#8A5F2D" },
-      "flag-war-god": { bg: "#F2EAF7", skyTop: "#35264A", skyBot: "#5D4669", accent: "#7B5BA3", border: "#7D5339" },
-      "dodge-master-2027": { bg: "#FBF1D4", skyTop: "#372748", skyBot: "#6E4F54", accent: "#C29224", border: "#B0822A" }
-    };
-    const pal = THEME_MAP[s.rank.id] || THEME_MAP["boba-dodger"];
-
-    const W = 1080;
-    const H = 1350;
-    const canvas = document.createElement("canvas");
-    canvas.width = W;
-    canvas.height = H;
-    const c = canvas.getContext("2d");
-
-    // 1. Vintage butter-parchment margin with delicate sepia corner hairline
-    c.fillStyle = "#FAF0C8";
-    c.fillRect(0, 0, W, H);
-    c.save();
-    c.globalAlpha = 0.34;
-    c.fillStyle = pal.bg;
-    c.fillRect(0, 0, W, H);
-    c.restore();
-
-    c.strokeStyle = "rgba(125, 83, 57, 0.42)";
-    c.lineWidth = 1.4;
-    c.strokeRect(24, 24, W - 48, H - 48);
-
-    const cx = 52;
-    const cy = 46;
-    const cw = W - 104;
-    const ch = H - 92;
-
-    // 2. Archival double-ruled parchment main sheet
-    c.save();
-    c.shadowColor = "rgba(59, 35, 22, 0.16)";
-    c.shadowBlur = 26;
-    c.shadowOffsetY = 10;
-    drawRoundRect(c, cx, cy, cw, ch, 26);
-    c.fillStyle = "#FFFDF6";
-    c.fill();
-    c.restore();
-
-    drawRoundRect(c, cx, cy, cw, ch, 26);
-    c.lineWidth = 2.6;
-    c.strokeStyle = pal.border;
-    c.stroke();
-
-    drawRoundRect(c, cx + 12, cy + 12, cw - 24, ch - 24, 18);
-    c.lineWidth = 1.2;
-    c.strokeStyle = "rgba(217, 176, 98, 0.58)";
-    c.stroke();
-
-    // 3. Upper Dusk-Sky Watercolor Night Crest
-    const bh = 336;
-    c.save();
-    drawRoundRect(c, cx + 14, cy + 14, cw - 28, bh, 18);
-    c.clip();
-
-    const skyGrad = c.createLinearGradient(0, cy + 14, 0, cy + 14 + bh);
-    skyGrad.addColorStop(0, pal.skyTop);
-    skyGrad.addColorStop(1, pal.skyBot);
-    c.fillStyle = skyGrad;
-    c.fillRect(cx + 14, cy + 14, cw - 28, bh);
-
-    // Subtle paper grain rules & cream stars
-    c.strokeStyle = "rgba(250, 241, 200, 0.04)";
-    c.lineWidth = 1;
-    for (let gy = cy + 28; gy < cy + 14 + bh; gy += 28) {
-      c.beginPath();
-      c.moveTo(cx + 14, gy);
-      c.lineTo(cx + cw - 14, gy);
-      c.stroke();
-    }
-    for (let i = 0; i < 36; i++) {
-      c.fillStyle = i % 3 === 0 ? "rgba(244, 206, 124, 0.72)" : "rgba(255, 250, 232, 0.48)";
-      c.beginPath();
-      c.arc(cx + 42 + ((i * 179) % (cw - 84)), cy + 42 + ((i * 83) % (bh - 80)), 1.5 + (i % 3), 0, Math.PI * 2);
-      c.fill();
-    }
-    const drawBurst = (fx, fy, rad, col) => {
-      for (let ray = 0; ray < 12; ray++) {
-        const a = (Math.PI * 2 * ray) / 12;
-        c.strokeStyle = col;
-        c.lineWidth = 2.2;
-        c.beginPath();
-        c.moveTo(fx + Math.cos(a) * 14, fy + Math.sin(a) * 14);
-        c.lineTo(fx + Math.cos(a) * rad, fy + Math.sin(a) * rad);
-        c.stroke();
-      }
-    };
-    drawBurst(cx + 170, cy + 175, 48, "rgba(244, 206, 124, 0.36)");
-    drawBurst(cx + cw - 170, cy + 165, 52, "rgba(232, 168, 178, 0.36)");
-
-    // Swaying NYE String Lights
-    c.beginPath();
-    for (let lx = cx + 18; lx <= cx + cw - 18; lx += 44) {
-      const dip = 10 * Math.abs(Math.sin((lx / cw) * Math.PI * 4));
-      if (lx === cx + 18) c.moveTo(lx, cy + 32 + dip);
-      else c.lineTo(lx, cy + 32 + dip);
-    }
-    c.strokeStyle = "rgba(244, 206, 124, 0.46)";
-    c.lineWidth = 1.6;
-    c.stroke();
-    const lightCols = ["#F4CE7C", "#E88C8E", "#A9D6B9", "#FFFDF9"];
-    for (let li = 1; li < 18; li++) {
-      const lx = cx + 44 + li * 48;
-      if (lx >= cx + cw - 40) break;
-      const dip = 10 * Math.abs(Math.sin((lx / cw) * Math.PI * 4));
-      c.fillStyle = lightCols[li % lightCols.length];
-      c.beginPath();
-      c.arc(lx, cy + 37 + dip, 4.6, 0, Math.PI * 2);
-      c.fill();
-    }
-
-    // Banner Brand & Stamp Pill
-    c.textAlign = "left";
-    c.textBaseline = "middle";
-    c.fillStyle = "#F4CE7C";
-    c.font = `900 21px ${FONT}`;
-    c.fillText("BOBA MIND · 2026 → 2027 跨年水彩紀念卡", cx + 52, cy + 78);
-
-    c.fillStyle = "rgba(255, 243, 224, 0.78)";
-    c.font = `700 17px ${HAND}`;
-    c.fillText(`序號：${s.certCode}`, cx + 52, cy + 106);
-
-    drawRoundRect(c, cx + cw - 238, cy + 56, 186, 44, 10);
-    c.fillStyle = s.rank.isSsr ? "#F4CE7C" : "rgba(255, 249, 234, 0.16)";
-    c.fill();
-    c.lineWidth = 1.6;
-    c.strokeStyle = "#F4CE7C";
-    c.stroke();
-    c.textAlign = "center";
-    c.fillStyle = s.rank.isSsr ? "#4A2E07" : "#FCE9BD";
-    c.font = `900 18px ${FONT}`;
-    c.fillText(s.rank.isSsr ? "★ SSR 傳說認證" : "🎊 跨年限定戰報", cx + cw - 145, cy + 78);
-
-    c.restore();
-
-    // 4. Center Seamless #FAF2D6 Watercolor Medallion
-    const medY = cy + bh + 4;
-    const medR = 112;
-    c.save();
-    c.shadowColor = "rgba(42, 24, 48, 0.24)";
-    c.shadowBlur = 22;
-    c.shadowOffsetY = 8;
-    c.beginPath();
-    c.arc(W / 2, medY, medR + 10, 0, Math.PI * 2);
-    c.fillStyle = "#FFFDF6";
-    c.fill();
-    c.restore();
-
-    c.beginPath();
-    c.arc(W / 2, medY, medR, 0, Math.PI * 2);
-    c.fillStyle = "#FAF2D6";
-    c.fill();
-    c.lineWidth = 3.2;
-    c.strokeStyle = "#C99B48";
-    c.stroke();
-
-    c.save();
-    c.setLineDash([7, 5]);
-    c.beginPath();
-    c.arc(W / 2, medY, medR - 10, 0, Math.PI * 2);
-    c.lineWidth = 1.5;
-    c.strokeStyle = "rgba(125, 83, 57, 0.45)";
-    c.stroke();
-    c.restore();
-
-    try {
-      const img = await ShareKit.loadSvgAsImage(Data.RANK_SVGS[s.rank.svgKey] || Data.RANK_SVGS.hero);
-      c.save();
-      c.beginPath();
-      c.arc(W / 2, medY, medR - 14, 0, Math.PI * 2);
-      c.clip();
-      c.drawImage(img, W / 2 - 96, medY - 96, 192, 192);
-      c.restore();
-    } catch (e) {}
-
-    // Tiny equipped Skin pearl badge on bottom-right rim of medallion!
-    const sk = s.skin || Data.SKINS[0];
-    const skX = W / 2 + 86;
-    const skY = medY + 74;
-    c.beginPath();
-    c.arc(skX, skY, 28, 0, Math.PI * 2);
-    c.fillStyle = "#FFFDF6";
-    c.fill();
-    c.lineWidth = 2;
-    c.strokeStyle = "#C99B48";
-    c.stroke();
-    c.beginPath();
-    c.arc(skX, skY + 3, 15, 0, Math.PI * 2);
-    c.fillStyle = sk.bodyFill;
-    c.fill();
-    c.beginPath();
-    c.moveTo(skX - 7, skY - 9);
-    c.lineTo(skX, skY - 22);
-    c.lineTo(skX + 7, skY - 9);
-    c.closePath();
-    c.fillStyle = sk.hatFill;
-    c.fill();
-
-    // 5. Title & Cause of Death Tag
-    const titleStartY = medY + medR + 36;
-    c.textAlign = "center";
-    c.textBaseline = "middle";
-    c.fillStyle = LATTE;
-    c.font = `700 20px ${HAND}`;
-    c.fillText("《新年 Flag 躲避球》評定稱號", W / 2, titleStartY);
-
-    c.fillStyle = COCOA;
-    c.font = `900 50px ${FONT}`;
-    c.fillText(s.rank.name, W / 2, titleStartY + 52);
-
-    const fatalLabel = `💀 本局破防：被「${s.fatalCause || "歲末毒 Flag"}」擊沉`;
-    c.font = `800 19px ${FONT}`;
-    const pillW = Math.min(cw - 110, Math.ceil(c.measureText(fatalLabel).width) + 48);
-    drawRoundRect(c, (W - pillW) / 2, titleStartY + 84, pillW, 40, 20);
-    c.fillStyle = "#FDF0EE";
-    c.fill();
-    c.lineWidth = 1.8;
-    c.strokeStyle = "#E89995";
-    c.stroke();
-    c.fillStyle = "#A23A3E";
-    c.fillText(fatalLabel, W / 2, titleStartY + 104);
-
-    const md = s.mostDodged && s.mostDodged.count > 0
-      ? `🛡️ 本局閃最多：「${s.mostDodged.text}」（共閃 ${s.mostDodged.count} 次）`
-      : "💨 本局開局就中招，還沒閃掉任何毒 Flag";
-    c.font = `800 19px ${FONT}`;
-    const mdW = Math.min(cw - 110, Math.ceil(c.measureText(md).width) + 48);
-    drawRoundRect(c, (W - mdW) / 2, titleStartY + 132, mdW, 40, 20);
-    c.fillStyle = "#F1F7EC";
-    c.fill();
-    c.lineWidth = 1.8;
-    c.strokeStyle = "#9EC08A";
-    c.stroke();
-    c.fillStyle = "#3A5A28";
-    c.fillText(md, W / 2, titleStartY + 152);
-
-    // 6. Sculpted 2x2 Stat Tiles with colored top accent strips
-    const sy = titleStartY + 190;
-    const bw = (cw - 136) / 2;
-    const tileH = 104;
-    const cells = [
-      { icon: "🎯", label: "跨年總分", val: `${s.score}`, bar: "#E88C8E" },
-      { icon: "⏱️", label: "撐過時間", val: `${s.seconds}s`, bar: "#DFB462" },
-      { icon: "🚩", label: "閃避 Flag 數", val: `${s.dodged}`, bar: "#8CA776" },
-      { icon: "🔥", label: "最高 Combo", val: `${s.maxCombo}`, bar: "#9B87BD" }
-    ];
-    cells.forEach((cell, i) => {
-      const col = i % 2;
-      const row = Math.floor(i / 2);
-      const bx = cx + 58 + col * (bw + 20);
-      const by = sy + row * (tileH + 12);
-
-      c.save();
-      c.shadowColor = "rgba(67, 50, 41, 0.05)";
-      c.shadowBlur = 10;
-      c.shadowOffsetY = 4;
-      drawRoundRect(c, bx, by, bw, tileH, 22);
-      c.fillStyle = "#FAF4EC";
-      c.fill();
-      c.restore();
-
-      c.save();
-      drawRoundRect(c, bx, by, bw, tileH, 22);
-      c.clip();
-      c.fillStyle = cell.bar;
-      c.fillRect(bx, by, bw, 6);
-      c.restore();
-
-      drawRoundRect(c, bx, by, bw, tileH, 22);
-      c.lineWidth = 1.5;
-      c.strokeStyle = pal.border;
-      c.stroke();
-
-      c.fillStyle = COCOA;
-      c.font = `900 36px ${FONT}`;
-      c.fillText(cell.val, bx + bw / 2, by + 42);
-      c.fillStyle = LATTE;
-      c.font = `700 18px ${FONT}`;
-      c.fillText(`${cell.icon} ${cell.label}`, bx + bw / 2, by + 80);
-    });
-
-    // 7. Editorial Comment Parchment Plaque
-    const qy = sy + 234;
-    const qw = cw - 116;
-    const qh = 118;
-    drawRoundRect(c, cx + 58, qy, qw, qh, 22);
-    c.fillStyle = "#FBF3DA";
-    c.fill();
-    c.lineWidth = 1.6;
-    c.strokeStyle = "#E2C98A";
-    c.stroke();
-
-    c.fillStyle = "rgba(182, 132, 76, 0.35)";
-    c.font = `900 44px ${FONT}`;
-    c.fillText("“", cx + 88, qy + 34);
-    c.fillText("”", cx + cw - 88, qy + qh - 24);
-
-    c.fillStyle = "#69481B";
-    c.font = `700 21px ${FONT}`;
-    const cLines = wrapLines(c, s.rank.comment, qw - 92).slice(0, 3);
-    const qStart = qy + qh / 2 - ((cLines.length - 1) * 32) / 2;
-    cLines.forEach((l, i) => c.fillText(l, W / 2, qStart + i * 32));
-
-    // 8. Ticket-stub Perforated Divider + QR Challenge Footer
-    const divY = qy + qh + 22;
-    c.save();
-    c.setLineDash([7, 7]);
-    c.beginPath();
-    c.moveTo(cx + 38, divY);
-    c.lineTo(cx + cw - 38, divY);
-    c.strokeStyle = pal.border;
-    c.lineWidth = 1.8;
-    c.stroke();
-    c.restore();
-
-    [cx, cx + cw].forEach((nx) => {
-      c.beginPath();
-      c.arc(nx, divY, 13, 0, Math.PI * 2);
-      c.fillStyle = pal.bg;
-      c.fill();
-    });
-
-    ShareKit.drawQrStrip(c, {
-      cardX: cx,
-      cardWidth: cw,
-      y: divY + 18,
-      height: 92,
-      shareUrl: window.location.href.startsWith("http") ? window.location.origin + window.location.pathname : "https://bobamind.com/games/flag-dodge",
-      titleText: "掃描 QR Code 挑戰你能撐過第幾秒",
-      subText: "bobamind.com/games/flag-dodge · Boba Mind 跨年限定",
-      borderColor: pal.border
-    });
-
-    return new Promise((res) => canvas.toBlob((b) => res(b), "image/png"));
+    if (!s || !window.BobaShareCard) return null;
+    return window.BobaShareCard.generateBlob(buildFlagDodgeResultConfig(s));
   }
 
   const shareCtrl = ShareKit
