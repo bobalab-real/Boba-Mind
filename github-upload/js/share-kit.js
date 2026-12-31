@@ -3,6 +3,10 @@
   "use strict";
 
   const FONT = '"Zen Maru Gothic", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+  const STORY_FONT = '"LXGW WenKai TC", "Kiwi Maru", "Klee One", "Zen Maru Gothic", "Noto Sans TC", sans-serif';
+  const DISPLAY_FONT = '"Kiwi Maru", "LXGW WenKai TC", "Zen Maru Gothic", "Noto Sans TC", sans-serif';
+  const ARTISAN_SERIF_FONT = '"Noto Serif TC", "LXGW WenKai TC", "Zen Maru Gothic", serif';
+  const ARTISAN_HAND_FONT = '"LXGW WenKai TC", "Klee One", "Zen Maru Gothic", sans-serif';
   const COCOA = "#433229";
   const LATTE = "#7D675B";
 
@@ -49,12 +53,29 @@
     return lines;
   }
 
-  function loadSvgAsImage(svgMarkup) {
+  function loadSvgAsImage(svgOrHtmlOrUrl) {
     return new Promise((resolve, reject) => {
+      const raw = String(svgOrHtmlOrUrl || "").trim();
       const img = new Image();
       img.onload = () => resolve(img);
       img.onerror = reject;
-      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgMarkup);
+
+      if (/^<img\b/i.test(raw)) {
+        const match = raw.match(/\bsrc\s*=\s*["']([^"']+)["']/i);
+        if (match && match[1]) {
+          if (/^https?:/i.test(match[1]) || match[1].startsWith("/")) {
+            img.crossOrigin = "anonymous";
+          }
+          img.src = match[1];
+          return;
+        }
+      }
+      if (/^(?:\/|https?:|data:image\/)/i.test(raw)) {
+        if (/^(?:\/|https?:)/i.test(raw)) img.crossOrigin = "anonymous";
+        img.src = raw;
+        return;
+      }
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(raw);
     });
   }
 
@@ -510,6 +531,10 @@
 
   window.BobaShareKit = {
     FONT,
+    STORY_FONT,
+    DISPLAY_FONT,
+    ARTISAN_SERIF_FONT,
+    ARTISAN_HAND_FONT,
     COCOA,
     LATTE,
     drawRoundRect,

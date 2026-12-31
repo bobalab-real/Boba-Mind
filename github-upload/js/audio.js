@@ -244,6 +244,85 @@ window.BreadQuizAudio = (function () {
     playTone(987.77, 0.18, { type: "triangle", volume: 0.4, delay: 0.07 });
   }
 
+  function playSoftBrushNoise(durationSec, centerHz, volume) {
+    const audioCtx = createOrGetContext();
+    if (!audioCtx || audioCtx.state !== "running") return;
+    try {
+      const len = Math.max(256, Math.floor(audioCtx.sampleRate * durationSec));
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.value = centerHz;
+      filter.Q.value = 1.6;
+      const gain = audioCtx.createGain();
+      const now = audioCtx.currentTime;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(now);
+      src.stop(now + durationSec + 0.015);
+    } catch (e) {}
+  }
+
+  function playBreadStart() {
+    if (muted) return;
+    unlockOnGesture();
+    playSoftBrushNoise(0.08, 1200, 0.07);
+    playTone(587.33, 0.13, { type: "sine", volume: 0.34, delay: 0 });
+    playTone(739.99, 0.13, { type: "sine", volume: 0.34, delay: 0.08 });
+    playTone(880.0, 0.18, { type: "triangle", volume: 0.36, delay: 0.16 });
+    playTone(1174.66, 0.28, { type: "sine", volume: 0.26, delay: 0.23 });
+  }
+
+  function playBreadSelect(optionIdx) {
+    if (muted) return;
+    unlockOnGesture();
+    playSoftBrushNoise(0.065, 1650, 0.065);
+    const notes = [523.25, 587.33, 659.25, 783.99];
+    const base = notes[(optionIdx || 0) % notes.length] || 523.25;
+    playTone(base * 0.5, 0.07, { type: "sine", volume: 0.26, delay: 0, endFreq: base * 0.38 });
+    playTone(base, 0.13, { type: "sine", volume: 0.34, delay: 0.015, endFreq: base * 1.04 });
+    playTone(base * 1.5, 0.1, { type: "sine", volume: 0.14, delay: 0.025 });
+  }
+
+  function playBreadBack() {
+    if (muted) return;
+    unlockOnGesture();
+    playSoftBrushNoise(0.055, 1400, 0.055);
+    playTone(523.25, 0.09, { type: "sine", volume: 0.3, delay: 0 });
+    playTone(392.0, 0.12, { type: "sine", volume: 0.28, delay: 0.05 });
+  }
+
+  function playBreadTick() {
+    if (muted) return;
+    playSoftBrushNoise(0.045, 980, 0.05);
+    playTone(698.46, 0.07, { type: "sine", volume: 0.2, delay: 0 });
+    playTone(1046.5, 0.06, { type: "sine", volume: 0.12, delay: 0.04 });
+  }
+
+  function playBreadDing() {
+    if (muted) return;
+    playTone(1318.51, 0.58, { type: "sine", volume: 0.36, delay: 0 });
+    playTone(2637.02, 0.44, { type: "sine", volume: 0.18, delay: 0 });
+    playTone(329.63, 0.24, { type: "triangle", volume: 0.2, delay: 0 });
+  }
+
+  function playBreadReveal() {
+    if (muted) return;
+    playTone(523.25, 0.15, { type: "sine", volume: 0.34, delay: 0.06 });
+    playTone(659.25, 0.15, { type: "sine", volume: 0.34, delay: 0.14 });
+    playTone(783.99, 0.16, { type: "sine", volume: 0.36, delay: 0.22 });
+    playTone(987.77, 0.18, { type: "sine", volume: 0.34, delay: 0.3 });
+    playTone(1046.5, 0.36, { type: "triangle", volume: 0.38, delay: 0.38 });
+  }
+
   function playIncoming() {
     playTone(698.46, 0.11, { type: "triangle", volume: 0.34, endFreq: 987.77 });
   }
@@ -455,6 +534,12 @@ window.BreadQuizAudio = (function () {
     playTick,
     playOvenDing,
     playResultFanfare,
+    playBreadStart,
+    playBreadSelect,
+    playBreadBack,
+    playBreadTick,
+    playBreadDing,
+    playBreadReveal,
     playCopy,
     playIncoming,
     playKnockback,

@@ -361,9 +361,58 @@ window.BreadQuizIllustrations = (function () {
     `)
   };
 
-  function getSvg(id) {
-    return svgs[id] || svgs.hero;
+  const ART_URLS = {
+    hero: "/assets/bread/hero.png",
+    loading: "/assets/bread/baking.png",
+    bakingOven: "/assets/bread/baking.png",
+    "pineapple-expired": "/assets/bread/pineapple-expired.png",
+    "baguette-fresh": "/assets/bread/baguette-fresh.png",
+    "strawberry-squished": "/assets/bread/strawberry-squished.png",
+    "bagel-double-cheese": "/assets/bread/bagel-double-cheese.png",
+    "toast-crust-only": "/assets/bread/toast-crust-only.png",
+    "garlic-floor": "/assets/bread/garlic-floor.png",
+    "croissant-puffed": "/assets/bread/croissant-puffed.png",
+    "cream-burst": "/assets/bread/cream-burst.png",
+    "burnt-multigrain": "/assets/bread/burnt-multigrain.png",
+    "pork-floss-65": "/assets/bread/pork-floss-65.png",
+    "raisinless-toast": "/assets/bread/raisinless-toast.png",
+    "sugar-donut": "/assets/bread/sugar-donut.png",
+    "rye-weapon": "/assets/bread/rye-weapon.png",
+    "redbean-squished": "/assets/bread/redbean-squished.png",
+    "butter-roll-nuked": "/assets/bread/butter-roll-nuked.png"
+  };
+
+  const ART_ALTS = {
+    hero: "Boba Mind 烘焙坊小熊與麵包禮盒手繪插畫",
+    loading: "復古草莓粉烘焙烤箱與發酵中的小麵包",
+    bakingOven: "復古草莓粉烘焙烤箱與發酵中的小麵包",
+    "pineapple-expired": "過期的菠蘿麵包插畫",
+    "baguette-fresh": "剛出爐的法國長棍插畫",
+    "strawberry-squished": "被壓扁的草莓夾心土司插畫",
+    "bagel-double-cheese": "雙倍起司貝果插畫",
+    "toast-crust-only": "只剩邊邊的白吐司插畫",
+    "garlic-floor": "掉在地板上的蒜香麵包插畫",
+    "croissant-puffed": "過度膨脹的可頌插畫",
+    "cream-burst": "內餡爆漿的克林姆麵包插畫",
+    "burnt-multigrain": "焦掉的炭烤雜糧麵包插畫",
+    "pork-floss-65": "超商即期 65 折肉鬆麵包插畫",
+    "raisinless-toast": "沒有葡萄乾的葡萄乾吐司插畫",
+    "sugar-donut": "灑滿糖霜的甜甜圈插畫",
+    "rye-weapon": "硬到可以當武器的黑麥歐包插畫",
+    "redbean-squished": "被捏碎的紅豆麵包插畫",
+    "butter-roll-nuked": "剛被微波爐炸過的奶油餐包插畫"
+  };
+
+  function getArtSrc(id) {
+    return ART_URLS[id] || ART_URLS.hero;
   }
 
-  return { getSvg };
+  function getSvg(id) {
+    const key = ART_URLS[id] ? id : "hero";
+    const src = ART_URLS[key];
+    const alt = ART_ALTS[key] || "Boba Mind 麵包角色插畫";
+    return `<img class="bread-art-img" src="${src}" alt="${alt}" decoding="async" />`;
+  }
+
+  return { getSvg, getArtSrc };
 })();

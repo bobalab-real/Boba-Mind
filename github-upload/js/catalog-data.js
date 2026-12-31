@@ -7,18 +7,7 @@
   const INK = "#433229";
 
   const COVERS_SVG = {
-    bread: `<svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <ellipse cx="80" cy="134" rx="52" ry="9" fill="#E7D8C3"/>
-      <path d="M36 106 C32 64 56 44 80 44 C104 44 128 64 124 106 C122 122 108 126 80 126 C52 126 38 122 36 106 Z" fill="#F4CE7C" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
-      <path d="M52 54 L68 92 M78 46 L94 92 M102 52 L114 88" stroke="#C7914A" stroke-width="2" stroke-linecap="round"/>
-      <path d="M106 54 L84 92 M80 46 L54 92" stroke="#C7914A" stroke-width="2" stroke-linecap="round"/>
-      <circle cx="66" cy="100" r="2.6" fill="${INK}"/>
-      <circle cx="94" cy="100" r="2.6" fill="${INK}"/>
-      <path d="M76 106 Q80 110 84 106" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
-      <ellipse cx="58" cy="104" rx="4" ry="2.2" fill="#D88C8E" opacity="0.65"/>
-      <ellipse cx="102" cy="104" rx="4" ry="2.2" fill="#D88C8E" opacity="0.65"/>
-      <path d="M114 34 L117 40 L123 42 L117 44 L114 50 L111 44 L105 42 L111 40 Z" fill="#FFFDF9" stroke="${INK}" stroke-width="1.6"/>
-    </svg>`,
+    bread: `<img class="catalog-bread-cover" src="/assets/bread/hero.png" alt="你今天是什麼麵包？手繪插畫封面" decoding="async" />`,
     "sweet-soup": `<svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <ellipse cx="80" cy="136" rx="50" ry="9" fill="#E8D9C5"/>
       <path d="M32 76 H128 C126 112 108 128 80 128 C52 128 34 112 32 76 Z" fill="#FFFDF9" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>

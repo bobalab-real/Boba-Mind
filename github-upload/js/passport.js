@@ -263,8 +263,12 @@
 
   function resolveSvgForSlot(quizKey, entry) {
     const resultId = typeof entry === "string" ? entry : (entry && entry.id);
-    if (quizKey === "bread" && window.BreadQuizIllustrations) {
-      return window.BreadQuizIllustrations.getSvg(resultId);
+    if (quizKey === "bread") {
+      if (window.BreadQuizIllustrations) {
+        return window.BreadQuizIllustrations.getSvg(resultId);
+      }
+      const safeId = /^[a-z0-9-]+$/i.test(String(resultId || "")) ? resultId : "hero";
+      return `<img class="bread-art-img" src="/assets/bread/${safeId}.png" alt="Boba Mind 麵包圖鑑印章" decoding="async" />`;
     }
     if (quizKey === "sweet-soup" && window.BobaSweetSoupData) {
       return window.BobaSweetSoupData.svgs[resultId] || window.BobaSweetSoupData.svgs.hero;

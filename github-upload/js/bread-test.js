@@ -8,14 +8,16 @@
   const config = {
     quizKey: "bread",
     quizTitle: "你今天是什麼麵包？",
+    resultVariant: "bakery-artisan",
+    audioMode: "bakery",
     questionsPerRun: 15,
     dimensions: ["hard", "sweet", "social", "chaos", "chill"],
     statMeta: [
-      { key: "hard", label: "固執硬度", color: "#9C7B65", min: 0, max: 195 },
-      { key: "sweet", label: "感性甜度", color: "#D88C8E", min: 0, max: 185 },
-      { key: "social", label: "社交酥脆", color: "#E6BA67", min: -20, max: 190 },
-      { key: "chaos", label: "失控崩壞", color: "#DF9A6E", min: 0, max: 190 },
-      { key: "chill", label: "發酵擺爛", color: "#8FA776", min: 0, max: 190 }
+      { key: "hard", label: "固執硬度", color: "#8A5D41", min: 0, max: 195 },
+      { key: "sweet", label: "感性甜度", color: "#CE6B5F", min: 0, max: 185 },
+      { key: "social", label: "社交酥脆", color: "#DFA94D", min: -20, max: 190 },
+      { key: "chaos", label: "失控崩壞", color: "#D17E55", min: 0, max: 190 },
+      { key: "chill", label: "發酵擺爛", color: "#7BA35D", min: 0, max: 190 }
     ],
     questions: questionBank,
     results: breadTypes,
