@@ -69,30 +69,67 @@
     }
   }
 
+  function waitForExistingScript(src, globalCheck, timeoutMs) {
+    return new Promise((resolve) => {
+      if (typeof globalCheck === "function" && globalCheck()) {
+        resolve(true);
+        return;
+      }
+      const existing = document.querySelector(`script[src="${src}"]`);
+      if (!existing) {
+        resolve(false);
+        return;
+      }
+      let settled = false;
+      const start = Date.now();
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        clearInterval(poll);
+        resolve(ok);
+      };
+      const poll = setInterval(() => {
+        if (typeof globalCheck === "function" && globalCheck()) {
+          finish(true);
+        } else if (Date.now() - start >= (timeoutMs || 2500)) {
+          finish(Boolean(typeof globalCheck === "function" && globalCheck()));
+        }
+      }, 45);
+      existing.addEventListener("load", () => finish(true), { once: true });
+      existing.addEventListener("error", () => finish(false), { once: true });
+    });
+  }
+
   function ensurePetRuntime() {
+    if (document.getElementById("bobaPetStudio") && window.__bobaPetStudioBooted) return;
     if (window.BobaPetData && document.getElementById("bobaFloatingCompanion")) return;
     if (window.__bobaPetBooting) return;
     window.__bobaPetBooting = true;
 
-    const loadScript = (src) =>
-      new Promise((resolve) => {
-        if (document.querySelector(`script[src="${src}"]`)) {
-          resolve();
-          return;
-        }
-        const s = document.createElement("script");
-        s.src = src;
-        s.async = false;
-        s.onload = () => resolve();
-        s.onerror = () => resolve();
-        document.head.appendChild(s);
+    const loadScript = (src, globalCheck) =>
+      waitForExistingScript(src, globalCheck, 2200).then((alreadyReady) => {
+        if (alreadyReady || (typeof globalCheck === "function" && globalCheck())) return;
+        return new Promise((resolve) => {
+          const s = document.createElement("script");
+          s.src = src;
+          s.async = false;
+          s.onload = () => resolve();
+          s.onerror = () => resolve();
+          document.head.appendChild(s);
+        });
       });
 
-    const pAudio = window.BobaAudio ? Promise.resolve() : loadScript("/js/audio.js");
+    const pAudio = window.BobaAudio ? Promise.resolve() : loadScript("/js/audio.js", () => Boolean(window.BobaAudio));
     pAudio
-      .then(() => (window.BobaPetArt ? Promise.resolve() : loadScript("/js/boba-pet-art.js")))
-      .then(() => (window.BobaPetData ? Promise.resolve() : loadScript("/js/boba-pet-data.js")))
-      .then(() => loadScript("/js/boba-pet.js"));
+      .then(() => (window.BobaPetArt ? Promise.resolve() : loadScript("/js/boba-pet-art.js", () => Boolean(window.BobaPetArt))))
+      .then(() => (window.BobaPetData ? Promise.resolve() : loadScript("/js/boba-pet-data.js", () => Boolean(window.BobaPetData))))
+      .then(() => {
+        if (document.getElementById("bobaFloatingCompanion") || window.__bobaPetStudioBooted) return;
+        return loadScript("/js/boba-pet.js", () => Boolean(window.__bobaPetLoaded));
+      })
+      .finally(() => {
+        window.__bobaPetBooting = false;
+      });
   }
 
   function ensurePetNavLink() {
@@ -208,14 +245,21 @@
   };
 
   ensureFestivalRuntime();
-  ensurePetRuntime();
   bindGlobalTactileFeedback();
 
-  document.addEventListener("DOMContentLoaded", () => {
+  const onReady = () => {
     ensurePetNavLink();
+    ensurePetRuntime();
     const heroImg = document.querySelector(".hero-art-img");
     if (heroImg) {
       attachImgFallback(heroImg, { emoji: "🧋", title: "Boba Mind 療癒午茶誌", tone: "apricot" });
     }
-  });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", onReady);
+  } else {
+    onReady();
+  }
+  window.addEventListener("load", ensurePetRuntime);
 })();

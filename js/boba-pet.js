@@ -6,6 +6,7 @@
 (function () {
   "use strict";
 
+  window.__bobaPetLoaded = true;
   const STORAGE_KEY = "bobamind_pet_v1";
   const TUCK_KEY = "bobamind_pet_tucked_v1";
   const LONELY_MS = 4 * 60 * 60 * 1000;
@@ -156,14 +157,27 @@
       dressLabelTimer: 0
     };
 
+    let canvasBufW = 0;
+    let canvasBufH = 0;
+    let canvasBufDpr = 0;
+
     function setupCanvasSize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-      canvas.width = Math.round(LOGICAL_W * dpr);
-      canvas.height = Math.round(LOGICAL_H * dpr);
+      const nextW = Math.round(LOGICAL_W * dpr);
+      const nextH = Math.round(LOGICAL_H * dpr);
+      if (canvasBufW !== nextW || canvasBufH !== nextH || canvasBufDpr !== dpr) {
+        canvasBufW = nextW;
+        canvasBufH = nextH;
+        canvasBufDpr = dpr;
+        canvas.width = nextW;
+        canvas.height = nextH;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return true;
+      }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return false;
     }
     setupCanvasSize();
-    window.addEventListener("resize", setupCanvasSize);
 
     function playPetSfx(kind, a, b) {
       const AudioLib = window.BobaAudio || window.BreadQuizAudio;
@@ -403,6 +417,12 @@
       };
     }
 
+    const preventLongPressMenu = (ev) => {
+      ev.preventDefault();
+    };
+    hitTarget.addEventListener("contextmenu", preventLongPressMenu);
+    if (canvas !== hitTarget) canvas.addEventListener("contextmenu", preventLongPressMenu);
+
     hitTarget.addEventListener("pointerdown", (ev) => {
       ev.preventDefault();
       try {
@@ -486,7 +506,7 @@
       sim.happyTimer = 1.6;
 
       let msg;
-      if (moved > 16) {
+      if (moved > 14) {
         sim.vx = -sim.pullX * 6.5;
         sim.vy = -sim.pullY * 6.5 - 32;
         sim.vsx += 4.2;
@@ -892,6 +912,11 @@
         if (sim.rings[i].life <= 0) sim.rings.splice(i, 1);
       }
 
+      renderCanvasNow();
+      requestAnimationFrame(stepFrame);
+    }
+
+    function renderCanvasNow() {
       ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
       drawCoaster();
       drawCastShadow(Math.hypot(sim.pullX, sim.pullY));
@@ -903,10 +928,20 @@
       const propItem = dataLib.findItem("props", petState.propId);
       drawPetBody(colorItem, hatItem, glassItem, propItem);
       drawParticles();
-
-      requestAnimationFrame(stepFrame);
     }
 
+    window.addEventListener("resize", () => {
+      if (setupCanvasSize()) renderCanvasNow();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        sim.lastFrame = performance.now();
+        setupCanvasSize();
+        renderCanvasNow();
+      }
+    });
+
+    renderCanvasNow();
     requestAnimationFrame(stepFrame);
 
     return {
@@ -1099,6 +1134,7 @@
     const dataLib = window.BobaPetData;
     const artLib = window.BobaPetArt;
     if (!studioRoot || !canvas || !swatchGrid || !dataLib) return false;
+    window.__bobaPetStudioBooted = true;
 
     const tabBtns = document.querySelectorAll("[data-pet-tab]");
     const speechTextEl = document.getElementById("petSpeechText");
@@ -1378,19 +1414,19 @@
       <div id="bobaFloatSpeech" class="pet-float-speech" role="status" aria-live="polite" hidden>
         <p id="bobaFloatSpeechText"></p>
       </div>
-      <div class="pet-float-stage">
-        <canvas id="bobaFloatCanvas" class="pet-float-canvas" width="220" height="196" aria-hidden="true"></canvas>
-        <div
-          id="bobaPetHitbox"
-          class="pet-float-hitbox"
-          tabindex="0"
-          role="button"
-          aria-label="專屬波霸小寵物：輕拍、長按拖曳拉長或放手彈回"
-        ></div>
-      </div>
-      <div class="pet-float-pills">
-        <a class="pet-float-pill" href="/pet" title="前往獨立分頁幫波霸更換造型">🎨 換裝</a>
-        <button id="bobaFloatTuckBtn" class="pet-float-pill is-tuck" type="button" title="暫時隱藏到底部（可隨時按 ▴ 叫回）" aria-label="暫時隱藏波霸小寵物" data-quiet-click>▾</button>
+      <div class="pet-float-tray">
+        <a class="pet-float-pill is-wardrobe" href="/pet" title="前往獨立分頁幫波霸更換造型" aria-label="前往波波更衣室換裝">🎨 換裝</a>
+        <div class="pet-float-stage">
+          <canvas id="bobaFloatCanvas" class="pet-float-canvas" width="220" height="196" aria-hidden="true"></canvas>
+          <div
+            id="bobaPetHitbox"
+            class="pet-float-hitbox"
+            tabindex="0"
+            role="button"
+            aria-label="專屬波霸小寵物：輕拍、長按拖曳拉長或放手彈回"
+          ></div>
+        </div>
+        <button id="bobaFloatTuckBtn" class="pet-float-pill is-tuck" type="button" title="暫時隱藏到底部（可隨時按 ▴ 叫回）" aria-label="暫時隱藏波霸小寵物" data-quiet-click>▾ <span class="tuck-label">收起</span></button>
       </div>
     `;
     document.body.appendChild(dock);
@@ -1401,9 +1437,11 @@
     restoreBtn.className = "pet-float-restore";
     restoreBtn.title = "召喚專屬波霸小寵物回來";
     restoreBtn.setAttribute("aria-label", "展開底部中央波霸小寵物");
+    restoreBtn.setAttribute("data-quiet-click", "");
     restoreBtn.innerHTML = `<span class="pet-restore-arrow" aria-hidden="true">▴</span> <span>召喚波波</span>`;
     restoreBtn.hidden = true;
     document.body.appendChild(restoreBtn);
+    document.body.classList.add("has-boba-dock");
 
     const canvas = document.getElementById("bobaFloatCanvas");
     const hitbox = document.getElementById("bobaPetHitbox");
@@ -1423,7 +1461,7 @@
       if (autoHideMs !== 0) {
         speechHideTimer = setTimeout(() => {
           speechBox.hidden = true;
-        }, autoHideMs || 3200);
+        }, autoHideMs || 2600);
       }
     }
 
@@ -1431,32 +1469,76 @@
       logicalW: 220,
       logicalH: 196,
       restX: 110,
-      restY: 150,
+      restY: 146,
       pearlR: 38,
       showCoaster: false,
       hitTarget: hitbox,
       onStateChange: (info) => {
         if (info.speech) {
-          showBriefSpeech(info.speech, info.autoHideMs || (info.autoHide === false ? 3800 : 3200));
+          showBriefSpeech(info.speech, info.autoHideMs || (info.autoHide === false ? 3000 : 2500));
         }
       }
     });
 
+    function isUserTucked() {
+      try {
+        return sessionStorage.getItem(TUCK_KEY) === "1";
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function syncVisualViewportPin() {
+      const vv = window.visualViewport;
+      if (!vv) return;
+      const bottomGap = Math.max(0, Math.round(window.innerHeight - (vv.offsetTop + vv.height)));
+      const kbOpen = bottomGap > 140;
+      const chromeGap = kbOpen ? 0 : Math.min(110, bottomGap);
+      dock.style.setProperty("--boba-vv-offset", `${chromeGap}px`);
+      restoreBtn.style.setProperty("--boba-vv-offset", `${chromeGap}px`);
+      dock.classList.toggle("is-kb-hidden", kbOpen);
+      restoreBtn.classList.toggle("is-kb-hidden", kbOpen);
+    }
+
+    function syncGameplayYield() {
+      const playView = document.getElementById("viewGamePlay");
+      const playingNow = Boolean(playView && !playView.hidden);
+      const userTucked = isUserTucked();
+      const shouldHideDock = userTucked || playingNow;
+      dock.hidden = shouldHideDock;
+      restoreBtn.hidden = !shouldHideDock;
+      restoreBtn.classList.toggle("is-gameplay-corner", playingNow && !userTucked);
+      document.body.classList.toggle("is-boba-tucked", shouldHideDock);
+    }
+
     function applyTucked(tucked) {
-      dock.hidden = tucked;
-      restoreBtn.hidden = !tucked;
       try {
         sessionStorage.setItem(TUCK_KEY, tucked ? "1" : "0");
       } catch (e) {}
+      syncGameplayYield();
     }
-    try {
-      if (sessionStorage.getItem(TUCK_KEY) === "1") applyTucked(true);
-    } catch (e) {}
+    syncGameplayYield();
+    syncVisualViewportPin();
 
     tuckBtn.addEventListener("click", () => applyTucked(true));
     restoreBtn.addEventListener("click", () => {
       applyTucked(false);
-      showBriefSpeech("我又跳出來陪你啦 🫧", 2400);
+      showBriefSpeech("我又跳出來陪你啦 🫧", 2200);
+    });
+
+    const playViewEl = document.getElementById("viewGamePlay");
+    if (playViewEl && typeof MutationObserver === "function") {
+      const obs = new MutationObserver(syncGameplayYield);
+      obs.observe(playViewEl, { attributes: true, attributeFilter: ["hidden"] });
+    }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncVisualViewportPin, { passive: true });
+      window.visualViewport.addEventListener("scroll", syncVisualViewportPin, { passive: true });
+    }
+    window.addEventListener("scroll", syncVisualViewportPin, { passive: true });
+    window.addEventListener("orientationchange", () => {
+      setTimeout(syncVisualViewportPin, 120);
     });
 
     window.addEventListener("bobamind:quiz-react", (ev) => {
@@ -1467,14 +1549,14 @@
     });
     window.addEventListener("bobamind:passport-reset", () => engine.syncProgress());
     window.addEventListener("bobamind:passport-updated", () => engine.syncProgress());
-    window.addEventListener("focus", () => engine.syncProgress());
+    window.addEventListener("focus", () => {
+      engine.syncProgress();
+      syncVisualViewportPin();
+    });
     window.addEventListener("pageshow", () => {
       engine.syncProgress();
-      let isTuckedNow = false;
-      try {
-        isTuckedNow = sessionStorage.getItem(TUCK_KEY) === "1";
-      } catch (e) {}
-      applyTucked(isTuckedNow);
+      syncGameplayYield();
+      syncVisualViewportPin();
     });
     window.addEventListener("storage", (ev) => {
       if (ev && ev.key === STORAGE_KEY) engine.syncProgress();
@@ -1494,4 +1576,5 @@
   } else {
     boot();
   }
+  window.addEventListener("load", boot);
 })();
