@@ -55,6 +55,7 @@
     calSheet: document.getElementById("calSheet"),
     calDateTag: document.getElementById("calDateTag"),
     calCatPill: document.getElementById("calCatPill"),
+    questionVisualSlot: document.getElementById("questionVisualSlot"),
     qNumPill: document.getElementById("qNumPill"),
     questionHeading: document.getElementById("questionHeading"),
     optionsStack: document.getElementById("optionsStack"),
@@ -184,6 +185,43 @@
     els.feedbackBox.hidden = false;
   }
 
+  const QUESTION_VISUAL_RULES = [
+    { id: "qi-alarm", emoji: "⏰", re: /鬧鐘|早睡|起床|拖延|早起/ },
+    { id: "qi-phone", emoji: "📱", re: /訊息|已讀|回訊|貼圖|手機|限動|社群|演算法/ },
+    { id: "qi-boba", emoji: "🧋", re: /手搖|奶茶|飲料|下午茶|咖啡/ },
+    { id: "qi-cart", emoji: "🛍️", re: /外送|網購|購物車|超商|飲食|吃|餐/ },
+    { id: "qi-heart", emoji: "💌", re: /感情|曖昧|戀愛|心動|分手|純愛/ },
+    { id: "qi-money", emoji: "🪙", re: /存款|花費|帳單|薪水|錢/ },
+    { id: "qi-moon", emoji: "🌙", re: /熬夜|凌晨|半夜|跨年|睡前|深夜/ },
+    { id: "qi-work", emoji: "💼", re: /上班|上課|摸魚|加班|開會|同事/ },
+    { id: "qi-bed", emoji: "🛏️", re: /週末|假期|出門|躺|口頭禪|惡習|擺爛|蛋雕/ },
+    { id: "qi-friends", emoji: "🫧", re: /社交|朋友|聚會|電量|親戚/ }
+  ];
+
+  function renderQuestionVisual(q, num) {
+    if (!els.questionVisualSlot) return;
+    const txt = (q && (q.question + " " + (q.category || ""))) || "";
+    let rule = QUESTION_VISUAL_RULES.find((r) => r.re.test(txt));
+    if (!rule) rule = QUESTION_VISUAL_RULES[num % QUESTION_VISUAL_RULES.length];
+
+    els.questionVisualSlot.innerHTML = "";
+    els.questionVisualSlot.classList.remove("is-fallback");
+    const img = document.createElement("img");
+    img.className = "q-visual-img";
+    img.src = `/assets/quiz-icons/${rule.id}.png`;
+    img.alt = "";
+    img.decoding = "async";
+    img.addEventListener("error", () => {
+      if (img.parentNode) img.parentNode.removeChild(img);
+      els.questionVisualSlot.classList.add("is-fallback");
+      const span = document.createElement("span");
+      span.className = "q-visual-fallback";
+      span.textContent = rule.emoji || "🗓️";
+      els.questionVisualSlot.appendChild(span);
+    });
+    els.questionVisualSlot.appendChild(img);
+  }
+
   function renderQuestion(animateEmerge) {
     const total = state.sessionQuestions.length;
     const q = state.sessionQuestions[state.currentIndex];
@@ -197,12 +235,20 @@
 
     const months = ["JAN", "FEB", "APR", "JUN", "AUG", "OCT", "NOV", "DEC"];
     els.calDateTag.textContent = `2026 ${months[(num - 1) % months.length]} · DAY 0${num}`;
+    if (animateEmerge && !prefersReducedMotion()) {
+      els.calDateTag.classList.remove("is-flipped");
+      void els.calDateTag.offsetWidth;
+      els.calDateTag.classList.add("is-flipped");
+    }
     els.calCatPill.textContent = q.category;
     els.qNumPill.textContent = `Q0${num}`;
     els.questionHeading.textContent = q.question;
+    renderQuestionVisual(q, num);
     els.prevQuestionBtn.hidden = state.currentIndex === 0;
-    els.feedbackBox.hidden = true;
-    els.feedbackBox.innerHTML = "";
+    if (els.feedbackBox) {
+      els.feedbackBox.hidden = true;
+      els.feedbackBox.innerHTML = "";
+    }
 
     els.calSheet.classList.remove("is-extreme-shiver", "is-tearing-right", "is-tearing-left", "is-emerging");
     if (animateEmerge && !prefersReducedMotion()) {
@@ -232,17 +278,32 @@
         state.answers[state.currentIndex] = opt;
         els.optionsStack.querySelectorAll(".option-card").forEach((b) => b.classList.remove("is-picked"));
         btn.classList.add("is-picked");
-        renderFeedback(opt);
+        tearAndAdvance(opt);
       });
       els.optionsStack.appendChild(btn);
     });
-
-    if (prev && prev.feedback) renderFeedback(prev);
   }
 
   function tearAndAdvance(opt) {
     if (state.tearing) return;
     state.tearing = true;
+    const curQ = state.sessionQuestions[state.currentIndex];
+    try {
+      window.dispatchEvent(new CustomEvent("bobamind:quiz-react", {
+        detail: {
+          quizKey: "review-2026",
+          kind: "pick",
+          questionId: curQ && curQ.id,
+          questionText: curQ && curQ.question,
+          optionKey: opt && opt.key,
+          optionText: opt && opt.text,
+          feedback: opt && opt.feedback,
+          bobaReply: opt && opt.bobaReply,
+          bobaMood: opt && opt.bobaMood,
+          scores: opt && opt.scores
+        }
+      }));
+    } catch (e) {}
 
     const isLast = state.currentIndex >= state.sessionQuestions.length - 1;
     if (prefersReducedMotion()) {
@@ -258,9 +319,14 @@
     const isExtreme = Boolean(opt && opt.scores && (opt.scores.sloth >= 5 || opt.scores.anxiety >= 5));
     const tearClass = state.currentIndex % 2 === 0 ? "is-tearing-right" : "is-tearing-left";
 
+    // 清掉上一題進場的 .is-emerging，確保每一題的撕頁飛出動畫都會完整觸發
+    els.calSheet.classList.remove("is-emerging", "is-extreme-shiver", "is-tearing-right", "is-tearing-left");
+    void els.calSheet.offsetWidth;
+
     const runTear = () => {
       if (AudioFX && AudioFX.playPaperTear) AudioFX.playPaperTear();
-      els.calSheet.classList.remove("is-extreme-shiver");
+      els.calSheet.classList.remove("is-extreme-shiver", "is-emerging");
+      void els.calSheet.offsetWidth;
       els.calSheet.classList.add(tearClass);
       const t = setTimeout(() => {
         state.tearing = false;
@@ -276,7 +342,7 @@
 
     if (isExtreme) {
       els.calSheet.classList.add("is-extreme-shiver");
-      const sTimer = setTimeout(runTear, 210);
+      const sTimer = setTimeout(runTear, 120);
       state.timers.push(sTimer);
     } else {
       runTear();
@@ -378,6 +444,9 @@
     }
 
     renderResultCard(item, unlockedList);
+    try {
+      window.dispatchEvent(new CustomEvent("bobamind:quiz-react", { detail: { quizKey: "review-2026", kind: "result", resultName: item.name } }));
+    } catch (e) {}
     renderCatalog();
     refreshStartUnlockSummary(unlockedList);
     switchView("result");
@@ -393,6 +462,19 @@
     const unlocked = unlockedList || loadUnlockedIds();
     const metricColors = ["#B85C60", "#B97D32", "#5F8347"];
 
+    const roastEasterEgg = [];
+    for (let i = 0; i < state.sessionQuestions.length; i++) {
+      const sq = state.sessionQuestions[i];
+      const ans = state.answers[i];
+      if (ans && ans.feedback) {
+        roastEasterEgg.push({
+          question: sq ? sq.question : "",
+          answer: ans.text || "",
+          feedback: ans.feedback
+        });
+      }
+    }
+
     return {
       theme,
       metaLeft: "BOBA MIND · 2026 跨年限定",
@@ -405,6 +487,7 @@
       title: item.name,
       quote: `「${item.summary}」`,
       awardPill: `🏆 ${item.badgeText}`,
+      roastEasterEgg: roastEasterEgg.slice(0, 4),
       stamp: {
         topText: "2026",
         mainText: "存活確認",

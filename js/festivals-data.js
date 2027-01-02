@@ -290,7 +290,22 @@
         badgeText: String(tv.badgeText || "✨ 節慶暖茶企劃進行中 →"),
         bannerCtaLabel: String(tv.bannerCtaLabel || "來去看看"),
         bannerCtaHref: String(tv.bannerCtaHref || "/tests")
-      }
+      },
+      marginalia: (item.marginalia && typeof item.marginalia === "object")
+        ? {
+            left: String(item.marginalia.left || "/assets/festivals/nye-lights.png"),
+            right: String(item.marginalia.right || "/assets/festivals/nye-stars.png"),
+            leftEmoji: String(item.marginalia.leftEmoji || "✨"),
+            rightEmoji: String(item.marginalia.rightEmoji || "🧋"),
+            label: String(item.marginalia.label || "節慶側邊水彩插畫")
+          }
+        : {
+            left: "/assets/festivals/nye-lights.png",
+            right: "/assets/festivals/nye-stars.png",
+            leftEmoji: "✨",
+            rightEmoji: "🧋",
+            label: "節慶側邊水彩插畫"
+          }
     };
   }
 

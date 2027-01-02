@@ -25,32 +25,32 @@ window.BobaAdultLevelData = (function () {
   const questions = [
     {
       id: 1,
-      question: "半夜突然重感冒發燒，隔天要自己掛號看診時，你通常怎麼做？",
+      question: "半夜重感冒發燒，隔天要自己去掛號看診時：",
       options: [
         {
           key: "A",
-          text: "先傳 LINE 問媽要看哪科，希望她陪我去",
+          text: "先傳 LINE 問媽看哪科，希望她陪我",
           score: 0,
           feedback: "靈魂還住在兒童健保卡年代，媽媽永遠是你的 119 🥹",
           scores: { survival: 4, taichi: 6, wallet: 10, calm: 5 }
         },
         {
           key: "B",
-          text: "用 App 看醫生評價跟等待人數，線上掛好壓線進診間",
+          text: "App 查評價與等號進度，線上掛好壓線到",
           score: 10,
           feedback: "連等號時間都能精算到分鐘，這就是時間管理大師！",
           scores: { survival: 20, taichi: 16, wallet: 15, calm: 18 }
         },
         {
           key: "C",
-          text: "自己走進診所掛號，但跟櫃台講完話超想回家躲起來",
+          text: "自己去掛號了，但講完話社交電掉一半",
           score: 4,
           feedback: "已經跨出第一步了，雖然社交電量瞬間掉一半 🥲",
           scores: { survival: 12, taichi: 8, wallet: 14, calm: 10 }
         },
         {
           key: "D",
-          text: "先去超商買退燒飲料硬撐，燒不退才認命找診所",
+          text: "先去超商買退燒飲品撐著，燒不退再去",
           score: 7,
           feedback: "標準社畜拖延術，身體快抗議了才肯面對現實。",
           scores: { survival: 16, taichi: 12, wallet: 12, calm: 14 }
@@ -59,32 +59,32 @@ window.BobaAdultLevelData = (function () {
     },
     {
       id: 2,
-      question: "冷氣不冷要找房東處理，或包裹寄錯要打給客服交涉，你的第一反應？",
+      question: "遇到冷氣不冷要找房東，或打給客服追包裹：",
       options: [
         {
           key: "A",
-          text: "開文字客服或錄影傳給房東，客氣但條理分明要求處理期限",
+          text: "錄影留對話紀錄，條理清楚要求處理期限",
           score: 10,
           feedback: "留對話紀錄又自帶底線，房東跟客服最怕遇到這種高手！",
           scores: { survival: 18, taichi: 20, wallet: 16, calm: 20 }
         },
         {
           key: "B",
-          text: "看到「請撥打 0800」靈魂先登出，在心中演練講稿 20 分鐘",
+          text: "看到 0800 靈魂先登出，在腦中演練講稿",
           score: 0,
           feedback: "講電話真的超可怕！光聽嘟嘟聲心跳就飆到一百八 📵",
           scores: { survival: 4, taichi: 4, wallet: 8, calm: 4 }
         },
         {
           key: "C",
-          text: "咬牙撥出去，語氣越講越像在跟對方道歉「不好意思麻煩了」",
+          text: "鼓起勇氣撥出，語氣像在跟對方頻頻道歉",
           score: 4,
           feedback: "明明是受害者卻狂說不好意思，善良到讓人心疼啦 😂",
           scores: { survival: 10, taichi: 12, wallet: 10, calm: 9 }
         },
         {
           key: "D",
-          text: "先找找有沒有朋友遇過類似狀況，確定自己站得住腳再聯絡",
+          text: "先上網查類似處理案例，站穩腳再聯絡",
           score: 7,
           feedback: "懂得先做功課再出招，穩重感有出來了喔。",
           scores: { survival: 15, taichi: 15, wallet: 14, calm: 15 }
@@ -93,32 +93,32 @@ window.BobaAdultLevelData = (function () {
     },
     {
       id: 3,
-      question: "過年或聚餐時，親戚突然笑咪咪問你「現在薪水多少？有年終嗎？」",
+      question: "聚餐親戚突然笑問「現在薪水多少？有年終嗎？」：",
       options: [
         {
           key: "A",
-          text: "笑笑說「剛好夠吃飽跟繳房租啦～阿姨那表哥最近高就哪裡？」",
+          text: "笑說夠吃飽啦～順便反問表哥最近在哪高就",
           score: 10,
           feedback: "太極推手把球直接反彈給表哥！宗師級閃避請受我一拜 ☯️",
           scores: { survival: 16, taichi: 22, wallet: 15, calm: 18 }
         },
         {
           key: "B",
-          text: "緊張到整個人當機，老實報出實領金額後才後悔莫及",
+          text: "一緊張整個人當機，老實報出金額後超後悔",
           score: 0,
           feedback: "全場親戚瞬間記住你的底薪了，下次記得先假裝喝飲料 😭",
           scores: { survival: 6, taichi: 4, wallet: 8, calm: 6 }
         },
         {
           key: "C",
-          text: "含糊說「就一般般啦」，接著低頭狂夾高麗菜掩飾尷尬",
+          text: "含糊說「就一般般」，低頭狂夾高麗菜躲避",
           score: 4,
           feedback: "高麗菜救場成功！嘴裡有食物就不用接話，聰明。",
           scores: { survival: 12, taichi: 12, wallet: 12, calm: 10 }
         },
         {
           key: "D",
-          text: "反問「那阿姨覺得現在台北生活要多少才夠？」輕鬆轉移話題",
+          text: "反問：「那阿姨覺得現在台北生活要賺多少才夠？」",
           score: 7,
           feedback: "已學會用反問掌控節奏，社畜防身術漸入佳境。",
           scores: { survival: 14, taichi: 18, wallet: 14, calm: 15 }
@@ -127,32 +127,32 @@ window.BobaAdultLevelData = (function () {
     },
     {
       id: 4,
-      question: "五月報稅季或收到水電費、卡費繳費通知時，你的處理節奏是？",
+      question: "五月報稅或收到水電費通知時，你的處理節奏？",
       options: [
         {
           key: "A",
-          text: "研究哪張卡綁定繳稅回饋最高，五月初準時一鍵解決",
+          text: "查清楚哪張卡回饋最高，準時一鍵繳清",
           score: 10,
           feedback: "連繳稅都能順便賺回饋，連銀行客服都要喊你一聲前輩 💰",
           scores: { survival: 20, taichi: 14, wallet: 22, calm: 18 }
         },
         {
           key: "B",
-          text: "盯著稅額試算跟條碼完全看不懂，截圖傳給家人求救",
+          text: "盯著稅額跟條碼看不懂，立刻截圖求救家人",
           score: 0,
           feedback: "自然人憑證與繳費代號簡直像外星文，需要家庭救援隊 🆘",
           scores: { survival: 5, taichi: 6, wallet: 5, calm: 6 }
         },
         {
           key: "C",
-          text: "設定自動扣款省得動腦，偶爾壓線才發現差點沒繳到",
+          text: "早設定好自動扣款，偶爾壓線差點忘了確認",
           score: 7,
           feedback: "靠科技與一點點幸運撐住大人尊嚴，過關！",
           scores: { survival: 15, taichi: 12, wallet: 15, calm: 14 }
         },
         {
           key: "D",
-          text: "拖到截止前兩天才抱著手機猛按，繳完心率直接破百",
+          text: "拖到截止前兩天才抱手機猛按，繳完心跳破百",
           score: 3,
           feedback: "壓線雖然沒滯納金，但每年五月都在上演極限心跳 💓",
           scores: { survival: 10, taichi: 9, wallet: 10, calm: 8 }
@@ -161,32 +161,32 @@ window.BobaAdultLevelData = (function () {
     },
     {
       id: 5,
-      question: "下班興沖沖想去全聯或市場買菜自煮省錢，站在生鮮區時的真實狀況？",
+      question: "想買菜自煮走進超市生鮮區時，真實的狀況是：",
       options: [
         {
           key: "A",
-          text: "拿了一盒即期打折便當跟青菜盒，最後結帳的都是微波熟食",
+          text: "晃了半天，最後結帳的還是即期微波便當",
           score: 3,
           feedback: "想變賢慧的心是真的，但廚藝與體力終究向超商投降了 🍱",
           scores: { survival: 12, taichi: 10, wallet: 12, calm: 10 }
         },
         {
           key: "B",
-          text: "拍大顆高麗菜傳群組問：「這怎麼挑？梗白一點好還是綠一點？」",
+          text: "拍照問朋友群組：「這顆高麗菜要怎麼挑呀」",
           score: 0,
           feedback: "買顆高麗菜像在考植物學期末考，沒關係外送平台很歡迎你 🥬",
           scores: { survival: 6, taichi: 8, wallet: 6, calm: 7 }
         },
         {
           key: "C",
-          text: "熟練挑好特價高麗菜跟兩盒蛋，心裡盤算能煮三餐配湯麵",
+          text: "熟練挑好特價高麗菜和雞蛋，盤算煮三餐",
           score: 10,
           feedback: "高麗菜煮蛋智慧王就是你！物價上漲也撼動不了你的廚房 🍳",
           scores: { survival: 22, taichi: 14, wallet: 20, calm: 18 }
         },
         {
           key: "D",
-          text: "照食譜買齊特定幾樣蔬菜跟肉片，多餘材料先不亂拿",
+          text: "照著食譜只買需要的菜與肉，不亂拿多餘物",
           score: 7,
           feedback: "不買進用不完的食材放到腐爛，已經贏過 70% 租屋族了！",
           scores: { survival: 16, taichi: 12, wallet: 16, calm: 15 }
@@ -195,32 +195,32 @@ window.BobaAdultLevelData = (function () {
     },
     {
       id: 6,
-      question: "朋友聚會大家在群組卡關「等下要吃什麼？」，通常都怎麼推進？",
+      question: "朋友聚會在群組卡關「等下要吃什麼？」，你會？",
       options: [
         {
           key: "A",
-          text: "跟大家一樣打「都可以呀～看你們」，等別人丟出連結",
+          text: "跟風回「都可以呀～看你們」，等別人丟連結",
           score: 3,
           feedback: "萬用「都可以」免責聲明啟動，把難題優雅推給別人 😂",
           scores: { survival: 9, taichi: 14, wallet: 10, calm: 11 }
         },
         {
           key: "B",
-          text: "光看大家各說各話就覺得慌，默默祈禱不要點名我做決定",
+          text: "看大家討論覺得好慌，只求別點名我決定",
           score: 0,
           feedback: "「吃什麼」簡直是當代人類最可怕的哲學問答題 😵‍💫",
           scores: { survival: 5, taichi: 6, wallet: 9, calm: 6 }
         },
         {
           key: "C",
-          text: "直接丟三家評價好又有位子的店給大家投票，訂位順手處理完",
+          text: "直接列出三家有位子的店投票，訂位順手辦好",
           score: 10,
           feedback: "每個朋友圈都要供奉一位這種活菩薩，請大家幫你付飲料錢 🙌",
           scores: { survival: 20, taichi: 20, wallet: 14, calm: 18 }
         },
         {
           key: "D",
-          text: "根據上次吃過的清單快速篩掉地雷，提一兩個具體方向",
+          text: "幫忙刪掉地雷店，提出一兩個具體方向討論",
           score: 7,
           feedback: "有記憶點又體貼的提案幫手，聚會效率瞬間加倍。",
           scores: { survival: 16, taichi: 16, wallet: 14, calm: 15 }
@@ -229,32 +229,32 @@ window.BobaAdultLevelData = (function () {
     },
     {
       id: 7,
-      question: "月初打開信用卡帳單與網銀扣款明細那一刻，你內心的寫照是？",
+      question: "月初打開信用卡帳單總額的那一刻，內心想法？",
       options: [
         {
           key: "A",
-          text: "看清楚每一筆明細，把非必要訂閱退掉並調整下個月預算",
+          text: "核對每筆明細，順手退訂沒在用的會員扣款",
           score: 10,
           feedback: "情緒零波動還能順手斷捨離訂閱制，你是財務機器人嗎 🧾",
           scores: { survival: 18, taichi: 14, wallet: 22, calm: 20 }
         },
         {
           key: "B",
-          text: "默默感嘆「怎麼上個月沒買什麼就變這樣」，邊喝珍奶邊認命還清",
+          text: "感嘆上月沒買啥怎麼這樣，邊喝珍奶邊認命還",
           score: 7,
           feedback: "荷包痛歸痛，手上這杯手搖就是大人世界最後的溫柔 🧋",
           scores: { survival: 15, taichi: 14, wallet: 14, calm: 15 }
         },
         {
           key: "C",
-          text: "「這筆 1890 元是哪個失憶的我刷的？！」看到總額差點哭出來",
+          text: "「這筆 1890 是誰刷的？」看到總金額想哭",
           score: 3,
           feedback: "刷卡一時爽，帳單火葬場，上個月的自己真的太欠扁了 💸",
           scores: { survival: 10, taichi: 9, wallet: 7, calm: 8 }
         },
         {
           key: "D",
-          text: "帳單通知跳出來那刻直接把螢幕蓋住，決定晚點有勇氣再打開",
+          text: "通知跳出那秒直接蓋螢幕，等有勇氣才打開",
           score: 0,
           feedback: "只要我不點開 App，這筆帳單就還只是個傳說（並沒有）🙈",
           scores: { survival: 4, taichi: 6, wallet: 3, calm: 4 }
@@ -263,32 +263,32 @@ window.BobaAdultLevelData = (function () {
     },
     {
       id: 8,
-      question: "不小心熬夜滑手機或追劇到凌晨三點，隔天早八要開工／開會的生存方式？",
+      question: "不小心熬夜滑手機到凌晨三點，隔天早八怎麼撐？",
       options: [
         {
           key: "A",
-          text: "灌一杯大冰美＋開小窗放空五分鐘，外表依然看起來像早睡乖寶寶",
+          text: "灌大冰美加遮瑕，看起來依舊像早睡乖寶寶",
           score: 7,
           feedback: "只要遮瑕膏與咖啡夠濃，就沒有人看得出你昨天幾點睡 ☕",
           scores: { survival: 16, taichi: 16, wallet: 13, calm: 15 }
         },
         {
           key: "B",
-          text: "根本起不來或頂著超級熊貓眼進公司，眼神寫滿「好想回家睡覺」",
+          text: "頂著重度熊貓眼進場，眼神只寫著想回家睡",
           score: 0,
           feedback: "靈魂還留在被窩裡，坐著的只是一具想喝熱可可的軀殼 🛌",
           scores: { survival: 4, taichi: 5, wallet: 8, calm: 5 }
         },
         {
           key: "C",
-          text: "一早按計畫做完重點交辦、午休補眠 20 分鐘，絕不讓熬夜毀掉進度",
+          text: "一早先收心完成急事，午休補眠絕不誤事",
           score: 10,
           feedback: "會熬夜也能自己收爛攤子，進退有度才是真・滿級大人 ✨",
           scores: { survival: 20, taichi: 18, wallet: 16, calm: 20 }
         },
         {
           key: "D",
-          text: "早上記錄事項寫滿便條紙怕忘記，靠意志力跟Ｂ群撐到下午三點",
+          text: "桌邊貼滿便條紙防忘記，全靠意志力跟Ｂ群",
           score: 3,
           feedback: "靠便條紙保命的努力模樣很真實，記得今天早點關燈休息！",
           scores: { survival: 11, taichi: 10, wallet: 11, calm: 10 }
@@ -297,32 +297,32 @@ window.BobaAdultLevelData = (function () {
     },
     {
       id: 9,
-      question: "正要出門時遇到下雨公車誤點、鑰匙忘在屋裡或電腦檔案突然沒存到這種突發衰事：",
+      question: "出門突遇大雨誤點、沒帶鑰匙或檔案沒存到時：",
       options: [
         {
           key: "A",
-          text: "內心罵一句髒話深呼吸十秒，已經在查備案路線或找鎖匠電話",
+          text: "深呼吸十秒就開始查替代方案，冷靜善後",
           score: 10,
           feedback: "水電師傅跟鎖匠看到你都要敬禮！遇到鳥事不慌最性感 🔧",
           scores: { survival: 22, taichi: 16, wallet: 15, calm: 22 }
         },
         {
           key: "B",
-          text: "慌到差點急哭，第一步先打電話問熟人「我現在怎麼辦啊啊」",
+          text: "慌到差點急哭，立刻打給熟人問怎麼辦呀",
           score: 0,
           feedback: "沒關係！急著找人求救也是人性本能，先把眼淚擦乾再深呼吸 🫂",
           scores: { survival: 4, taichi: 6, wallet: 8, calm: 3 }
         },
         {
           key: "C",
-          text: "愣在原地三分鐘懷疑人生，發一篇限動抱怨完才乖乖善後",
+          text: "愣住三分鐘發個限動抱怨，再認命收爛攤子",
           score: 3,
           feedback: "「拍完限動心情就好一半」——現代人的標準儀式感 📱",
           scores: { survival: 10, taichi: 10, wallet: 10, calm: 9 }
         },
         {
           key: "D",
-          text: "小碎念但手腳沒停過，先通知可能受影響的人再一步步處理",
+          text: "碎念歸碎念，先同步通知受影響的人再處理",
           score: 7,
           feedback: "懂得先同步溝通降低損害，已經是很靠譜的大人範本囉。",
           scores: { survival: 17, taichi: 17, wallet: 14, calm: 16 }
@@ -331,32 +331,32 @@ window.BobaAdultLevelData = (function () {
     },
     {
       id: 10,
-      question: "難得迎來一整天沒排局、誰也沒約你的週末獨處日，你通常怎麼安排？",
+      question: "迎來一整天沒排行程的週末獨處日，你通常怎麼過？",
       options: [
         {
           key: "A",
-          text: "滑手機睡到下午兩點突然好愧疚，最後什麼都沒做只覺得好累",
+          text: "睡到下午兩點只滑手機，起來突然一陣愧疚",
           score: 0,
           feedback: "把休假過出內疚感？放心，大家其實都曾這樣放空一整天 🫠",
           scores: { survival: 5, taichi: 7, wallet: 9, calm: 4 }
         },
         {
           key: "B",
-          text: "早起去市場逛逛順便洗床單、煮碗喜歡吃的麵，安靜替自己充電",
+          text: "早起洗床單去逛市場，替自己煮一餐充電",
           score: 10,
           feedback: "連獨處都能過出從容秩序與香氣，生活掌控力已突破天際 🌿",
           scores: { survival: 20, taichi: 15, wallet: 18, calm: 22 }
         },
         {
           key: "C",
-          text: "點一杯喜歡的飲料配劇宅在家，順手把待洗衣服解決就算贏",
+          text: "買杯飲料在家追劇，順手把待洗衣服解決",
           score: 7,
           feedback: "放鬆跟日常維護剛好取得平衡，最真實療癒的大人日常 ♡",
           scores: { survival: 15, taichi: 13, wallet: 15, calm: 16 }
         },
         {
           key: "D",
-          text: "滑外送清單滑半小時點好鹽酥雞配劇，什麼正經事都不想管",
+          text: "叫鹹酥雞外送配劇，正經事情明天再想啦",
           score: 4,
           feedback: "有時候真正的長大，就是允許自己理直氣壯地耍廢一天！",
           scores: { survival: 11, taichi: 10, wallet: 10, calm: 12 }

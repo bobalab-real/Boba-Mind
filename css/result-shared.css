@@ -744,3 +744,138 @@
     animation: none;
   }
 }
+
+.brv-easter-egg {
+  margin-top: 12px;
+  background: #FFFDF7;
+  border: 1.4px dashed rgba(125, 83, 57, 0.36);
+  border-radius: 16px;
+  padding: 10px 14px;
+}
+
+.brv-easter-egg summary {
+  cursor: pointer;
+  font-family: var(--font-artisan-serif, var(--font-display));
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-cocoa);
+  list-style: none;
+}
+
+.brv-easter-list {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.brv-easter-item {
+  background: #FAF5E4;
+  border-radius: 12px;
+  padding: 9px 11px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.brv-easter-q {
+  color: var(--ink-latte);
+  margin-bottom: 3px;
+}
+
+.brv-easter-fb {
+  color: var(--ink-cocoa);
+  font-weight: 600;
+}
+
+/* 新解鎖波波造型通知橫幅 */
+.brv-pet-unlock-banner {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #FFFDF5 0%, #FAF0D7 100%);
+  border: 1.5px solid rgba(196, 128, 72, 0.45);
+  box-shadow: 0 6px 18px rgba(125, 83, 57, 0.08);
+  animation: brvPetUnlockPop 0.42s cubic-bezier(0.22, 1.25, 0.36, 1);
+}
+
+@keyframes brvPetUnlockPop {
+  0% { opacity: 0; transform: translateY(8px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.brv-pet-unlock-thumb-wrap {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: #FFFDF8;
+  border: 1.2px solid rgba(125, 83, 57, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(125, 83, 57, 0.06);
+}
+
+.brv-pet-unlock-thumb {
+  width: 44px;
+  height: 44px;
+  display: block;
+  object-fit: contain;
+}
+
+.brv-pet-unlock-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brv-pet-unlock-kicker {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: #B85A4E;
+  letter-spacing: 0.02em;
+}
+
+.brv-pet-unlock-name {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #433229;
+  line-height: 1.25;
+}
+
+.brv-pet-unlock-sub {
+  font-size: 0.74rem;
+  color: #7D6252;
+  line-height: 1.35;
+}
+
+.brv-pet-unlock-cta {
+  flex-shrink: 0;
+  padding: 9px 14px !important;
+  font-size: 0.82rem !important;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .brv-pet-unlock-banner {
+    flex-wrap: wrap;
+    padding: 12px 13px;
+    gap: 10px;
+  }
+
+  .brv-pet-unlock-cta {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brv-pet-unlock-banner {
+    animation: none;
+  }
+}

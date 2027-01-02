@@ -274,6 +274,8 @@
   }
 
   function applyFestivalTheme() {
+    const strayMg = document.getElementById("bobaFestivalMarginalia");
+    if (strayMg && strayMg.parentNode) strayMg.parentNode.removeChild(strayMg);
     if (!window.BobaFestivalsData) return null;
     const resolved = window.BobaFestivalsData.resolveActiveFestival(new Date());
     const fest = resolved.festival;

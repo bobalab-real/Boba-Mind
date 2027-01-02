@@ -26,41 +26,39 @@ window.BobaReview2026Data = (function () {
     "survivor-ssr": imgTag("survivor-ssr", "2026 倖存者（SSR）")
   };
 
-  // 30 題完整大題庫（10 大面向 × 各 3 題），隨機不重複抽 8 題
-  // 維度：sloth（擺爛值）、anxiety（內耗值）、delivery（外送/網購依賴）、shyness（社恐值）、energy（能量值）、romance（戀愛腦值）
   const questionBank = [
     // 1. 口頭禪
     {
       id: 1,
       category: "口頭禪",
-      question: "回想一下整個 2026 年，你最常脫口而出的一句口頭禪是？",
+      question: "2026 年最常脫口而出的一句口頭禪是？",
       options: [
-        { key: "A", text: "「算了啦／沒關係」然後繼續躺好", feedback: "把這句刻成 2026 墓誌銘（誤）大概能直接省一半力氣 🛋️", scores: { sloth: 5, anxiety: 1, delivery: 1, shyness: 2, energy: 1, romance: 0 }, tags: ["mvp_sloth", "fermenting"] },
+        { key: "A", text: "「算了啦」說完繼續躺平", feedback: "把這句刻成 2026 墓誌銘（誤）大概能直接省一半力氣 🛋️", scores: { sloth: 5, anxiety: 1, delivery: 1, shyness: 2, energy: 1, romance: 0 }, tags: ["mvp_sloth", "fermenting"] },
         { key: "B", text: "「蛋雕！這個真的先不要」", feedback: "該丟該放棄的都能一句蛋雕，這算另類果斷喔 ✨", scores: { sloth: 2, anxiety: 1, delivery: 1, shyness: 1, energy: 5, romance: 0 }, tags: ["high_energy"] },
-        { key: "C", text: "「我等下是不是講錯話了……」", feedback: "嘴上說沒事，回家在腦內回放 4K 檢討會兩小時 🌙", scores: { sloth: 1, anxiety: 5, delivery: 1, shyness: 4, energy: 1, romance: 1 }, tags: ["night_poet"] },
-        { key: "D", text: "「不管了！先點杯喝的壓壓驚」", feedback: "有事就用手搖跟甜食消災，非常標準的台灣解決方案 🧋", scores: { sloth: 2, anxiety: 2, delivery: 5, shyness: 1, energy: 2, romance: 0 }, tags: ["delivery_vip"] }
+        { key: "C", text: "「我剛剛是不是講錯話了？」", feedback: "嘴上說沒事，回家在腦內回放 4K 檢討會兩小時 🌙", scores: { sloth: 1, anxiety: 5, delivery: 1, shyness: 4, energy: 1, romance: 1 }, tags: ["night_poet"] },
+        { key: "D", text: "「不管了！先點杯飲料壓驚」", feedback: "有事就用手搖跟甜食消災，非常標準的台灣解決方案 🧋", scores: { sloth: 2, anxiety: 2, delivery: 5, shyness: 1, energy: 2, romance: 0 }, tags: ["delivery_vip"] }
       ]
     },
     {
       id: 2,
       category: "口頭禪",
-      question: "遇到別人分享超荒謬的消息，你在聊天室裡最常用的起手式？",
+      question: "聽到超荒謬的消息時，聊天室第一句會回什麼？",
       options: [
-        { key: "A", text: "「真的假的笑死」接著貼出一張迷因梗圖", feedback: "只要我丟出梗圖的速度夠快，沒人發現我在敷衍 🤡", scores: { sloth: 3, anxiety: 0, delivery: 1, shyness: 2, energy: 3, romance: 0 }, tags: ["nonsense_reply"] },
-        { key: "B", text: "只回一張貓咪點頭貼圖就優雅收工", feedback: "靠貓咪貼圖走遍天下，省電效率高達 99% 🐱", scores: { sloth: 4, anxiety: 0, delivery: 0, shyness: 4, energy: 1, romance: 0 }, tags: ["sticker_master"] },
-        { key: "C", text: "狂打兩百字真情實感幫對方氣憤分析", feedback: "你的情緒價值永遠滿格送出，記得留點電量給自己呀 🍜", scores: { sloth: 0, anxiety: 3, delivery: 1, shyness: 0, energy: 4, romance: 3 }, tags: ["beef_noodle"] },
-        { key: "D", text: "已讀心裡OS三句，兩天後才發現沒送出", feedback: "腦內已聊天五百回合，實際視窗一片荒蕪 👻", scores: { sloth: 3, anxiety: 2, delivery: 0, shyness: 5, energy: 1, romance: 0 }, tags: ["vanish_pro"] }
+        { key: "A", text: "先回「笑死」再丟張梗圖", feedback: "只要我丟出梗圖的速度夠快，沒人發現我在敷衍 🤡", scores: { sloth: 3, anxiety: 0, delivery: 1, shyness: 2, energy: 3, romance: 0 }, tags: ["nonsense_reply"] },
+        { key: "B", text: "傳一張貓咪點頭貼圖結束對話", feedback: "靠貓咪貼圖走遍天下，省電效率高達 99% 🐱", scores: { sloth: 4, anxiety: 0, delivery: 0, shyness: 4, energy: 1, romance: 0 }, tags: ["sticker_master"] },
+        { key: "C", text: "認真打兩百字幫對方分析", feedback: "你的情緒價值永遠滿格送出，記得留點電量給自己呀 🍜", scores: { sloth: 0, anxiety: 3, delivery: 1, shyness: 0, energy: 4, romance: 3 }, tags: ["beef_noodle"] },
+        { key: "D", text: "在心裡吐槽完卻忘記按送出", feedback: "腦內已聊天五百回合，實際視窗一片荒蕪 👻", scores: { sloth: 3, anxiety: 2, delivery: 0, shyness: 5, energy: 1, romance: 0 }, tags: ["vanish_pro"] }
       ]
     },
     {
       id: 3,
       category: "口頭禪",
-      question: "同事或同學問你「最近還好嗎？」，你最真實的標準回答？",
+      question: "別人問你「最近還好嗎？」，心裡真實的回答是？",
       options: [
-        { key: "A", text: "微笑說「都很好呀！」轉頭眼神死喝冰美式", feedback: "表面影帝影后級演技，內心尖叫分貝早已破表 ☕", scores: { sloth: 1, anxiety: 4, delivery: 1, shyness: 2, energy: 3, romance: 0 }, tags: ["calm_facade"] },
-        { key: "B", text: "「有在呼吸就算活著了謝謝關心」", feedback: "能把「有呼吸」列為年度 KPI 也是真誠到有點好笑 🫧", scores: { sloth: 5, anxiety: 1, delivery: 1, shyness: 2, energy: 1, romance: 0 }, tags: ["mvp_sloth"] },
-        { key: "C", text: "「快撐過這波了！這週過完我就無敵」", feedback: "雖然每週都在講同一句，但你還真的就這樣撐過整年 💛", scores: { sloth: 1, anxiety: 2, delivery: 1, shyness: 0, energy: 5, romance: 0 }, tags: ["high_energy", "ssr_spark"] },
-        { key: "D", text: "「好想下班／好想回家睡覺」每日念十遍", feedback: "靈魂已準時打卡下班，只剩軀殼在配合演出 🛏️", scores: { sloth: 4, anxiety: 2, delivery: 1, shyness: 3, energy: 1, romance: 0 }, tags: ["quilt_guardian", "year_blur"] }
+        { key: "A", text: "微笑說很好，轉頭猛喝冰美式", feedback: "表面影帝影后級演技，內心尖叫分貝早已破表 ☕", scores: { sloth: 1, anxiety: 4, delivery: 1, shyness: 2, energy: 3, romance: 0 }, tags: ["calm_facade"] },
+        { key: "B", text: "「還有在呼吸就算活著了吧」", feedback: "能把「有呼吸」列為年度 KPI 也是真誠到有點好笑 🫧", scores: { sloth: 5, anxiety: 1, delivery: 1, shyness: 2, energy: 1, romance: 0 }, tags: ["mvp_sloth"] },
+        { key: "C", text: "「撐過這週我就無敵了啦！」", feedback: "雖然每週都在講同一句，但你還真的就這樣撐過整年 💛", scores: { sloth: 1, anxiety: 2, delivery: 1, shyness: 0, energy: 5, romance: 0 }, tags: ["high_energy", "ssr_spark"] },
+        { key: "D", text: "「好想回家睡覺」每天默念十遍", feedback: "靈魂已準時打卡下班，只剩軀殼在配合演出 🛏️", scores: { sloth: 4, anxiety: 2, delivery: 1, shyness: 3, energy: 1, romance: 0 }, tags: ["quilt_guardian", "year_blur"] }
       ]
     },
 
@@ -68,34 +66,34 @@ window.BobaReview2026Data = (function () {
     {
       id: 4,
       category: "存款流向",
-      question: "如果調閱 2026 你的帳單圓餅圖，佔比最荒謬卻無法解釋的是？",
+      question: "2026 年帳單裡，佔比最神祕的一筆支出是？",
       options: [
-        { key: "A", text: "外送平台運費＋手搖加料的微糖小確幸", feedback: "這不叫亂花錢，這叫每天幫自己買一點繼續奮鬥的續命水 🧋", scores: { sloth: 2, anxiety: 1, delivery: 5, shyness: 2, energy: 1, romance: 0 }, tags: ["delivery_vip"] },
-        { key: "B", text: "半夜一點打開網拍免運門檻湊出來的廢物", feedback: "夜深人靜的時候，購物車真的會自動長出神奇療癒力 🛍️", scores: { sloth: 2, anxiety: 3, delivery: 5, shyness: 1, energy: 1, romance: 0 }, tags: ["shopping_victim"] },
-        { key: "C", text: "請朋友或曖昧對象吃飯喝咖啡的貼心局", feedback: "錢沒有不見，只是換成別人的快樂……明年記得疼自己！🥺", scores: { sloth: 0, anxiety: 2, delivery: 2, shyness: 0, energy: 3, romance: 5 }, tags: ["pure_love", "beef_noodle"] },
-        { key: "D", text: "意外有存下一筆小小的緊急預備金", feedback: "在一堆漲價與誘惑裡居然能守住荷包，2026 大勝利 ✨", scores: { sloth: 0, anxiety: 1, delivery: 0, shyness: 1, energy: 5, romance: 0 }, tags: ["high_energy"] }
+        { key: "A", text: "外送運費加上每天一杯手搖", feedback: "這不叫亂花錢，這叫每天幫自己買一點繼續奮鬥的續命水 🧋", scores: { sloth: 2, anxiety: 1, delivery: 5, shyness: 2, energy: 1, romance: 0 }, tags: ["delivery_vip"] },
+        { key: "B", text: "半夜網購為了湊免運買的小廢物", feedback: "夜深人靜的時候，購物車真的會自動長出神奇療癒力 🛍️", scores: { sloth: 2, anxiety: 3, delivery: 5, shyness: 1, energy: 1, romance: 0 }, tags: ["shopping_victim"] },
+        { key: "C", text: "請朋友或曖昧對象吃吃喝喝", feedback: "錢沒有不見，只是換成別人的快樂……明年記得疼自己！🥺", scores: { sloth: 0, anxiety: 2, delivery: 2, shyness: 0, energy: 3, romance: 5 }, tags: ["pure_love", "beef_noodle"] },
+        { key: "D", text: "居然意外存下一筆緊急預備金", feedback: "在一堆漲價與誘惑裡居然能守住荷包，2026 大勝利 ✨", scores: { sloth: 0, anxiety: 1, delivery: 0, shyness: 1, energy: 5, romance: 0 }, tags: ["high_energy"] }
       ]
     },
     {
       id: 5,
       category: "存款流向",
-      question: "發薪日或拿到一筆小收入的隔週，你最常出現的經濟奇蹟？",
+      question: "領完薪水後的隔週，戶頭最常上演什麼劇情？",
       options: [
-        { key: "A", text: "月初覺得自己是石油大亨，月中開始找友善時光", feedback: "短短十天體驗從皇帝到超商乞丐（誤）的極限三溫暖 💸", scores: { sloth: 2, anxiety: 3, delivery: 4, shyness: 1, energy: 2, romance: 0 }, tags: ["shopping_victim", "ssr_spark"] },
-        { key: "B", text: "先繳房租水電、再幫貓狗或推坑小物買單", feedback: "表面精算打平，心裡其實一直在為喜歡的小事付錢 ✨", scores: { sloth: 1, anxiety: 2, delivery: 3, shyness: 1, energy: 4, romance: 1 }, tags: ["calm_facade"] },
-        { key: "C", text: "什麼都懶得出門買，宅在家裡意外沒怎麼花", feedback: "終極社恐兼被窩防守省錢大法，不出門零消費！🛡️", scores: { sloth: 4, anxiety: 1, delivery: 1, shyness: 5, energy: 2, romance: 0 }, tags: ["quilt_guardian", "vanish_pro"] },
-        { key: "D", text: "直接記帳拆信封，每週額度超標就自我檢討", feedback: "高度自律又有韌性，完全沒在開玩笑的生存大師 💪", scores: { sloth: 0, anxiety: 1, delivery: 0, shyness: 1, energy: 5, romance: 0 }, tags: ["high_energy"] }
+        { key: "A", text: "月初像石油大亨，月底吃友善時光", feedback: "短短十天體驗從皇帝到超商乞丐（誤）的極限三溫暖 💸", scores: { sloth: 2, anxiety: 3, delivery: 4, shyness: 1, energy: 2, romance: 0 }, tags: ["shopping_victim", "ssr_spark"] },
+        { key: "B", text: "繳完固定開銷，只為喜歡的事付錢", feedback: "表面精算打平，心裡其實一直在為喜歡的小事付錢 ✨", scores: { sloth: 1, anxiety: 2, delivery: 3, shyness: 1, energy: 4, romance: 1 }, tags: ["calm_facade"] },
+        { key: "C", text: "週末都宅在家，省錢全靠懶得出門", feedback: "終極社恐兼被窩防守省錢大法，不出門零消費！🛡️", scores: { sloth: 4, anxiety: 1, delivery: 1, shyness: 5, energy: 2, romance: 0 }, tags: ["quilt_guardian", "vanish_pro"] },
+        { key: "D", text: "認真記帳分配預算，完全沒透支", feedback: "高度自律又有韌性，完全沒在開玩笑的生存大師 💪", scores: { sloth: 0, anxiety: 1, delivery: 0, shyness: 1, energy: 5, romance: 0 }, tags: ["high_energy"] }
       ]
     },
     {
       id: 6,
       category: "存款流向",
-      question: "每次下單買看起來很酷但可能用不到的小物，你的內心理由？",
+      question: "手滑下單買小廢物的時候，心裡給自己的理由是？",
       options: [
-        { key: "A", text: "「工作這麼苦，這兩百塊算精神賠償費」", feedback: "2026 的療癒稅繳得很準時喔，精神健康無價（吧）📦", scores: { sloth: 2, anxiety: 2, delivery: 5, shyness: 1, energy: 2, romance: 0 }, tags: ["shopping_victim"] },
-        { key: "B", text: "買回家供奉在桌上，證明我也有生活情調", feedback: "使用次數 1 次，放在桌上帶來的好心情 365 天 🎀", scores: { sloth: 3, anxiety: 2, delivery: 3, shyness: 2, energy: 2, romance: 1 }, tags: ["year_blur", "fermenting"] },
-        { key: "C", text: "放入購物車放一個月，最後冷靜全部刪除", feedback: "懂得延遲滿足的狠人，連網拍演算法都拐不到你 🧾", scores: { sloth: 0, anxiety: 2, delivery: 1, shyness: 1, energy: 5, romance: 0 }, tags: ["calm_facade", "high_energy"] },
-        { key: "D", text: "為了湊免運順手多買了三樣其實沒想要的", feedback: "為了省 60 元運費多花 390 元，經典台灣數學謎題 😂", scores: { sloth: 2, anxiety: 2, delivery: 5, shyness: 1, energy: 1, romance: 0 }, tags: ["delivery_vip", "shopping_victim"] }
+        { key: "A", text: "「工作這麼苦，算精神賠償費」", feedback: "2026 的療癒稅繳得很準時喔，精神健康無價（吧）📦", scores: { sloth: 2, anxiety: 2, delivery: 5, shyness: 1, energy: 2, romance: 0 }, tags: ["shopping_victim"] },
+        { key: "B", text: "就算很少用，擺在桌上看著也開心", feedback: "使用次數 1 次，放在桌上帶來的好心情 365 天 🎀", scores: { sloth: 3, anxiety: 2, delivery: 3, shyness: 2, energy: 2, romance: 1 }, tags: ["year_blur", "fermenting"] },
+        { key: "C", text: "先放購物車一個月，冷靜後全刪除", feedback: "懂得延遲滿足的狠人，連網拍演算法都拐不到你 🧾", scores: { sloth: 0, anxiety: 2, delivery: 1, shyness: 1, energy: 5, romance: 0 }, tags: ["calm_facade", "high_energy"] },
+        { key: "D", text: "為了省六十元運費多買了兩百元", feedback: "為了省 60 元運費多花 390 元，經典台灣數學謎題 😂", scores: { sloth: 2, anxiety: 2, delivery: 5, shyness: 1, energy: 1, romance: 0 }, tags: ["delivery_vip", "shopping_victim"] }
       ]
     },
 
@@ -103,34 +101,34 @@ window.BobaReview2026Data = (function () {
     {
       id: 7,
       category: "熬夜與早睡",
-      question: "明明 2026 許願說要「11 點睡覺」，結果晚上 11 點半你在做什麼？",
+      question: "明明許願十一點要睡，結果十一點半你還在：",
       options: [
-        { key: "A", text: "剛洗好澡開始滑短影音，一滑就凌晨兩點", feedback: "深夜兩點才覺得這一天終於真正屬於自己，冠軍頒給你 🏆", scores: { sloth: 3, anxiety: 2, delivery: 2, shyness: 2, energy: 2, romance: 0 }, tags: ["night_champ"] },
-        { key: "B", text: "閉眼腦袋瘋狂重播五年前做過的蠢事", feedback: "4K 超高畫質睡前黑歷史播放器準時開播，抱抱你 🫂", scores: { sloth: 1, anxiety: 5, delivery: 0, shyness: 3, energy: 1, romance: 1 }, tags: ["night_poet"] },
-        { key: "C", text: "已經鑽進棉被裡發出穩定的呼吸聲睡著了", feedback: "2026 最令人羨慕超能力：準時睡覺不拖泥帶水！🌙", scores: { sloth: 2, anxiety: 0, delivery: 0, shyness: 2, energy: 5, romance: 0 }, tags: ["high_energy"] },
-        { key: "D", text: "等某個人的晚安訊息，結果滑到手機砸到臉", feedback: "手機砸臉的痛都沒有期待落空的酸痛（拍拍肩）🥹", scores: { sloth: 2, anxiety: 3, delivery: 1, shyness: 1, energy: 1, romance: 5 }, tags: ["pure_love"] }
+        { key: "A", text: "滑短影音一路停不下來到兩點", feedback: "深夜兩點才覺得這一天終於真正屬於自己，冠軍頒給你 🏆", scores: { sloth: 3, anxiety: 2, delivery: 2, shyness: 2, energy: 2, romance: 0 }, tags: ["night_champ"] },
+        { key: "B", text: "閉上眼卻開始回想五年前的糗事", feedback: "4K 超高畫質睡前黑歷史播放器準時開播，抱抱你 🫂", scores: { sloth: 1, anxiety: 5, delivery: 0, shyness: 3, energy: 1, romance: 1 }, tags: ["night_poet"] },
+        { key: "C", text: "乖乖鑽進棉被裡三分鐘秒睡著", feedback: "2026 最令人羨慕超能力：準時睡覺不拖泥帶水！🌙", scores: { sloth: 2, anxiety: 0, delivery: 0, shyness: 2, energy: 5, romance: 0 }, tags: ["high_energy"] },
+        { key: "D", text: "邊等某人的晚安邊滑到手機砸臉", feedback: "手機砸臉的痛都沒有期待落空的酸痛（拍拍肩）🥹", scores: { sloth: 2, anxiety: 3, delivery: 1, shyness: 1, energy: 1, romance: 5 }, tags: ["pure_love"] }
       ]
     },
     {
       id: 8,
       category: "熬夜與早睡",
-      question: "深夜一點半肚子餓又睡不著時，你的 2026 年習慣動作？",
+      question: "半夜一點半肚子有點餓又睡不著，你通常怎麼做？",
       options: [
-        { key: "A", text: "在房間穩定滾動等待天亮，餓到直接關機", feedback: "靠省電待機撐過消夜攻擊，棉被守護力滿點 🛏️", scores: { sloth: 5, anxiety: 1, delivery: 0, shyness: 3, energy: 1, romance: 0 }, tags: ["quilt_guardian", "fermenting"] },
-        { key: "B", text: "打開外送 App 點鹽酥雞＋無糖綠（假裝健康）", feedback: "無糖綠就是你的心靈免死金牌，外送 VIP 實至名歸 🍟", scores: { sloth: 2, anxiety: 1, delivery: 5, shyness: 1, energy: 2, romance: 0 }, tags: ["delivery_vip", "night_champ"] },
-        { key: "C", text: "朋友一喊「走啦吃牛肉麵」竟然就真的出門了", feedback: "凌晨四點牛肉麵永遠少不了你的身影，太夠義氣了 🍜", scores: { sloth: 0, anxiety: 2, delivery: 2, shyness: 0, energy: 4, romance: 3 }, tags: ["beef_noodle"] },
-        { key: "D", text: "喝杯溫開水看五分鐘書，明天還要上班乖乖睡", feedback: "超強大人自制力，請把這份穩重分一點給大家吧 ☕", scores: { sloth: 0, anxiety: 1, delivery: 0, shyness: 1, energy: 5, romance: 0 }, tags: ["calm_facade"] }
+        { key: "A", text: "在床上翻兩圈就閉眼撐到天亮", feedback: "靠省電待機撐過消夜攻擊，棉被守護力滿點 🛏️", scores: { sloth: 5, anxiety: 1, delivery: 0, shyness: 3, energy: 1, romance: 0 }, tags: ["quilt_guardian", "fermenting"] },
+        { key: "B", text: "點鹹酥雞配無糖綠茶假裝沒負擔", feedback: "無糖綠就是你的心靈免死金牌，外送 VIP 實至名歸 🍟", scores: { sloth: 2, anxiety: 1, delivery: 5, shyness: 1, energy: 2, romance: 0 }, tags: ["delivery_vip", "night_champ"] },
+        { key: "C", text: "朋友臨時揪吃宵夜居然直接出門", feedback: "凌晨四點牛肉麵永遠少不了你的身影，太夠義氣了 🍜", scores: { sloth: 0, anxiety: 2, delivery: 2, shyness: 0, energy: 4, romance: 3 }, tags: ["beef_noodle"] },
+        { key: "D", text: "喝口溫水想到明天要上班趕緊睡", feedback: "超強大人自制力，請把這份穩重分一點給大家吧 ☕", scores: { sloth: 0, anxiety: 1, delivery: 0, shyness: 1, energy: 5, romance: 0 }, tags: ["calm_facade"] }
       ]
     },
     {
       id: 9,
       category: "熬夜與早睡",
-      question: "星期日晚上突然想起明天要上班／上課，你通常是幾點睡著的？",
+      question: "星期天晚上想到明天要上班上課，你幾點會睡著？",
       options: [
-        { key: "A", text: "捨不得週日結束，報復性撐到兩點半才閉眼", feedback: "越要面對現實越不想睡著，結果週一早上靈魂還在去年 😵", scores: { sloth: 3, anxiety: 3, delivery: 1, shyness: 2, energy: 1, romance: 0 }, tags: ["night_champ", "year_blur"] },
-        { key: "B", text: "在床上翻來覆去焦慮明天待辦事項到兩點", feedback: "身體還沒出門上班，精神已經在加班了啦 🕯️", scores: { sloth: 1, anxiety: 5, delivery: 0, shyness: 2, energy: 2, romance: 0 }, tags: ["night_poet"] },
-        { key: "C", text: "下午早早睡滿回血，晚上反而精神好到整理房間", feedback: "能在混亂裡自己調回節奏，真的有兩把刷子 ✨", scores: { sloth: 1, anxiety: 1, delivery: 1, shyness: 2, energy: 5, romance: 0 }, tags: ["high_energy"] },
-        { key: "D", text: "從星期五晚上一路半發酵式斷斷續續睡到星期一", feedback: "週末都在穩穩發酵中，難怪皮膚氣色還撐得住 🥐", scores: { sloth: 5, anxiety: 1, delivery: 1, shyness: 4, energy: 1, romance: 0 }, tags: ["fermenting", "mvp_sloth"] }
+        { key: "A", text: "捨不得放假結束，一路拖到兩點半", feedback: "越要面對現實越不想睡著，結果週一早上靈魂還在去年 😵", scores: { sloth: 3, anxiety: 3, delivery: 1, shyness: 2, energy: 1, romance: 0 }, tags: ["night_champ", "year_blur"] },
+        { key: "B", text: "在床上翻來覆去焦慮明天的待辦", feedback: "身體還沒出門上班，精神已經在加班了啦 🕯️", scores: { sloth: 1, anxiety: 5, delivery: 0, shyness: 2, energy: 2, romance: 0 }, tags: ["night_poet"] },
+        { key: "C", text: "下午先小睡補眠，晚上還整理房間", feedback: "能在混亂裡自己調回節奏，真的有兩把刷子 ✨", scores: { sloth: 1, anxiety: 1, delivery: 1, shyness: 2, energy: 5, romance: 0 }, tags: ["high_energy"] },
+        { key: "D", text: "從週五一路斷斷續續睡到週一早", feedback: "週末都在穩穩發酵中，難怪皮膚氣色還撐得住 🥐", scores: { sloth: 5, anxiety: 1, delivery: 1, shyness: 4, energy: 1, romance: 0 }, tags: ["fermenting", "mvp_sloth"] }
       ]
     },
 
@@ -138,34 +136,34 @@ window.BobaReview2026Data = (function () {
     {
       id: 10,
       category: "回訊息習慣",
-      question: "通訊軟體未讀紅點破 99+ 時，2026 年的你採取哪種處世哲學？",
+      question: "通訊軟體未讀紅點破 99+ 時，你的處理原則是？",
       options: [
-        { key: "A", text: "通知早就關勿擾焊死了，看到緣分到再回", feedback: "人間蒸發界的隱形冠軍，能找到你的人真是不簡單 🔋", scores: { sloth: 3, anxiety: 1, delivery: 0, shyness: 5, energy: 1, romance: 0 }, tags: ["vanish_pro"] },
-        { key: "B", text: "只回最重要幾則，其他用一張貼圖和平結束", feedback: "一隻胖貓圖就能終結一串麻煩對話，大師請收我為徒 🐱", scores: { sloth: 3, anxiety: 0, delivery: 1, shyness: 4, energy: 2, romance: 0 }, tags: ["sticker_master"] },
-        { key: "C", text: "超怕被討厭！洗澡衝出來也要把每則都認真回完", feedback: "對別人的訊息超有責任感，記得別太委屈自己喘口氣 💙", scores: { sloth: 0, anxiety: 4, delivery: 1, shyness: 1, energy: 3, romance: 3 }, tags: ["beef_noodle", "calm_facade"] },
-        { key: "D", text: "跳出一堆正經長訊，我都用超荒謬幹話回過去", feedback: "只要回得夠離奇，別人反而猜不透你到底有沒有生氣 😂", scores: { sloth: 2, anxiety: 1, delivery: 1, shyness: 1, energy: 4, romance: 0 }, tags: ["nonsense_reply"] }
+        { key: "A", text: "永遠開著勿擾，看心情和緣分再回", feedback: "人間蒸發界的隱形冠軍，能找到你的人真是不簡單 🔋", scores: { sloth: 3, anxiety: 1, delivery: 0, shyness: 5, energy: 1, romance: 0 }, tags: ["vanish_pro"] },
+        { key: "B", text: "只回重要正事，其他全靠貼圖收尾", feedback: "一隻胖貓圖就能終結一串麻煩對話，大師請收我為徒 🐱", scores: { sloth: 3, anxiety: 0, delivery: 1, shyness: 4, energy: 2, romance: 0 }, tags: ["sticker_master"] },
+        { key: "C", text: "超怕漏回失禮，洗完澡立刻衝出回", feedback: "對別人的訊息超有責任感，記得別太委屈自己喘口氣 💙", scores: { sloth: 0, anxiety: 4, delivery: 1, shyness: 1, energy: 3, romance: 3 }, tags: ["beef_noodle", "calm_facade"] },
+        { key: "D", text: "不管對方多認真，先用幹話反回他", feedback: "只要回得夠離奇，別人反而猜不透你到底有沒有生氣 😂", scores: { sloth: 2, anxiety: 1, delivery: 1, shyness: 1, energy: 4, romance: 0 }, tags: ["nonsense_reply"] }
       ]
     },
     {
       id: 11,
       category: "回訊息習慣",
-      question: "朋友傳了 45 秒長語音過來，你在 2026 年點開的瞬間心理反應？",
+      question: "朋友突然傳了 45 秒的長語音過來，你當下的反應是？",
       options: [
-        { key: "A", text: "默默關掉靜靜等晚上有勇氣再戴耳機聽", feedback: "看到語音秒數破 30 秒，社恐雷達直接響起警報 🚨", scores: { sloth: 2, anxiety: 3, delivery: 0, shyness: 5, energy: 1, romance: 0 }, tags: ["vanish_pro"] },
-        { key: "B", text: "點語音轉文字功能，讀歪了也直接順著亂回", feedback: "把語音轉錯的荒謬字當真繼續接話，幽默感天選之人 🤣", scores: { sloth: 3, anxiety: 0, delivery: 1, shyness: 2, energy: 3, romance: 0 }, tags: ["nonsense_reply"] },
-        { key: "C", text: "邊喝茶邊配 2 倍速聽完，立刻語音聊回去", feedback: "電量還很充沛！這種朋友相處起來超爽快 ✨", scores: { sloth: 0, anxiety: 1, delivery: 1, shyness: 0, energy: 5, romance: 1 }, tags: ["high_energy"] },
-        { key: "D", text: "聽三秒覺得好像沒急事，先傳一張「收到👍」貼圖", feedback: "不點破又不失禮貌的敷衍天花板，貼圖之神在此 🙏", scores: { sloth: 4, anxiety: 1, delivery: 0, shyness: 4, energy: 2, romance: 0 }, tags: ["sticker_master"] }
+        { key: "A", text: "先不點開，等有心理準備再戴耳機", feedback: "看到語音秒數破 30 秒，社恐雷達直接響起警報 🚨", scores: { sloth: 2, anxiety: 3, delivery: 0, shyness: 5, energy: 1, romance: 0 }, tags: ["vanish_pro"] },
+        { key: "B", text: "語音轉文字常翻車，順著錯字亂回", feedback: "把語音轉錯的荒謬字當真繼續接話，幽默感天選之人 🤣", scores: { sloth: 3, anxiety: 0, delivery: 1, shyness: 2, energy: 3, romance: 0 }, tags: ["nonsense_reply"] },
+        { key: "C", text: "開兩倍速聽完馬上也用語音回覆", feedback: "電量還很充沛！這種朋友相處起來超爽快 ✨", scores: { sloth: 0, anxiety: 1, delivery: 1, shyness: 0, energy: 5, romance: 1 }, tags: ["high_energy"] },
+        { key: "D", text: "先聽前三秒就傳張「收到👍」貼圖", feedback: "不點破又不失禮貌的敷衍天花板，貼圖之神在此 🙏", scores: { sloth: 4, anxiety: 1, delivery: 0, shyness: 4, energy: 2, romance: 0 }, tags: ["sticker_master"] }
       ]
     },
     {
       id: 12,
       category: "回訊息習慣",
-      question: "如果 2026 你不小心已讀忘記回別人三天才想起來：",
+      question: "不小心已讀了別人忘記回，三天後突然想起來：",
       options: [
-        { key: "A", text: "心裡慌成一團編了四行道歉才按送出", feedback: "半夜三點還在為忘記回訊內耗，你真的太善良了 🥺", scores: { sloth: 1, anxiety: 5, delivery: 0, shyness: 3, energy: 1, romance: 1 }, tags: ["night_poet"] },
-        { key: "B", text: "假裝沒事只先丟一張剛拍的搞笑貓貓圖開啟新局", feedback: "只要我假裝失憶得夠自然，前情提要就不存在 🐈", scores: { sloth: 3, anxiety: 1, delivery: 1, shyness: 2, energy: 3, romance: 0 }, tags: ["sticker_master", "year_blur"] },
-        { key: "C", text: "已經拖三天了乾脆直接失蹤當這件事沒發生過", feedback: "從已讀忘記變成正式人間蒸發，沒事下次見面再聊 🌫️", scores: { sloth: 5, anxiety: 1, delivery: 0, shyness: 5, energy: 0, romance: 0 }, tags: ["vanish_pro", "mvp_sloth"] },
-        { key: "D", text: "坦白說「抱歉這幾天忙到炸掉！現在才看」然後解決", feedback: "真誠不拖泥帶水的處理方式，意外穩重滿分喔 👏", scores: { sloth: 0, anxiety: 1, delivery: 0, shyness: 1, energy: 5, romance: 0 }, tags: ["calm_facade"] }
+        { key: "A", text: "慌張寫四行真心道歉才敢按送出", feedback: "半夜三點還在為忘記回訊內耗，你真的太善良了 🥺", scores: { sloth: 1, anxiety: 5, delivery: 0, shyness: 3, energy: 1, romance: 1 }, tags: ["night_poet"] },
+        { key: "B", text: "假裝失憶沒事，丟貓圖重開話題", feedback: "只要我假裝失憶得夠自然，前情提要就不存在 🐈", scores: { sloth: 3, anxiety: 1, delivery: 1, shyness: 2, energy: 3, romance: 0 }, tags: ["sticker_master", "year_blur"] },
+        { key: "C", text: "都拖三天了太尷尬，乾脆直接失蹤", feedback: "從已讀忘記變成正式人間蒸發，沒事下次見面再聊 🌫️", scores: { sloth: 5, anxiety: 1, delivery: 0, shyness: 5, energy: 0, romance: 0 }, tags: ["vanish_pro", "mvp_sloth"] },
+        { key: "D", text: "誠實說前陣子太忙，現在好好補回", feedback: "真誠不拖泥帶水的處理方式，意外穩重滿分喔 👏", scores: { sloth: 0, anxiety: 1, delivery: 0, shyness: 1, energy: 5, romance: 0 }, tags: ["calm_facade"] }
       ]
     },
 
@@ -173,34 +171,34 @@ window.BobaReview2026Data = (function () {
     {
       id: 13,
       category: "想蛋雕的惡習",
-      question: "年底盤點自己最想在 2027 年一腳蛋雕（斷捨離）掉的壞習慣？",
+      question: "趁著年底大掃除，最想把哪個壞習慣直接丟掉？",
       options: [
-        { key: "A", text: "太容易替別人操心、明明不是我的事也內耗半天", feedback: "2026 把情緒價值批發出去太多了，明年請先留一半給自己 🍜", scores: { sloth: 0, anxiety: 5, delivery: 0, shyness: 2, energy: 2, romance: 3 }, tags: ["beef_noodle", "night_poet"] },
-        { key: "B", text: "一進被窩滑手機就忘記時間，每天後悔昨天幹嘛不睡", feedback: "報復性熬夜選手年終心聲大合唱：手機真的很香但眼圈好黑 🦉", scores: { sloth: 3, anxiety: 2, delivery: 2, shyness: 2, energy: 1, romance: 0 }, tags: ["night_champ"] },
-        { key: "C", text: "每次壓力大就打開網購跟外送，貨到又問自己買這幹嘛", feedback: "一邊收包裹開心一邊看對帳單心痛，經典療癒稅輪迴 📦", scores: { sloth: 2, anxiety: 3, delivery: 5, shyness: 1, energy: 1, romance: 0 }, tags: ["shopping_victim", "delivery_vip"] },
-        { key: "D", text: "做什麼都只立 flag 三分鐘熱度，然後原地繼續擺爛", feedback: "立了 18 次要早睡運動學英文，唯一完整達成：繼續呼吸 🛋️", scores: { sloth: 5, anxiety: 1, delivery: 1, shyness: 2, energy: 1, romance: 0 }, tags: ["mvp_sloth", "fermenting"] }
+        { key: "A", text: "別人的破事卻讓自己免費內耗半天", feedback: "2026 把情緒價值批發出去太多了，明年請先留一半給自己 🍜", scores: { sloth: 0, anxiety: 5, delivery: 0, shyness: 2, energy: 2, romance: 3 }, tags: ["beef_noodle", "night_poet"] },
+        { key: "B", text: "睡前一直滑手機滑到後悔熬夜", feedback: "報復性熬夜選手年終心聲大合唱：手機真的很香但眼圈好黑 🦉", scores: { sloth: 3, anxiety: 2, delivery: 2, shyness: 2, energy: 1, romance: 0 }, tags: ["night_champ"] },
+        { key: "C", text: "壓力大就瘋狂叫外送或下單網購", feedback: "一邊收包裹開心一邊看對帳單心痛，經典療癒稅輪迴 📦", scores: { sloth: 2, anxiety: 3, delivery: 5, shyness: 1, energy: 1, romance: 0 }, tags: ["shopping_victim", "delivery_vip"] },
+        { key: "D", text: "立了一堆 Flag 結果還躺在原地", feedback: "立了 18 次要早睡運動學英文，唯一完整達成：繼續呼吸 🛋️", scores: { sloth: 5, anxiety: 1, delivery: 1, shyness: 2, energy: 1, romance: 0 }, tags: ["mvp_sloth", "fermenting"] }
       ]
     },
     {
       id: 14,
       category: "想蛋雕的惡習",
-      question: "每次下定決心「從明天開始我要徹底改變生活作息！」結果隔天：",
+      question: "發誓「明天開始要改掉熬夜與拖延！」的隔天通常會：",
       options: [
-        { key: "A", text: "明天再開始好了，今天先好好在床上發酵", feedback: "明天永遠在明天，穩穩發酵的人生最省氣力了 🥐", scores: { sloth: 5, anxiety: 1, delivery: 1, shyness: 3, energy: 1, romance: 0 }, tags: ["fermenting", "quilt_guardian"] },
-        { key: "B", text: "堅持了兩天，第三天被鳥事氣到點珍奶炸雞慰勞自己", feedback: "兩天也算贏了兩天！至少下午茶是真的香噴噴 🧋", scores: { sloth: 2, anxiety: 2, delivery: 5, shyness: 1, energy: 2, romance: 0 }, tags: ["delivery_vip"] },
-        { key: "C", text: "表面照表操課超穩重，只有自己知道差點在桌前哭出來", feedback: "外表超靠譜但內心早就在尖叫，辛苦了表面大人 🥺", scores: { sloth: 0, anxiety: 4, delivery: 1, shyness: 2, energy: 4, romance: 0 }, tags: ["calm_facade"] },
-        { key: "D", text: "跌倒了幾次還是有改掉一點點，算對得起今年的自己", feedback: "沒有追求滿分卻也默默升級了，這就是倖存者的強大 ✨", scores: { sloth: 2, anxiety: 2, delivery: 1, shyness: 1, energy: 4, romance: 0 }, tags: ["ssr_spark"] }
+        { key: "A", text: "算了再等一天，先在床上發酵一下", feedback: "明天永遠在明天，穩穩發酵的人生最省氣力了 🥐", scores: { sloth: 5, anxiety: 1, delivery: 1, shyness: 3, energy: 1, romance: 0 }, tags: ["fermenting", "quilt_guardian"] },
+        { key: "B", text: "忍了兩天，第三天立刻點爆炸雞", feedback: "兩天也算贏了兩天！至少下午茶是真的香噴噴 🧋", scores: { sloth: 2, anxiety: 2, delivery: 5, shyness: 1, energy: 2, romance: 0 }, tags: ["delivery_vip"] },
+        { key: "C", text: "表面穩重照表做，內心其實快崩潰", feedback: "外表超靠譜但內心早就在尖叫，辛苦了表面大人 🥺", scores: { sloth: 0, anxiety: 4, delivery: 1, shyness: 2, energy: 4, romance: 0 }, tags: ["calm_facade"] },
+        { key: "D", text: "雖然有破功過，但確實變好一點點", feedback: "沒有追求滿分卻也默默升級了，這就是倖存者的強大 ✨", scores: { sloth: 2, anxiety: 2, delivery: 1, shyness: 1, energy: 4, romance: 0 }, tags: ["ssr_spark"] }
       ]
     },
     {
       id: 15,
       category: "想蛋雕的惡習",
-      question: "遇到「超麻煩但遲早得處理的雜事」，你的真實拖延紀錄？",
+      question: "面對遲早得處理的麻煩雜事，你通常都怎麼面對？",
       options: [
-        { key: "A", text: "壓線前兩小時爆發光速超能力把它搞定", feedback: "平常悠哉發酵、死線前兩小時腎上腺素全開的存活傳說 ⚡", scores: { sloth: 3, anxiety: 2, delivery: 1, shyness: 1, energy: 4, romance: 0 }, tags: ["ssr_spark", "year_blur"] },
-        { key: "B", text: "拖一拖奇蹟似地被時間解決或被我徹底蛋雕了", feedback: "只要我拖得夠久，問題本身說不定會先累倒（請小心勿模仿）🤣", scores: { sloth: 5, anxiety: 0, delivery: 1, shyness: 3, energy: 1, romance: 0 }, tags: ["mvp_sloth"] },
-        { key: "C", text: "還沒處理前每天心裡掛念內耗，反而是煩惱比較累", feedback: "事情本身只要 10 分鐘，你的內耗卻花了整整兩週 🌀", scores: { sloth: 2, anxiety: 5, delivery: 0, shyness: 2, energy: 1, romance: 0 }, tags: ["night_poet"] },
-        { key: "D", text: "痛定思痛一口氣解決完，再點好東西慶祝自己超棒", feedback: "做完馬上犒賞自己，這種正向循環很可以延續到 2027 🎉", scores: { sloth: 0, anxiety: 1, delivery: 3, shyness: 0, energy: 5, romance: 0 }, tags: ["high_energy"] }
+        { key: "A", text: "壓在死線前兩小時爆發超能力搞定", feedback: "平常悠哉發酵、死線前兩小時腎上腺素全開的存活傳說 ⚡", scores: { sloth: 3, anxiety: 2, delivery: 1, shyness: 1, energy: 4, romance: 0 }, tags: ["ssr_spark", "year_blur"] },
+        { key: "B", text: "希望拖到最後問題就奇蹟自己消失", feedback: "只要我拖得夠久，問題本身說不定會先累倒（請小心勿模仿）🤣", scores: { sloth: 5, anxiety: 0, delivery: 1, shyness: 3, energy: 1, romance: 0 }, tags: ["mvp_sloth"] },
+        { key: "C", text: "十分鐘能做完的事，我煩惱了兩週", feedback: "事情本身只要 10 分鐘，你的內耗卻花了整整兩週 🌀", scores: { sloth: 2, anxiety: 5, delivery: 0, shyness: 2, energy: 1, romance: 0 }, tags: ["night_poet"] },
+        { key: "D", text: "一口氣解決完，馬上點好料犒賞", feedback: "做完馬上犒賞自己，這種正向循環很可以延續到 2027 🎉", scores: { sloth: 0, anxiety: 1, delivery: 3, shyness: 0, energy: 5, romance: 0 }, tags: ["high_energy"] }
       ]
     },
 
@@ -208,34 +206,34 @@ window.BobaReview2026Data = (function () {
     {
       id: 16,
       category: "感情／曖昧狀態",
-      question: "2026 年度如果幫你的感情與心動紀錄寫一句總結，最貼近哪項？",
+      question: "如果為 2026 的感情心動史下個小標題，會是哪一句？",
       options: [
-        { key: "A", text: "陪了、聊了、熬夜安慰了，最後還是發我好人卡或沒下文", feedback: "純愛戰士（傷痕累累版）報到！2027 祝你遇見雙向奔赴 ❤️‍🩹", scores: { sloth: 0, anxiety: 3, delivery: 1, shyness: 1, energy: 2, romance: 5 }, tags: ["pure_love"] },
-        { key: "B", text: "沒談什麼驚天動地戀愛，倒是一整年穩定愛著手機跟棉被", feedback: "棉被不會已讀不回也不會劈腿，完美伴侶無誤 🛌", scores: { sloth: 4, anxiety: 0, delivery: 2, shyness: 4, energy: 2, romance: 0 }, tags: ["quilt_guardian", "fermenting"] },
-        { key: "C", text: "差一點就暈船了，還好突然清醒自己喊出蛋雕", feedback: "及時踩煞車保護心臟，這一年戀愛防護力給過喔 🛡️", scores: { sloth: 1, anxiety: 2, delivery: 1, shyness: 2, energy: 4, romance: 2 }, tags: ["ssr_spark", "calm_facade"] },
-        { key: "D", text: "幫別人分析感情問題講得頭頭是道，輪到自己就當機", feedback: "標準凌晨四點首席愛情軍師，自己的局卻還要重看攻略 😂", scores: { sloth: 1, anxiety: 3, delivery: 1, shyness: 1, energy: 3, romance: 4 }, tags: ["beef_noodle"] }
+        { key: "A", text: "熬夜陪聊給盡真心，卻收到好人卡", feedback: "純愛戰士（傷痕累累版）報到！2027 祝你遇見雙向奔赴 ❤️‍🩹", scores: { sloth: 0, anxiety: 3, delivery: 1, shyness: 1, energy: 2, romance: 5 }, tags: ["pure_love"] },
+        { key: "B", text: "整年最長情的對象是手機和棉被", feedback: "棉被不會已讀不回也不會劈腿，完美伴侶無誤 🛌", scores: { sloth: 4, anxiety: 0, delivery: 2, shyness: 4, energy: 2, romance: 0 }, tags: ["quilt_guardian", "fermenting"] },
+        { key: "C", text: "差點暈船還好理智幫我喊了停", feedback: "及時踩煞車保護心臟，這一年戀愛防護力給過喔 🛡️", scores: { sloth: 1, anxiety: 2, delivery: 1, shyness: 2, energy: 4, romance: 2 }, tags: ["ssr_spark", "calm_facade"] },
+        { key: "D", text: "幫別人分析超準，自己遇到就當機", feedback: "標準凌晨四點首席愛情軍師，自己的局卻還要重看攻略 😂", scores: { sloth: 1, anxiety: 3, delivery: 1, shyness: 1, energy: 3, romance: 4 }, tags: ["beef_noodle"] }
       ]
     },
     {
       id: 17,
       category: "感情／曖昧狀態",
-      question: "遇到心儀對象突然冷掉或曖昧沒下文時，你今年是怎麼走過來的？",
+      question: "曖昧突然沒下文、或發現對方冷掉的時候你會：",
       options: [
-        { key: "A", text: "嘴上說不在乎，晚上在歌單與對話紀錄裡難過一週", feedback: "純愛濾鏡開到極致，還好今年這些心碎你都挺過來了 🎧", scores: { sloth: 1, anxiety: 4, delivery: 1, shyness: 2, energy: 1, romance: 5 }, tags: ["pure_love", "night_poet"] },
-        { key: "B", text: "直接找美食外送或下單喜歡的小物大吃一場安慰自己", feedback: "失落什麼的先用一頓好吃的墊胃，心情立刻回血 40% 🍰", scores: { sloth: 2, anxiety: 1, delivery: 5, shyness: 1, energy: 3, romance: 2 }, tags: ["delivery_vip", "shopping_victim"] },
-        { key: "C", text: "用一句超怪的玩笑化解尷尬，瀟灑關掉視窗轉身去睡", feedback: "笑著鬧著就把門關上了，誰也沒猜透你其實有點在意 🃏", scores: { sloth: 2, anxiety: 1, delivery: 1, shyness: 2, energy: 3, romance: 2 }, tags: ["nonsense_reply", "sticker_master"] },
-        { key: "D", text: "根本懶得重新認識陌生人，佛系待機：有緣會來敲門吧", feedback: "把戀愛交給宇宙自動排程，你只負責安穩躺平 🥐", scores: { sloth: 5, anxiety: 0, delivery: 1, shyness: 4, energy: 2, romance: 0 }, tags: ["fermenting", "mvp_sloth"] }
+        { key: "A", text: "嘴上說沒事，晚上聽情歌難過一週", feedback: "純愛濾鏡開到極致，還好今年這些心碎你都挺過來了 🎧", scores: { sloth: 1, anxiety: 4, delivery: 1, shyness: 2, energy: 1, romance: 5 }, tags: ["pure_love", "night_poet"] },
+        { key: "B", text: "馬上買好吃的跟小廢物幫自己補血", feedback: "失落什麼的先用一頓好吃的墊胃，心情立刻回血 40% 🍰", scores: { sloth: 2, anxiety: 1, delivery: 5, shyness: 1, energy: 3, romance: 2 }, tags: ["delivery_vip", "shopping_victim"] },
+        { key: "C", text: "笑著講個冷笑話，瀟灑關掉視窗", feedback: "笑著鬧著就把門關上了，誰也沒猜透你其實有點在意 🃏", scores: { sloth: 2, anxiety: 1, delivery: 1, shyness: 2, energy: 3, romance: 2 }, tags: ["nonsense_reply", "sticker_master"] },
+        { key: "D", text: "懶得再重新聊起，交給宇宙安排", feedback: "把戀愛交給宇宙自動排程，你只負責安穩躺平 🥐", scores: { sloth: 5, anxiety: 0, delivery: 1, shyness: 4, energy: 2, romance: 0 }, tags: ["fermenting", "mvp_sloth"] }
       ]
     },
     {
       id: 18,
       category: "感情／曖昧狀態",
-      question: "今年有沒有為了「某個人」做過一件現在回想有點蠢卻很真實的事？",
+      question: "今年你為「某個人」做過最有畫面感的一件傻事是？",
       options: [
-        { key: "A", text: "反覆修改一句五字的訊息十分鐘，最後選最普通那句", feedback: "這年頭為了五個字寫十篇草稿，絕對是純愛級心動訊號 💌", scores: { sloth: 0, anxiety: 4, delivery: 0, shyness: 3, energy: 2, romance: 5 }, tags: ["pure_love"] },
-        { key: "B", text: "明明自己超需要睡覺，還是聽他講廢話到凌晨四點", feedback: "情緒價值給到滿出來，明年也記得被這樣溫柔接住喔 🍜", scores: { sloth: 0, anxiety: 2, delivery: 1, shyness: 0, energy: 3, romance: 5 }, tags: ["beef_noodle", "pure_love"] },
-        { key: "C", text: "有過一點小期待，還好沒傻到把全部生活節奏打亂", feedback: "保有心動能力又能顧好自己日常，超健康的平衡！🌿", scores: { sloth: 1, anxiety: 1, delivery: 1, shyness: 1, energy: 5, romance: 3 }, tags: ["high_energy"] },
-        { key: "D", text: "今年誰也沒讓我早起過，這項蠢事額度圓滿保留", feedback: "保護了完整睡眠品質與內在平靜，堪稱年度最明智投資 🛌", scores: { sloth: 4, anxiety: 0, delivery: 1, shyness: 4, energy: 2, romance: 0 }, tags: ["quilt_guardian", "vanish_pro"] }
+        { key: "A", text: "短短五個字的訊息改了十次草稿", feedback: "這年頭為了五個字寫十篇草稿，絕對是純愛級心動訊號 💌", scores: { sloth: 0, anxiety: 4, delivery: 0, shyness: 3, energy: 2, romance: 5 }, tags: ["pure_love"] },
+        { key: "B", text: "睏到不行還硬撐陪聊到凌晨四點", feedback: "情緒價值給到滿出來，明年也記得被這樣溫柔接住喔 🍜", scores: { sloth: 0, anxiety: 2, delivery: 1, shyness: 0, energy: 3, romance: 5 }, tags: ["beef_noodle", "pure_love"] },
+        { key: "C", text: "雖然有心動，但沒打亂自己作息", feedback: "保有心動能力又能顧好自己日常，超健康的平衡！🌿", scores: { sloth: 1, anxiety: 1, delivery: 1, shyness: 1, energy: 5, romance: 3 }, tags: ["high_energy"] },
+        { key: "D", text: "誰也沒搶走過我每天的黃金睡眠", feedback: "保護了完整睡眠品質與內在平靜，堪稱年度最明智投資 🛌", scores: { sloth: 4, anxiety: 0, delivery: 1, shyness: 4, energy: 2, romance: 0 }, tags: ["quilt_guardian", "vanish_pro"] }
       ]
     },
 
@@ -243,34 +241,34 @@ window.BobaReview2026Data = (function () {
     {
       id: 19,
       category: "社交電量",
-      question: "在 2026 年一場熱鬧的多人聚會中，通常撐到第幾分鐘你的電量就見紅？",
+      question: "今年參加多人聚會時，大概撐幾分鐘電量就會見紅？",
       options: [
-        { key: "A", text: "出門穿鞋的時候就已經想回家蓋被子了", feedback: "社交電量出廠預設 2%，週末被窩才是永久充電座 🪫", scores: { sloth: 4, anxiety: 2, delivery: 1, shyness: 5, energy: 0, romance: 0 }, tags: ["vanish_pro", "quilt_guardian"] },
-        { key: "B", text: "笑著聊天一小時，其實在數還剩幾分鐘能體面告辭", feedback: "全靠專業成人禮貌撐場，一上捷運／進家門秒變省電模式 😮‍💨", scores: { sloth: 1, anxiety: 3, delivery: 1, shyness: 3, energy: 3, romance: 0 }, tags: ["calm_facade"] },
-        { key: "C", text: "跟對頻的朋友待在一起可以越講越多話、完全不累！", feedback: "能替自己挑到會幫你充電的好朋友，超幸福的耶 💖", scores: { sloth: 0, anxiety: 1, delivery: 2, shyness: 0, energy: 5, romance: 2 }, tags: ["high_energy", "beef_noodle"] },
-        { key: "D", text: "只要大家開始尬聊，我就開始丟諧音梗或亂講笑話救場", feedback: "全場尷尬終結者，但回家也是直接癱在床上發酵 🥐", scores: { sloth: 2, anxiety: 1, delivery: 1, shyness: 1, energy: 4, romance: 0 }, tags: ["nonsense_reply"] }
+        { key: "A", text: "出門穿鞋的那一刻就已經想回家", feedback: "社交電量出廠預設 2%，週末被窩才是永久充電座 🪫", scores: { sloth: 4, anxiety: 2, delivery: 1, shyness: 5, energy: 0, romance: 0 }, tags: ["vanish_pro", "quilt_guardian"] },
+        { key: "B", text: "笑著聊一小時後就在偷看幾點撤", feedback: "全靠專業成人禮貌撐場，一上捷運／進家門秒變省電模式 😮‍💨", scores: { sloth: 1, anxiety: 3, delivery: 1, shyness: 3, energy: 3, romance: 0 }, tags: ["calm_facade"] },
+        { key: "C", text: "遇到對頻的朋友越聊越嗨超充電", feedback: "能替自己挑到會幫你充電的好朋友，超幸福的耶 💖", scores: { sloth: 0, anxiety: 1, delivery: 2, shyness: 0, energy: 5, romance: 2 }, tags: ["high_energy", "beef_noodle"] },
+        { key: "D", text: "靠亂講冷笑話撐全場，回家秒躺平", feedback: "全場尷尬終結者，但回家也是直接癱在床上發酵 🥐", scores: { sloth: 2, anxiety: 1, delivery: 1, shyness: 1, energy: 4, romance: 0 }, tags: ["nonsense_reply"] }
       ]
     },
     {
       id: 20,
       category: "社交電量",
-      question: "難得放假兩天完全沒出門踏出家門一步，你的真實感受是？",
+      question: "週末兩天完全沒踏出大門半步，心裡的感覺是？",
       options: [
-        { key: "A", text: "爽爆！只要不出門，這世界的鳥事都傷害不到我", feedback: "週末被窩最高防禦結界啟動！外人請勿擅闖領地 🛡️", scores: { sloth: 5, anxiety: 0, delivery: 3, shyness: 5, energy: 1, romance: 0 }, tags: ["quilt_guardian"] },
-        { key: "B", text: "第一天超快樂，第二天傍晚突然微內耗覺得自己太廢", feedback: "明明已經很累了，休假休息一下還會愧疚，明年不准這樣囉！🫂", scores: { sloth: 3, anxiety: 5, delivery: 2, shyness: 3, energy: 1, romance: 0 }, tags: ["night_poet", "fermenting"] },
-        { key: "C", text: "兩天都有叫喜歡的外送＋開團購拆包裹，根本度假", feedback: "不用人擠人就能把外送與網購快樂拉滿，居家 VIP 體驗 🧋", scores: { sloth: 3, anxiety: 0, delivery: 5, shyness: 3, energy: 2, romance: 0 }, tags: ["delivery_vip", "shopping_victim"] },
-        { key: "D", text: "順便洗衣服收房間補充睡眠，星期一準備繼續戰鬥", feedback: "連在家都能安靜回血到滿格，超級會照顧自己 🌿", scores: { sloth: 1, anxiety: 0, delivery: 1, shyness: 2, energy: 5, romance: 0 }, tags: ["high_energy"] }
+        { key: "A", text: "超爽！只要不出門鳥事就找不上我", feedback: "週末被窩最高防禦結界啟動！外人請勿擅闖領地 🛡️", scores: { sloth: 5, anxiety: 0, delivery: 3, shyness: 5, energy: 1, romance: 0 }, tags: ["quilt_guardian"] },
+        { key: "B", text: "先爽一下，週日晚上又開始愧疚", feedback: "明明已經很累了，休假休息一下還會愧疚，明年不准這樣囉！🫂", scores: { sloth: 3, anxiety: 5, delivery: 2, shyness: 3, energy: 1, romance: 0 }, tags: ["night_poet", "fermenting"] },
+        { key: "C", text: "點好外送再拆網購包裹像在度假", feedback: "不用人擠人就能把外送與網購快樂拉滿，居家 VIP 體驗 🧋", scores: { sloth: 3, anxiety: 0, delivery: 5, shyness: 3, energy: 2, romance: 0 }, tags: ["delivery_vip", "shopping_victim"] },
+        { key: "D", text: "順手洗衣服整理好房間，滿電迎週一", feedback: "連在家都能安靜回血到滿格，超級會照顧自己 🌿", scores: { sloth: 1, anxiety: 0, delivery: 1, shyness: 2, energy: 5, romance: 0 }, tags: ["high_energy"] }
       ]
     },
     {
       id: 21,
       category: "社交電量",
-      question: "朋友臨時揪出門但你已經進入「睡衣模式」，2026 的成功率大約幾成？",
+      question: "已經換上睡衣後朋友突然約出門，你還會出門嗎？",
       options: [
-        { key: "A", text: "0 成！脫掉外出服就等於宣告今日結束營業", feedback: "一旦換上寬鬆睡衣，全台灣沒人請得動你出門 😂", scores: { sloth: 5, anxiety: 0, delivery: 1, shyness: 5, energy: 1, romance: 0 }, tags: ["quilt_guardian", "vanish_pro"] },
-        { key: "B", text: "嘴上喊不要不要，講完五分鐘還是默默開始找襪子", feedback: "重情重義又有點心軟，總會在朋友需要時出現 🍜", scores: { sloth: 1, anxiety: 2, delivery: 1, shyness: 1, energy: 4, romance: 3 }, tags: ["beef_noodle"] },
-        { key: "C", text: "傳一張超可愛哭哭貓咪貼圖：「下次一定🥹」（其實沒有下次）", feedback: "用最溫柔的貓咪貼圖完成最堅定的拒絕，高手過招 🐱", scores: { sloth: 4, anxiety: 0, delivery: 1, shyness: 4, energy: 2, romance: 0 }, tags: ["sticker_master"] },
-        { key: "D", text: "說走就走！2026 靠這些臨時衝動局撐起快樂回憶", feedback: "永遠保有說走就走的能量火花，這份活力超迷人 ✨", scores: { sloth: 0, anxiety: 1, delivery: 2, shyness: 0, energy: 5, romance: 2 }, tags: ["high_energy"] }
+        { key: "A", text: "不可能，只要脫掉外出服就等於打烊", feedback: "一旦換上寬鬆睡衣，全台灣沒人請得動你出門 😂", scores: { sloth: 5, anxiety: 0, delivery: 1, shyness: 5, energy: 1, romance: 0 }, tags: ["quilt_guardian", "vanish_pro"] },
+        { key: "B", text: "嘴上說累，五分鐘後已經在找襪子", feedback: "重情重義又有點心軟，總會在朋友需要時出現 🍜", scores: { sloth: 1, anxiety: 2, delivery: 1, shyness: 1, energy: 4, romance: 3 }, tags: ["beef_noodle"] },
+        { key: "C", text: "傳一張哭哭貓貼圖說「下次一定」", feedback: "用最溫柔的貓咪貼圖完成最堅定的拒絕，高手過招 🐱", scores: { sloth: 4, anxiety: 0, delivery: 1, shyness: 4, energy: 2, romance: 0 }, tags: ["sticker_master"] },
+        { key: "D", text: "說走就走！出門才會有好玩回憶", feedback: "永遠保有說走就走的能量火花，這份活力超迷人 ✨", scores: { sloth: 0, anxiety: 1, delivery: 2, shyness: 0, energy: 5, romance: 2 }, tags: ["high_energy"] }
       ]
     },
 
@@ -278,34 +276,34 @@ window.BobaReview2026Data = (function () {
     {
       id: 22,
       category: "上班／上課摸魚",
-      question: "2026 年在辦公桌／書桌前假裝認真的經典時刻，你最擅長哪一招？",
+      question: "2026 年在桌前假裝認真的經典摸魚技能是？",
       options: [
-        { key: "A", text: "開著密密麻麻的表格，其實全神貫注在選下午茶點什麼", feedback: "眼神越嚴肅、點單越精準，這叫雙核多工手搖系統 🧋", scores: { sloth: 3, anxiety: 1, delivery: 5, shyness: 1, energy: 2, romance: 0 }, tags: ["delivery_vip"] },
-        { key: "B", text: "表面點頭寫筆記超靠譜，內心其實想尖叫三百秒", feedback: "表面穩重、內心尖叫系大人代表！演技值得頒獎 🏆", scores: { sloth: 1, anxiety: 4, delivery: 1, shyness: 2, energy: 3, romance: 0 }, tags: ["calm_facade"] },
-        { key: "C", text: "跟戰友在旁邊私聊傳超荒謬迷因忍笑忍到內傷", feedback: "只要憋笑沒笑出聲就不算摸魚，還順便續了半天命 😂", scores: { sloth: 2, anxiety: 0, delivery: 1, shyness: 1, energy: 4, romance: 0 }, tags: ["nonsense_reply"] },
-        { key: "D", text: "靈魂早放空漂浮，純靠本能反應在過每天下午三點", feedback: "人在位子上、靈魂還在去年某個星期日放假 ☁️", scores: { sloth: 5, anxiety: 1, delivery: 1, shyness: 3, energy: 1, romance: 0 }, tags: ["year_blur", "mvp_sloth"] }
+        { key: "A", text: "表情超嚴肅盯螢幕，其實在選下午茶", feedback: "眼神越嚴肅、點單越精準，這叫雙核多工手搖系統 🧋", scores: { sloth: 3, anxiety: 1, delivery: 5, shyness: 1, energy: 2, romance: 0 }, tags: ["delivery_vip"] },
+        { key: "B", text: "表面冷靜狂點頭，心裡其實想尖叫", feedback: "表面穩重、內心尖叫系大人代表！演技值得頒獎 🏆", scores: { sloth: 1, anxiety: 4, delivery: 1, shyness: 2, energy: 3, romance: 0 }, tags: ["calm_facade"] },
+        { key: "C", text: "開私窗跟戰友狂丟迷因憋笑到內傷", feedback: "只要憋笑沒笑出聲就不算摸魚，還順便續了半天命 😂", scores: { sloth: 2, anxiety: 0, delivery: 1, shyness: 1, energy: 4, romance: 0 }, tags: ["nonsense_reply"] },
+        { key: "D", text: "下午三點準時靈魂登出開始放空", feedback: "人在位子上、靈魂還在去年某個星期日放假 ☁️", scores: { sloth: 5, anxiety: 1, delivery: 1, shyness: 3, energy: 1, romance: 0 }, tags: ["year_blur", "mvp_sloth"] }
       ]
     },
     {
       id: 23,
       category: "上班／上課摸魚",
-      question: "遇到那種「明明講五分鐘就好」卻開了一小時的會議或長課，你通常？",
+      question: "遇到「五分鐘能講完卻開一小時」的會議時，你會：",
       options: [
-        { key: "A", text: "偷偷切頁逛網購先把喜歡的放進購物車等下單", feedback: "開會時間長短直接正比你的網購清車清單長度 🛍️", scores: { sloth: 3, anxiety: 1, delivery: 5, shyness: 2, energy: 2, romance: 0 }, tags: ["shopping_victim"] },
-        { key: "B", text: "保持標準微笑偶爾附和一句「對，沒錯」其實全放空", feedback: "貼圖式真人回話大法：「好喔」「收到」「完全認同」🐱", scores: { sloth: 3, anxiety: 1, delivery: 0, shyness: 3, energy: 2, romance: 0 }, tags: ["year_blur", "sticker_master"] },
-        { key: "C", text: "邊聽邊狂抄重點幫自己跟旁邊夥伴拆解待辦事", feedback: "抗壓與整理能力超強，在混亂職場裡難得靠譜 ✨", scores: { sloth: 0, anxiety: 2, delivery: 0, shyness: 0, energy: 5, romance: 0 }, tags: ["high_energy"] },
-        { key: "D", text: "內耗想著完了這些事做完是不是又要加班到八點", feedback: "會議還沒開完，下班焦慮已經先佔滿半顆腦袋 🌀", scores: { sloth: 1, anxiety: 5, delivery: 1, shyness: 2, energy: 1, romance: 0 }, tags: ["night_poet"] }
+        { key: "A", text: "悄悄切分頁順便把購物車加滿", feedback: "開會時間長短直接正比你的網購清車清單長度 🛍️", scores: { sloth: 3, anxiety: 1, delivery: 5, shyness: 2, energy: 2, romance: 0 }, tags: ["shopping_victim"] },
+        { key: "B", text: "全程微笑點頭說好，其實早就放空", feedback: "貼圖式真人回話大法：「好喔」「收到」「完全認同」🐱", scores: { sloth: 3, anxiety: 1, delivery: 0, shyness: 3, energy: 2, romance: 0 }, tags: ["year_blur", "sticker_master"] },
+        { key: "C", text: "邊聽邊拆出重點，順手整理待辦", feedback: "抗壓與整理能力超強，在混亂職場裡難得靠譜 ✨", scores: { sloth: 0, anxiety: 2, delivery: 0, shyness: 0, energy: 5, romance: 0 }, tags: ["high_energy"] },
+        { key: "D", text: "越聽越焦慮待辦做不完又要加班", feedback: "會議還沒開完，下班焦慮已經先佔滿半顆腦袋 🌀", scores: { sloth: 1, anxiety: 5, delivery: 1, shyness: 2, energy: 1, romance: 0 }, tags: ["night_poet"] }
       ]
     },
     {
       id: 24,
       category: "上班／上課摸魚",
-      question: "如果 2026 的忙碌日常拍成紀錄片，你的背景配樂最接近？",
+      question: "如果 2026 的忙碌日常是一首歌，聽起來最像：",
       options: [
-        { key: "A", text: "一首接一首的 Lofi 輕音樂配穩定呼吸泡在沙發裡", feedback: "世界再捲你也穩穩照自己的時差慢慢發酵 🍞", scores: { sloth: 5, anxiety: 0, delivery: 1, shyness: 3, energy: 2, romance: 0 }, tags: ["fermenting", "mvp_sloth"] },
-        { key: "B", text: "凌晨兩點才加速響起的快樂夜店電音（雖然只是在滑手機）", feedback: "夜深人靜才開機的標準報復性熬夜電音體質 🌙", scores: { sloth: 3, anxiety: 2, delivery: 2, shyness: 2, energy: 2, romance: 0 }, tags: ["night_champ"] },
-        { key: "C", text: "前面一堆崩潰雜音，最後竟然變熱血生存主題曲！", feedback: "鳥事一堆、波折不斷，結果你真的活蹦亂跳撐到歲末了 👑", scores: { sloth: 1, anxiety: 3, delivery: 1, shyness: 1, energy: 5, romance: 0 }, tags: ["ssr_spark", "high_energy"] },
-        { key: "D", text: "外送抵達提示音效《叮咚！》全年單曲循環", feedback: "只要門鈴響起或管理室來電，今日最悅耳樂章立刻奏響 🔔", scores: { sloth: 2, anxiety: 1, delivery: 5, shyness: 2, energy: 2, romance: 0 }, tags: ["delivery_vip"] }
+        { key: "A", text: "佛系純音樂，配沙發穩定呼吸發酵", feedback: "世界再捲你也穩穩照自己的時差慢慢發酵 🍞", scores: { sloth: 5, anxiety: 0, delivery: 1, shyness: 3, energy: 2, romance: 0 }, tags: ["fermenting", "mvp_sloth"] },
+        { key: "B", text: "凌晨兩點才突然開機的夜店電音", feedback: "夜深人靜才開機的標準報復性熬夜電音體質 🌙", scores: { sloth: 3, anxiety: 2, delivery: 2, shyness: 2, energy: 2, romance: 0 }, tags: ["night_champ"] },
+        { key: "C", text: "雖然雜音一堆，還是唱成熱血主題曲", feedback: "鳥事一堆、波折不斷，結果你真的活蹦亂跳撐到歲末了 👑", scores: { sloth: 1, anxiety: 3, delivery: 1, shyness: 1, energy: 5, romance: 0 }, tags: ["ssr_spark", "high_energy"] },
+        { key: "D", text: "外送門鈴叮咚聲，全年單曲循環", feedback: "只要門鈴響起或管理室來電，今日最悅耳樂章立刻奏響 🔔", scores: { sloth: 2, anxiety: 1, delivery: 5, shyness: 2, energy: 2, romance: 0 }, tags: ["delivery_vip"] }
       ]
     },
 
@@ -313,34 +311,34 @@ window.BobaReview2026Data = (function () {
     {
       id: 25,
       category: "外送與飲食",
-      question: "忙碌了一整天不知道晚餐要吃什麼時，你 2026 年的最後防線總是？",
+      question: "累一整天完全不知道要吃什麼時，你最後的防線是？",
       options: [
-        { key: "A", text: "「管它的先點飲料加料＋炸物，熱量明天再說」", feedback: "靠外送與手搖維持生活平靜，外送平台感謝您全年照顧 🥤", scores: { sloth: 2, anxiety: 1, delivery: 5, shyness: 2, energy: 2, romance: 0 }, tags: ["delivery_vip"] },
-        { key: "B", text: "滑外送滑了 40 分鐘沒決定，最後泡碗泡麵或吃吐司", feedback: "看菜單看了三千家，終究懶到回防自家茶水間 🥖", scores: { sloth: 5, anxiety: 1, delivery: 1, shyness: 3, energy: 1, romance: 0 }, tags: ["fermenting", "mvp_sloth"] },
-        { key: "C", text: "偶爾自己切水果煮青菜湯，至少撐住一餐均衡營養", feedback: "偶爾能煮碗熱湯顧好腸胃，你已經比很多人厲害囉 🌿", scores: { sloth: 0, anxiety: 1, delivery: 0, shyness: 1, energy: 5, romance: 0 }, tags: ["high_energy"] },
-        { key: "D", text: "朋友問吃啥就揪一揪去吃深夜麵攤順便倒垃圾聊天", feedback: "有熱湯又有傾訴對象，食物是順便、療癒談心才是主餐 🍜", scores: { sloth: 1, anxiety: 2, delivery: 2, shyness: 0, energy: 3, romance: 3 }, tags: ["beef_noodle"] }
+        { key: "A", text: "點手搖配炸物，熱量的事明天再說", feedback: "靠外送與手搖維持生活平靜，外送平台感謝您全年照顧 🥤", scores: { sloth: 2, anxiety: 1, delivery: 5, shyness: 2, energy: 2, romance: 0 }, tags: ["delivery_vip"] },
+        { key: "B", text: "滑菜單一小時後，還是去泡一碗麵", feedback: "看菜單看了三千家，終究懶到回防自家茶水間 🥖", scores: { sloth: 5, anxiety: 1, delivery: 1, shyness: 3, energy: 1, romance: 0 }, tags: ["fermenting", "mvp_sloth"] },
+        { key: "C", text: "簡單燙青菜煮湯，幫自己顧一餐", feedback: "偶爾能煮碗熱湯顧好腸胃，你已經比很多人厲害囉 🌿", scores: { sloth: 0, anxiety: 1, delivery: 0, shyness: 1, energy: 5, romance: 0 }, tags: ["high_energy"] },
+        { key: "D", text: "找戰友去吃宵夜熱湯順便大吐苦水", feedback: "有熱湯又有傾訴對象，食物是順便、療癒談心才是主餐 🍜", scores: { sloth: 1, anxiety: 2, delivery: 2, shyness: 0, energy: 3, romance: 3 }, tags: ["beef_noodle"] }
       ]
     },
     {
       id: 26,
       category: "外送與飲食",
-      question: "收到外送員送錯餐點、或奶茶甜度冰塊做錯時的 2026 真實應對：",
+      question: "外送員送錯餐點，或是奶茶做錯甜度的時候你會：",
       options: [
-        { key: "A", text: "不想講電話或退換太麻煩，算了喝下去也能活", feedback: "連這點小委屈都懶得生氣，隨和擺爛等級已入化境 😂", scores: { sloth: 5, anxiety: 0, delivery: 3, shyness: 4, energy: 1, romance: 0 }, tags: ["mvp_sloth", "vanish_pro", "sticker_master"] },
-        { key: "B", text: "客氣用文字客服拍照回報，快速拿到補償券結束這局", feedback: "冷靜留證據＋快速解決問題，標準進階存活手段 ✨", scores: { sloth: 0, anxiety: 1, delivery: 3, shyness: 1, energy: 5, romance: 0 }, tags: ["calm_facade"] },
-        { key: "C", text: "氣自己剛剛為什麼沒看備註內耗十分鐘才慢慢喝完", feedback: "明明不是你的錯還偷偷自責或悶半天，拍拍你 🥹", scores: { sloth: 1, anxiety: 5, delivery: 3, shyness: 3, energy: 1, romance: 0 }, tags: ["night_poet"] },
-        { key: "D", text: "立刻拍下來發限動笑說「難道這就是宇宙安排的新口味」", feedback: "不管多荒謬都要先拿出來開玩笑變搞笑題材！🤣", scores: { sloth: 2, anxiety: 0, delivery: 4, shyness: 0, energy: 4, romance: 0 }, tags: ["nonsense_reply"] }
+        { key: "A", text: "懶得退換聯絡，摸摸鼻子喝下去", feedback: "連這點小委屈都懶得生氣，隨和擺爛等級已入化境 😂", scores: { sloth: 5, anxiety: 0, delivery: 3, shyness: 4, energy: 1, romance: 0 }, tags: ["mvp_sloth", "vanish_pro", "sticker_master"] },
+        { key: "B", text: "拍照找文字客服快速申請補救券", feedback: "冷靜留證據＋快速解決問題，標準進階存活手段 ✨", scores: { sloth: 0, anxiety: 1, delivery: 3, shyness: 1, energy: 5, romance: 0 }, tags: ["calm_facade"] },
+        { key: "C", text: "懷疑自己是不是備註沒寫好悶半天", feedback: "明明不是你的錯還偷偷自責或悶半天，拍拍你 🥹", scores: { sloth: 1, anxiety: 5, delivery: 3, shyness: 3, energy: 1, romance: 0 }, tags: ["night_poet"] },
+        { key: "D", text: "拍下來發限動笑這是隱藏版口味", feedback: "不管多荒謬都要先拿出來開玩笑變搞笑題材！🤣", scores: { sloth: 2, anxiety: 0, delivery: 4, shyness: 0, energy: 4, romance: 0 }, tags: ["nonsense_reply"] }
       ]
     },
     {
       id: 27,
       category: "外送與飲食",
-      question: "今年喝了這麼多手搖與咖啡，如果一定要選一樣支撐你熬過 2026 的補給品：",
+      question: "如果只能選一杯陪你撐過整年的靈魂飲品，你會選誰？",
       options: [
-        { key: "A", text: "下午三點準時報到的珍奶／濃厚奶茶！沒喝沒靈魂", feedback: "珍奶不是飲料，是社畜合法且必要的水泥（精神支柱）🧋", scores: { sloth: 2, anxiety: 1, delivery: 5, shyness: 1, energy: 2, romance: 0 }, tags: ["delivery_vip"] },
-        { key: "B", text: "大杯無糖美式！靠它把臉上的疲倦完美偽裝掉", feedback: "美式支撐著你的穩重外殼，辛苦撐場整年了 ☕", scores: { sloth: 0, anxiety: 3, delivery: 2, shyness: 1, energy: 4, romance: 0 }, tags: ["calm_facade", "high_energy"] },
-        { key: "C", text: "深夜便利商店隨便拿的一罐溫牛奶或熱玉米湯", feedback: "陪你在凌晨時分慢慢冷靜下來的微小溫暖 🌙", scores: { sloth: 2, anxiety: 3, delivery: 1, shyness: 3, energy: 2, romance: 2 }, tags: ["night_champ", "pure_love"] },
-        { key: "D", text: "懶得下樓買，喝了一整年自家水龍頭濾水壺白開水", feedback: "連手搖都懶得出門拿的被窩與沙發終極信徒 🛌", scores: { sloth: 5, anxiety: 0, delivery: 0, shyness: 5, energy: 2, romance: 0 }, tags: ["quilt_guardian", "fermenting"] }
+        { key: "A", text: "下午三點的珍奶，沒喝就沒有靈魂", feedback: "珍奶不是飲料，是社畜合法且必要的水泥（精神支柱）🧋", scores: { sloth: 2, anxiety: 1, delivery: 5, shyness: 1, energy: 2, romance: 0 }, tags: ["delivery_vip"] },
+        { key: "B", text: "大杯冰美式！靠它幫我維持住清醒", feedback: "美式支撐著你的穩重外殼，辛苦撐場整年了 ☕", scores: { sloth: 0, anxiety: 3, delivery: 2, shyness: 1, energy: 4, romance: 0 }, tags: ["calm_facade", "high_energy"] },
+        { key: "C", text: "半夜超商買一罐熱豆漿或玉米濃湯", feedback: "陪你在凌晨時分慢慢冷靜下來的微小溫暖 🌙", scores: { sloth: 2, anxiety: 3, delivery: 1, shyness: 3, energy: 2, romance: 2 }, tags: ["night_champ", "pure_love"] },
+        { key: "D", text: "懶得出門買飲料，默默喝整年開水", feedback: "連手搖都懶得出門拿的被窩與沙發終極信徒 🛌", scores: { sloth: 5, anxiety: 0, delivery: 0, shyness: 5, energy: 2, romance: 0 }, tags: ["quilt_guardian", "fermenting"] }
       ]
     },
 
@@ -348,34 +346,34 @@ window.BobaReview2026Data = (function () {
     {
       id: 28,
       category: "跨年與2027期望",
-      question: "眼看日曆就要翻完來到 2027 了，你現在對「今年要過完了」最真實的反應？",
+      question: "日曆就快要翻到 2027 了，你對這一年的感想是？",
       options: [
-        { key: "A", text: "等一下！我寫日期連 2026 都還沒喊順口欸！！", feedback: "感覺上週才剛過完去年，怎麼又要倒數跨年了啦 ⏳", scores: { sloth: 3, anxiety: 2, delivery: 1, shyness: 1, energy: 2, romance: 0 }, tags: ["year_blur"] },
-        { key: "B", text: "太好了這堆荒謬鳥事終於翻頁，竟然還活著真猛！", feedback: "穿過各種莫名其妙關卡竟然穩穩活下來，你絕對是 SSR 級奇蹟 ✨", scores: { sloth: 1, anxiety: 2, delivery: 1, shyness: 1, energy: 5, romance: 0 }, tags: ["ssr_spark"] },
-        { key: "C", text: "跨年夜只想裹棉被點鹽酥雞看直播，外面好冷不想人擠人", feedback: "把跨年過成史上最舒服被窩守護派對，懂過生活 🛋️", scores: { sloth: 4, anxiety: 0, delivery: 4, shyness: 5, energy: 1, romance: 0 }, tags: ["quilt_guardian", "delivery_vip"] },
-        { key: "D", text: "其實有點緊張明年會不會更累，但還是許了幾個小願望", feedback: "帶著一點忐忑也還是準備好往前走一步，抱抱溫柔的你 💛", scores: { sloth: 1, anxiety: 4, delivery: 1, shyness: 2, energy: 3, romance: 2 }, tags: ["night_poet", "pure_love"] }
+        { key: "A", text: "我 2026 都還沒喊順口怎麼就過完了！", feedback: "感覺上週才剛過完去年，怎麼又要倒數跨年了啦 ⏳", scores: { sloth: 3, anxiety: 2, delivery: 1, shyness: 1, energy: 2, romance: 0 }, tags: ["year_blur"] },
+        { key: "B", text: "經歷這麼多荒謬鳥事竟然平安活下來！", feedback: "穿過各種莫名其妙關卡竟然穩穩活下來，你絕對是 SSR 級奇蹟 ✨", scores: { sloth: 1, anxiety: 2, delivery: 1, shyness: 1, energy: 5, romance: 0 }, tags: ["ssr_spark"] },
+        { key: "C", text: "跨年夜只想裹被配鹹酥雞待在家裡", feedback: "把跨年過成史上最舒服被窩守護派對，懂過生活 🛋️", scores: { sloth: 4, anxiety: 0, delivery: 4, shyness: 5, energy: 1, romance: 0 }, tags: ["quilt_guardian", "delivery_vip"] },
+        { key: "D", text: "雖然對未來有點緊張，還是許了小願望", feedback: "帶著一點忐忑也還是準備好往前走一步，抱抱溫柔的你 💛", scores: { sloth: 1, anxiety: 4, delivery: 1, shyness: 2, energy: 3, romance: 2 }, tags: ["night_poet", "pure_love"] }
       ]
     },
     {
       id: 29,
       category: "跨年與2027期望",
-      question: "如果能用三個字決定你「2027 年最想要的人生狀態」：",
+      question: "選一句最想要預約給自己 2027 年的狀態關鍵字：",
       options: [
-        { key: "A", text: "「睡超飽／準時躺」不要再深夜報復滑手機！", feedback: "把睡眠時數還給身體，2027 先拿回屬於自己的被窩自由 🌙", scores: { sloth: 3, anxiety: 2, delivery: 1, shyness: 2, energy: 2, romance: 0 }, tags: ["night_champ", "fermenting"] },
-        { key: "B", text: "「零內耗／鬆一點」少替別人的鳥事抓狂", feedback: "把多餘的情緒消耗通通蛋雕，只留能量愛自己與愛你的人 🌿", scores: { sloth: 1, anxiety: 3, delivery: 1, shyness: 2, energy: 4, romance: 1 }, tags: ["beef_noodle"] },
-        { key: "C", text: "「爆暴富／有存款」可以不看價格加珍奶雙倍配料", feedback: "明年一定要少繳網購療癒稅、荷包滿滿安心花 💰", scores: { sloth: 1, anxiety: 2, delivery: 4, shyness: 1, energy: 3, romance: 0 }, tags: ["shopping_victim", "high_energy"] },
-        { key: "D", text: "「有人愛／雙向奔赴」今年賠出去的真心都要賺回來", feedback: "給出去這麼多純愛，新的一年換宇宙把偏愛雙倍發還給你 💌", scores: { sloth: 0, anxiety: 2, delivery: 1, shyness: 1, energy: 3, romance: 5 }, tags: ["pure_love"] }
+        { key: "A", text: "「睡超飽／準時躺」不要再報復熬夜", feedback: "把睡眠時數還給身體，2027 先拿回屬於自己的被窩自由 🌙", scores: { sloth: 3, anxiety: 2, delivery: 1, shyness: 2, energy: 2, romance: 0 }, tags: ["night_champ", "fermenting"] },
+        { key: "B", text: "「零內耗／鬆一點」把愛留給自己", feedback: "把多餘的情緒消耗通通蛋雕，只留能量愛自己與愛你的人 🌿", scores: { sloth: 1, anxiety: 3, delivery: 1, shyness: 2, energy: 4, romance: 1 }, tags: ["beef_noodle"] },
+        { key: "C", text: "「微暴富／有存款」珍奶雙倍加料", feedback: "明年一定要少繳網購療癒稅、荷包滿滿安心花 💰", scores: { sloth: 1, anxiety: 2, delivery: 4, shyness: 1, energy: 3, romance: 0 }, tags: ["shopping_victim", "high_energy"] },
+        { key: "D", text: "「雙向奔赴」我的真心有人好好接住", feedback: "給出去這麼多純愛，新的一年換宇宙把偏愛雙倍發還給你 💌", scores: { sloth: 0, anxiety: 2, delivery: 1, shyness: 1, energy: 3, romance: 5 }, tags: ["pure_love"] }
       ]
     },
     {
       id: 30,
       category: "跨年與2027期望",
-      question: "最後一張 2026 日曆撕下來以前，你想對撐完這一整年的自己說？",
+      question: "最後一頁 2026 日曆撕下來前，想對今年的自己說：",
       options: [
-        { key: "A", text: "「雖然一路微崩壞＋擺爛，但還是平安活過來了，很讚！」", feedback: "看淡荒謬還能給自己一個肯定微笑，年度倖存光芒已經亮起 ✨", scores: { sloth: 3, anxiety: 2, delivery: 1, shyness: 1, energy: 4, romance: 0 }, tags: ["ssr_spark"] },
-        { key: "B", text: "「老實說今年我真的蠻拼的，只是很少讓人看到而已」", feedback: "表面再淡定穩重，都該好好肯定咬牙撐完每道關卡的自己 ☕", scores: { sloth: 0, anxiety: 3, delivery: 1, shyness: 2, energy: 4, romance: 1 }, tags: ["calm_facade", "high_energy"] },
-        { key: "C", text: "「算了沒寫完的檢討等 2027 再檢討，先跨年再說」", feedback: "連年度檢討都能一秒順延到明年，時間跨界擺爛大師 🏆", scores: { sloth: 5, anxiety: 0, delivery: 1, shyness: 2, energy: 1, romance: 0 }, tags: ["year_blur", "mvp_sloth", "sticker_master"] },
-        { key: "D", text: "「感謝手機、外送員跟床單，沒有你們我撐不到年底」", feedback: "把感謝頒給全台灣陪你熬夜點餐的夥伴，好暖好真實 🛵", scores: { sloth: 3, anxiety: 1, delivery: 4, shyness: 3, energy: 2, romance: 0 }, tags: ["delivery_vip", "quilt_guardian"] }
+        { key: "A", text: "「雖然微崩壞，還是平安活下來了！」", feedback: "看淡荒謬還能給自己一個肯定微笑，年度倖存光芒已經亮起 ✨", scores: { sloth: 3, anxiety: 2, delivery: 1, shyness: 1, energy: 4, romance: 0 }, tags: ["ssr_spark"] },
+        { key: "B", text: "「其實我今年超拚，只是沒喊出來」", feedback: "表面再淡定穩重，都該好好肯定咬牙撐完每道關卡的自己 ☕", scores: { sloth: 0, anxiety: 3, delivery: 1, shyness: 2, energy: 4, romance: 1 }, tags: ["calm_facade", "high_energy"] },
+        { key: "C", text: "「檢討明天再寫，我先去準備跨年了」", feedback: "連年度檢討都能一秒順延到明年，時間跨界擺爛大師 🏆", scores: { sloth: 5, anxiety: 0, delivery: 1, shyness: 2, energy: 1, romance: 0 }, tags: ["year_blur", "mvp_sloth", "sticker_master"] },
+        { key: "D", text: "「感謝手機、外送員跟我的大床！」", feedback: "把感謝頒給全台灣陪你熬夜點餐的夥伴，好暖好真實 🛵", scores: { sloth: 3, anxiety: 1, delivery: 4, shyness: 3, energy: 2, romance: 0 }, tags: ["delivery_vip", "quilt_guardian"] }
       ]
     }
   ];

@@ -169,7 +169,10 @@
                 <span class="q-tip">憑直覺選一個最像你的反應</span>
               </div>
 
-              <h2 id="questionHeading" class="question-heading">題目載入中...</h2>
+              <div class="q-head-row">
+                <h2 id="questionHeading" class="question-heading">題目載入中...</h2>
+                <div id="questionVisualSlot" class="q-visual-slot" aria-hidden="true"></div>
+              </div>
               <div id="optionsStack" class="options-stack" role="group" aria-label="測驗選項"></div>
 
               <div class="quiz-nav-foot">
@@ -187,6 +190,7 @@
               <div class="baking-meter">
                 <div id="bakingMeterFill" class="baking-meter-fill"></div>
               </div>
+              <button id="skipTransitionBtn" class="skip-transition-btn" type="button">略過烘焙動畫 →</button>
             </div>
           </div>
 
@@ -276,6 +280,8 @@
   <script src="/js/breads.js"></script>
   <script src="/js/questions.js"></script>
   <script src="/js/passport.js"></script>
+  <script src="/js/boba-pet-art.js"></script>
+  <script src="/js/boba-pet-data.js"></script>
   <script src="/js/qr.js"></script>
   <script src="/js/share-kit.js"></script>
   <script src="/js/share-card.js"></script>

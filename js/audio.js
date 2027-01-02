@@ -1,5 +1,5 @@
 /* Boba Mind - 全站音效系統（Web Audio 合成＋手機解鎖＋PCM WAV 備援，支援靜音記憶） */
-window.BreadQuizAudio = (function () {
+window.BreadQuizAudio = window.BobaAudio = (function () {
   const STORAGE_KEY = "what_bread_today_muted";
   // 20ms quiet 16-bit PCM WAV for iOS/WKWebView Playback audio channel unlock
   let cachedUnlockWavUrl = null;
@@ -772,6 +772,212 @@ window.BreadQuizAudio = (function () {
     playTone(293.66, 0.36, { type: "sawtooth", volume: 0.22, delay: 0.48, endFreq: 196 });
   }
 
+  function playBubblePop(pitchShift) {
+    if (muted) return;
+    unlockOnGesture();
+    const base = 390 + (Number(pitchShift) || 0) * 38;
+    playTone(base, 0.085, { type: "sine", volume: 0.22, endFreq: base * 1.48 });
+    playTone(base * 1.25, 0.09, { type: "triangle", volume: 0.16, delay: 0.035, endFreq: base * 1.65 });
+  }
+
+  function playPageFlip() {
+    if (muted) return;
+    unlockOnGesture();
+    playTone(466.16, 0.075, { type: "sine", volume: 0.18, endFreq: 587.33 });
+    const audioCtx = createOrGetContext();
+    if (!audioCtx || audioCtx.state !== "running") return;
+    try {
+      const dur = 0.09;
+      const len = Math.max(256, Math.floor(audioCtx.sampleRate * dur));
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.value = 1750;
+      filter.Q.value = 1.4;
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(audioCtx.currentTime);
+      src.stop(audioCtx.currentTime + dur + 0.01);
+    } catch (e) {}
+  }
+
+  function playThemeTransition(quizKey, subType) {
+    if (muted) return;
+    unlockOnGesture();
+    if (quizKey === "bread") {
+      playTone(340, 0.06, { type: "triangle", volume: 0.2, endFreq: 210 });
+      playTone(540, 0.075, { type: "sine", volume: 0.16, delay: 0.055, endFreq: 690 });
+    } else if (quizKey === "sweet-soup") {
+      playTone(480, 0.09, { type: "sine", volume: 0.18, endFreq: 760 });
+      playTone(620, 0.1, { type: "sine", volume: 0.14, delay: 0.065, endFreq: 880 });
+    } else if (quizKey === "weather") {
+      if (subType === "rain") {
+        playTone(680, 0.065, { type: "sine", volume: 0.14, endFreq: 520 });
+        playTone(590, 0.07, { type: "sine", volume: 0.13, delay: 0.055, endFreq: 440 });
+      } else if (subType === "sun") {
+        playTone(587.33, 0.09, { type: "triangle", volume: 0.17 });
+        playTone(880, 0.12, { type: "sine", volume: 0.15, delay: 0.05 });
+      } else {
+        playTone(440, 0.1, { type: "sine", volume: 0.14, endFreq: 620 });
+      }
+    } else if (quizKey === "adult-level") {
+      playTone(230, 0.07, { type: "triangle", volume: 0.24, endFreq: 110 });
+      playTone(523.25, 0.08, { type: "sine", volume: 0.16, delay: 0.05 });
+    } else {
+      playPageFlip();
+    }
+  }
+
+  function hashItemPitch(str) {
+    let h = 0;
+    const s = String(str || "");
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 12;
+    return h;
+  }
+
+  function playPetSquish() {
+    if (muted) return;
+    unlockOnGesture();
+    playTone(355, 0.09, { type: "sine", volume: 0.34, endFreq: 210 });
+    playTone(560, 0.06, { type: "triangle", volume: 0.16, delay: 0.02, endFreq: 390 });
+  }
+
+  function playPetStretchTick(ratio) {
+    if (muted) return;
+    unlockOnGesture();
+    const r = Math.max(0, Math.min(1, Number(ratio) || 0));
+    const f = 310 + r * 340;
+    playTone(f, 0.05, { type: "sine", volume: 0.2, endFreq: f * 1.16 });
+  }
+
+  function playPetBoing(intensity) {
+    if (muted) return;
+    unlockOnGesture();
+    const pwr = Math.max(0, Math.min(1, Number(intensity) || 0.4));
+    const startF = 240 + pwr * 60;
+    const peakF = 520 + pwr * 210;
+    playTone(startF, 0.11, { type: "sine", volume: 0.34, endFreq: peakF });
+    playTone(peakF * 0.92, 0.13, { type: "triangle", volume: 0.24, delay: 0.065, endFreq: 360 + pwr * 80 });
+    playTone(680 + pwr * 180, 0.09, { type: "sine", volume: 0.14, delay: 0.12 });
+  }
+
+  function playPetTapCombo(combo) {
+    if (muted) return;
+    unlockOnGesture();
+    const notes = [523.25, 587.33, 659.25, 783.99, 880.0, 987.77, 1046.5];
+    const base = notes[Math.min(notes.length - 1, Math.max(0, (Number(combo) || 1) - 1))];
+    playTone(base * 0.72, 0.075, { type: "sine", volume: 0.28, endFreq: base });
+    playTone(base, 0.11, { type: "triangle", volume: 0.24, delay: 0.025, endFreq: base * 1.12 });
+  }
+
+  function playPetWake() {
+    if (muted) return;
+    unlockOnGesture();
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+      playTone(f, 0.14, { type: "sine", volume: 0.26, delay: idx * 0.05 });
+    });
+  }
+
+  function playPetLocked() {
+    if (muted) return;
+    unlockOnGesture();
+    playTone(310, 0.07, { type: "triangle", volume: 0.26, endFreq: 250 });
+    playTone(255, 0.09, { type: "triangle", volume: 0.24, delay: 0.075, endFreq: 195 });
+  }
+
+  function playPetRandom() {
+    if (muted) return;
+    unlockOnGesture();
+    [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.51].forEach((f, idx) => {
+      playTone(f, 0.13, { type: "sine", volume: 0.24, delay: idx * 0.042 });
+    });
+  }
+
+  function playPetDress(category, itemId) {
+    if (muted) return;
+    unlockOnGesture();
+    if (itemId === "none") {
+      playTone(620, 0.09, { type: "sine", volume: 0.24, endFreq: 392 });
+      return;
+    }
+    const h = hashItemPitch(itemId);
+    const step = Math.pow(2, (h % 7) / 12);
+
+    if (category === "colors") {
+      playSoftBrushNoise(0.075, 1150 + h * 75, 0.075);
+      playTone(440 * step, 0.09, { type: "sine", volume: 0.26, endFreq: 660 * step, delay: 0 });
+      playTone(587.33 * step, 0.11, { type: "sine", volume: 0.24, endFreq: 880 * step, delay: 0.05 });
+      playTone(880 * step, 0.14, { type: "triangle", volume: 0.18, delay: 0.1 });
+      return;
+    }
+    if (category === "hats") {
+      playSoftBrushNoise(0.045, 1800, 0.06);
+      const isRoyal = /crown|firework|party/.test(String(itemId));
+      playTone(392 * step, 0.08, { type: "triangle", volume: 0.3, delay: 0, endFreq: 523.25 * step });
+      playTone(659.25 * step, 0.13, { type: "sine", volume: 0.26, delay: 0.045 });
+      if (isRoyal) {
+        playTone(987.77 * step, 0.2, { type: "sine", volume: 0.22, delay: 0.095 });
+      }
+      return;
+    }
+    if (category === "glasses") {
+      const f = 1046.5 * (0.9 + (h % 5) * 0.06);
+      playTone(f, 0.15, { type: "sine", volume: 0.26, delay: 0 });
+      playTone(f * 1.5, 0.2, { type: "sine", volume: 0.18, delay: 0.045 });
+      return;
+    }
+    if (category === "props") {
+      if (itemId === "boba-straw") {
+        playTone(340, 0.1, { type: "sine", volume: 0.28, endFreq: 880, delay: 0 });
+        playTone(640, 0.09, { type: "triangle", volume: 0.22, delay: 0.065, endFreq: 980 });
+      } else if (/^prop-(low|cat|taichi|dnd)/.test(String(itemId))) {
+        playSoftBrushNoise(0.035, 2500, 0.07);
+        playTone(587.33 * step, 0.08, { type: "triangle", volume: 0.28, endFreq: 783.99 * step });
+        playTone(1046.5, 0.12, { type: "sine", volume: 0.2, delay: 0.05 });
+      } else {
+        // Sweet soup ceramic porcelain tap + gentle warmth chime
+        playTone(987.77 * step, 0.09, { type: "sine", volume: 0.28, delay: 0 });
+        playTone(740 * step, 0.14, { type: "triangle", volume: 0.24, delay: 0.05, endFreq: 880 * step });
+      }
+      return;
+    }
+    if (category === "eyes") {
+      const f = 783.99 * (0.92 + (h % 6) * 0.05);
+      playTone(f, 0.075, { type: "sine", volume: 0.24, endFreq: f * 1.35, delay: 0 });
+      playTone(f * 1.25, 0.11, { type: "sine", volume: 0.22, endFreq: f * 1.65, delay: 0.06 });
+      return;
+    }
+    if (category === "mouths") {
+      const f = 493.88 * (0.92 + (h % 6) * 0.05);
+      playTone(f, 0.08, { type: "sine", volume: 0.28, endFreq: f * 1.45, delay: 0 });
+      if (itemId === "mouth-ssr-laugh") {
+        playTone(783.99, 0.12, { type: "sine", volume: 0.22, delay: 0.05 });
+        playTone(1046.5, 0.18, { type: "triangle", volume: 0.22, delay: 0.1 });
+      } else {
+        playTone(f * 1.5, 0.09, { type: "triangle", volume: 0.18, delay: 0.05 });
+      }
+      return;
+    }
+    playPetChime();
+  }
+
+  function playPetChime() {
+    if (muted) return;
+    unlockOnGesture();
+    playTone(587.33, 0.11, { type: "sine", volume: 0.28 });
+    playTone(880.0, 0.15, { type: "sine", volume: 0.24, delay: 0.055 });
+  }
+
   function isMuted() {
     return muted;
   }
@@ -822,6 +1028,18 @@ window.BreadQuizAudio = (function () {
     playFireworkPop,
     playBossWarning,
     playDeathJingle,
+    playBubblePop,
+    playPageFlip,
+    playThemeTransition,
+    playPetSquish,
+    playPetStretchTick,
+    playPetBoing,
+    playPetTapCombo,
+    playPetWake,
+    playPetLocked,
+    playPetRandom,
+    playPetDress,
+    playPetChime,
     isMuted,
     toggleMute
   };

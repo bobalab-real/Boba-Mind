@@ -69,7 +69,98 @@
     }
   }
 
+  function ensurePetRuntime() {
+    if (window.BobaPetData && document.getElementById("bobaFloatingCompanion")) return;
+    if (window.__bobaPetBooting) return;
+    window.__bobaPetBooting = true;
+
+    const loadScript = (src) =>
+      new Promise((resolve) => {
+        if (document.querySelector(`script[src="${src}"]`)) {
+          resolve();
+          return;
+        }
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = false;
+        s.onload = () => resolve();
+        s.onerror = () => resolve();
+        document.head.appendChild(s);
+      });
+
+    const pAudio = window.BobaAudio ? Promise.resolve() : loadScript("/js/audio.js");
+    pAudio
+      .then(() => (window.BobaPetArt ? Promise.resolve() : loadScript("/js/boba-pet-art.js")))
+      .then(() => (window.BobaPetData ? Promise.resolve() : loadScript("/js/boba-pet-data.js")))
+      .then(() => loadScript("/js/boba-pet.js"));
+  }
+
+  function ensurePetNavLink() {
+    const normPath = (window.location.pathname || "/").replace(/\/+$/, "") || "/";
+    const desktopNav = document.querySelector(".nav-links");
+    if (desktopNav && !desktopNav.querySelector('a[href="/pet"]')) {
+      const a = document.createElement("a");
+      a.className = "nav-item" + (normPath === "/pet" ? " is-active" : "");
+      a.href = "/pet";
+      a.textContent = "波波造型";
+      const aboutEl = desktopNav.querySelector('a[href="/about"]');
+      if (aboutEl) desktopNav.insertBefore(a, aboutEl);
+      else desktopNav.appendChild(a);
+    }
+
+    const drawer = document.getElementById("mobileDrawer");
+    if (drawer && !drawer.querySelector('a[href="/pet"]')) {
+      const aMob = document.createElement("a");
+      aMob.className = "nav-item" + (normPath === "/pet" ? " is-active" : "");
+      aMob.href = "/pet";
+      aMob.textContent = "🧋 波波造型更衣室";
+      const aboutMob = drawer.querySelector('a[href="/about"]');
+      if (aboutMob) drawer.insertBefore(aMob, aboutMob);
+      else drawer.appendChild(aMob);
+    }
+  }
+
+  function spawnTapHalo(el, clientX, clientY) {
+    if (!el || typeof window === "undefined") return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rect = el.getBoundingClientRect();
+    if (!rect || rect.width === 0 || rect.height === 0) return;
+    const x = typeof clientX === "number" && clientX > 0 ? clientX - rect.left : rect.width / 2;
+    const y = typeof clientY === "number" && clientY > 0 ? clientY - rect.top : rect.height / 2;
+
+    if (getComputedStyle(el).position === "static") {
+      el.style.position = "relative";
+    }
+    el.classList.add("has-boba-ripple");
+    const halo = document.createElement("span");
+    halo.className = "boba-tap-halo";
+    const size = Math.max(rect.width, rect.height) * 0.72;
+    halo.style.width = size + "px";
+    halo.style.height = size + "px";
+    halo.style.left = x + "px";
+    halo.style.top = y + "px";
+    el.appendChild(halo);
+    setTimeout(() => {
+      if (halo.parentNode) halo.parentNode.removeChild(halo);
+    }, 460);
+  }
+
+  function bindGlobalTactileFeedback() {
+    document.addEventListener("pointerdown", (e) => {
+      const target = e.target && e.target.closest
+        ? e.target.closest("button, .btn-primary, .btn-secondary, .hub-btn, .hero-limited-capsule, .option-card")
+        : null;
+      if (!target || target.disabled) return;
+      spawnTapHalo(target, e.clientX, e.clientY);
+      if (target.classList.contains("option-card") || target.hasAttribute("data-quiet-click")) return;
+      if (window.BobaAudio && typeof window.BobaAudio.playBubblePop === "function") {
+        window.BobaAudio.playBubblePop(0);
+      }
+    }, { passive: true });
+  }
+
   window.BobaSite = {
+    spawnTapHalo,
     showToast: function (msg) {
       const el = document.getElementById("toastNotice");
       if (!el) return;
@@ -117,8 +208,11 @@
   };
 
   ensureFestivalRuntime();
+  ensurePetRuntime();
+  bindGlobalTactileFeedback();
 
   document.addEventListener("DOMContentLoaded", () => {
+    ensurePetNavLink();
     const heroImg = document.querySelector(".hero-art-img");
     if (heroImg) {
       attachImgFallback(heroImg, { emoji: "🧋", title: "Boba Mind 療癒午茶誌", tone: "apricot" });

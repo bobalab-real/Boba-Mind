@@ -91,6 +91,7 @@
     knockHint: document.getElementById("knockHint"),
     playerShotBubble: document.getElementById("playerShotBubble"),
     arenaBurstRing: document.getElementById("arenaBurstRing"),
+    splashLayer: document.getElementById("arenaSplashLayer"),
     vfxLayer: document.getElementById("arenaVfxLayer"),
     feedbackBox: document.getElementById("chatFeedbackBox"),
     defenderAvatar: document.getElementById("defenderAvatar"),
@@ -118,6 +119,9 @@
     hudFlashTimeout: null,
     waveDeadline: 0,
     waveDurationMs: 5000,
+    currentAttr: "",
+    currentMsgText: "",
+    countersLanded: 0,
     lastRunSummary: null
   };
 
@@ -155,9 +159,26 @@
     </svg>`;
   }
 
+  const CUP_SPRITE_URLS = {
+    normal: "/assets/games/rd-cup-normal.png",
+    happy: "/assets/games/rd-cup-happy.png",
+    hit: "/assets/games/rd-cup-hit.png",
+    urgent: "/assets/games/rd-cup-normal.png"
+  };
+
   function setDefenderMood(mood) {
     if (!els.defenderAvatar) return;
-    els.defenderAvatar.innerHTML = getDefenderSvg(mood);
+    els.defenderAvatar.innerHTML = "";
+    const spriteUrl = CUP_SPRITE_URLS[mood] || CUP_SPRITE_URLS.normal;
+    const img = document.createElement("img");
+    img.className = "defender-cup-img";
+    img.src = spriteUrl;
+    img.alt = "";
+    img.decoding = "async";
+    img.addEventListener("error", () => {
+      els.defenderAvatar.innerHTML = getDefenderSvg(mood);
+    });
+    els.defenderAvatar.appendChild(img);
     els.defenderAvatar.classList.remove("is-happy", "is-hit");
     if (mood === "happy") {
       void els.defenderAvatar.offsetWidth;
@@ -165,6 +186,53 @@
     } else if (mood === "hit") {
       void els.defenderAvatar.offsetWidth;
       els.defenderAvatar.classList.add("is-hit");
+    }
+  }
+
+  function spawnWatercolorSplat(kind, rawMsg) {
+    if (!els.splashLayer) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const palette =
+      kind === "hit"
+        ? ["#E86F68", "#CE6B5F", "#E6B6B0"]
+        : kind === "counter"
+          ? ["#F6C95E", "#8FA776", "#D88C8E"]
+          : ["#8FA776", "#B7CE9E", "#FAF2D6"];
+
+    for (let i = 0; i < 4; i++) {
+      const blot = document.createElement("span");
+      blot.className = "rd-watercolor-splat";
+      const size = 24 + Math.random() * 26;
+      blot.style.width = size + "px";
+      blot.style.height = size * (0.8 + Math.random() * 0.4) + "px";
+      blot.style.left = (28 + Math.random() * 44) + "%";
+      blot.style.top = (36 + Math.random() * 34) + "%";
+      blot.style.background = palette[i % palette.length];
+      els.splashLayer.appendChild(blot);
+      setTimeout(() => {
+        if (blot.parentNode) blot.parentNode.removeChild(blot);
+      }, 640);
+    }
+
+    if (kind !== "hit" && rawMsg) {
+      const clean = String(rawMsg).replace(/[「」]/g, "").trim();
+      const parts = clean.length > 6 ? [clean.slice(0, 4), clean.slice(4, 8)] : [clean];
+      parts.forEach((txt, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "rd-shatter-word";
+        chip.textContent = txt;
+        chip.style.left = "50%";
+        chip.style.top = "48%";
+        const tx = (idx === 0 ? -42 : 42) + (Math.random() - 0.5) * 20;
+        const ty = -34 - Math.random() * 28;
+        chip.style.setProperty("--tx", `${tx}px`);
+        chip.style.setProperty("--ty", `${ty}px`);
+        chip.style.setProperty("--rot", `${(idx === 0 ? -22 : 22) + (Math.random() - 0.5) * 14}deg`);
+        els.splashLayer.appendChild(chip);
+        setTimeout(() => {
+          if (chip.parentNode) chip.parentNode.removeChild(chip);
+        }, 700);
+      });
     }
   }
 
@@ -364,6 +432,7 @@
     els.playerShotBubble.hidden = true;
     els.playerShotBubble.className = "player-shot-bubble";
     if (els.vfxLayer) els.vfxLayer.innerHTML = "";
+    if (els.splashLayer) els.splashLayer.innerHTML = "";
     if (els.arenaBurstRing) els.arenaBurstRing.className = "arena-burst-ring";
     if (els.battleSky) els.battleSky.classList.remove("is-danger", "is-hit-red");
     if (els.battleStageCard) els.battleStageCard.classList.remove("is-shaking");
@@ -391,9 +460,12 @@
     updateHud(currentWave);
     resetBattleStageForWave();
 
+    const attrText = q.attr && Data.ATTR_LABELS && Data.ATTR_LABELS[q.attr] ? Data.ATTR_LABELS[q.attr] : q.tag;
+    state.currentAttr = q.attr || "";
+    state.currentMsgText = q.message || "";
     els.senderAvatar.textContent = q.avatar;
     els.senderName.textContent = q.sender;
-    els.senderTag.textContent = q.tag;
+    els.senderTag.textContent = `${attrText} · ${q.tag}`;
     els.messageBubble.textContent = q.message;
 
     // Shuffle 3 clean unlabeled options (no spoiler tags!)
@@ -490,7 +562,7 @@
     });
   }
 
-  function applyWaveOutcome(netDelta, isBest, roastText, currentWave, playerReplyText) {
+  function applyWaveOutcome(netDelta, isBest, roastText, currentWave, playerReplyText, counterHit) {
     state.hp = Math.max(0, Math.min(100, state.hp + netDelta));
 
     if (state.hp > 0) {
@@ -527,6 +599,7 @@
         }
       }, 240);
       triggerDamageImpactVfx();
+      spawnWatercolorSplat("hit");
       setDefenderMood("hit");
       spawnFloatingDelta(`${netDelta}%`, "is-hit");
     } else {
@@ -534,8 +607,9 @@
       els.attackProjectile.classList.add("is-deflected");
       els.attackProjectile.style.transform = "translate(-50%, -68px) scale(0.42)";
       triggerDeflectVfx();
+      spawnWatercolorSplat(counterHit ? "counter" : "deflect", state.currentMsgText);
       setDefenderMood(netDelta >= 0 ? "happy" : "normal");
-      spawnFloatingDelta(netDelta > 0 ? `+${netDelta}%!` : (netDelta === 0 ? "完美擋下!" : `${netDelta}%`), netDelta >= 0 ? "is-heal" : "is-knock");
+      spawnFloatingDelta(counterHit ? `✦ 克制反殺 +${netDelta}%!` : netDelta > 0 ? `+${netDelta}%!` : (netDelta === 0 ? "完美擋下!" : `${netDelta}%`), netDelta >= 0 ? "is-heal" : "is-knock");
     }
 
     const deltaLabel = netDelta > 0 ? `+${netDelta}%` : `${netDelta}%`;
@@ -561,7 +635,15 @@
     lockButtons(btnEl);
 
     const fatigue = getFatigueForWave(currentWave);
-    const netDelta = opt.hpDelta - fatigue.drain;
+    const isCounter = Boolean(
+      opt.strategy &&
+      state.currentAttr &&
+      Data.STRATEGY_COUNTER &&
+      Data.STRATEGY_COUNTER[state.currentAttr] === opt.strategy
+    );
+    const counterBonus = isCounter && opt.isBest ? 2 : 0;
+    if (counterBonus > 0) state.countersLanded += 1;
+    const netDelta = opt.hpDelta + counterBonus - fatigue.drain;
 
     if (AudioFX) {
       if (opt.isBest) {
@@ -573,8 +655,11 @@
       }
     }
 
-    const extraNote = fatigue.drain > 0 ? `｜疲勞 -${fatigue.drain}%` : "";
-    applyWaveOutcome(netDelta, Boolean(opt.isBest), `${opt.roast}${extraNote}`, currentWave, opt.text);
+    const extraParts = [];
+    if (counterBonus > 0) extraParts.push("✦ 屬性反殺 +2%");
+    if (fatigue.drain > 0) extraParts.push(`疲勞 -${fatigue.drain}%`);
+    const extraNote = extraParts.length ? `｜${extraParts.join("・")}` : "";
+    applyWaveOutcome(netDelta, Boolean(opt.isBest), `${opt.roast}${extraNote}`, currentWave, opt.text, counterBonus > 0);
   }
 
   function handleTimeout(currentWave) {
@@ -598,7 +683,7 @@
     const rank = Data.getRankForWaves(waves);
     const isNewRecord = saveGameResult(waves, combo, rank);
 
-    state.lastRunSummary = { waves, combo, rank, isNewRecord };
+    state.lastRunSummary = { waves, combo, rank, isNewRecord, countersLanded: state.countersLanded || 0 };
 
     if (els.unifiedResultMount && window.BobaResultView) {
       const rendered = window.BobaResultView.render(els.unifiedResultMount, buildReadDefenseResultConfig(state.lastRunSummary));
@@ -622,6 +707,7 @@
     state.wavesSurvived = 0;
     state.combo = 0;
     state.maxCombo = 0;
+    state.countersLanded = 0;
     state.deck = shuffleArray(QUESTIONS);
     state.deckPos = 0;
     state.locked = false;
@@ -703,6 +789,7 @@
         { label: "防禦評等", value: grade, note: waves >= 15 ? "隱形傳說" : waves >= 9 ? "大師段位" : "裝死見習", color: "#B85C60" }
       ],
       analysisText: rank.comment,
+      analysisExtraHtml: s.countersLanded > 0 ? `✦ 成功觸發 <strong>${s.countersLanded}</strong> 次訊息屬性完美克制` : "",
       tips: [
         {
           label: "🎮 防禦生存觀察",

@@ -24,122 +24,122 @@ window.BobaSweetSoupData = (function () {
   const questions = [
     {
       id: 1,
-      question: "曖昧對象傳了一句「今天好累喔」，你會怎麼回？",
+      question: "曖昧對象傳訊說「今天好累喔」，你會怎麼回？",
       options: [
-        { key: "A", text: "「我在這，想聽你說說怎麼了」", scores: { sweet: 25, heat: 15 } },
-        { key: "B", text: "「那要我帶杯熱飲去接你嗎？」", scores: { heat: 30, sweet: 15 } },
-        { key: "C", text: "先回個可愛貼圖試探他回不回", scores: { pull: 25, guard: 10 } },
-        { key: "D", text: "「辛苦了，早點休息明天再聊」", scores: { clarity: 25, guard: 15 } }
+        { key: "A", text: "「我在這，想聽你說說怎麼了」", scores: { sweet: 25, heat: 15 }, bobaMood: "shy", bobaReply: "超會接住別人的情緒，心都暖化了 ♡" },
+        { key: "B", text: "「要我順路帶杯熱飲去找你嗎？」", scores: { heat: 30, sweet: 15 }, bobaMood: "hype", bobaReply: "順路送熱飲簡直犯規！這球太直太香啦 🧋" },
+        { key: "C", text: "先回可愛貼圖試探他回不回", scores: { pull: 25, guard: 10 }, bobaMood: "cool", bobaReply: "用貼圖丟個水花探路，進可攻退可守 ✨" },
+        { key: "D", text: "「辛苦了，早點休息明天再聊」", scores: { clarity: 25, guard: 15 }, bobaMood: "melt", bobaReply: "體貼又不打擾的分寸感，剛剛好微甜～" }
       ]
     },
     {
       id: 2,
-      question: "你發了一則限動，其實只是想看那個人會不會來回：",
+      question: "發了一則限動，其實只是想看對方會不會來回：",
       options: [
-        { key: "A", text: "每十分鐘檢查一次他看過沒", scores: { sweet: 25, pull: 15 } },
-        { key: "B", text: "他沒回我也不講，裝作沒這回事", scores: { guard: 25, clarity: 10 } },
-        { key: "C", text: "乾脆直接把限動轉發給他聊", scores: { heat: 25, pull: 10 } },
-        { key: "D", text: "沒回就算了，反正我本來就隨緣", scores: { clarity: 30 } }
+        { key: "A", text: "每十分鐘檢查他看過了沒", scores: { sweet: 25, pull: 15 }, bobaMood: "shy", bobaReply: "偷看觀看名單被我發現了喔，心跳加速中 💓" },
+        { key: "B", text: "他沒回我也不說，裝作沒這事", scores: { guard: 25, clarity: 10 }, bobaMood: "melt", bobaReply: "表面平靜如水，心裡其實小小記上一筆對吧～" },
+        { key: "C", text: "乾脆直接把限動轉發給他開聊", scores: { heat: 25, pull: 10 }, bobaMood: "hype", bobaReply: "不賭運氣直接出擊！小波霸幫你拍拍手 👏" },
+        { key: "D", text: "沒回就算了，原本就一切隨緣", scores: { clarity: 30 }, bobaMood: "cool", bobaReply: "佛系等緣分最自在，省下好多內耗電量 ☁️" }
       ]
     },
     {
       id: 3,
-      question: "對方突然消失五小時才回訊息，你的第一反應是？",
+      question: "對方突然消失五小時才回訊息，你第一反應？",
       options: [
-        { key: "A", text: "故意晚三個小時才回，不能輸", scores: { pull: 30, guard: 15 } },
-        { key: "B", text: "心裡小涼一下，默默收回期待", scores: { guard: 25, clarity: 15 } },
-        { key: "C", text: "看到訊息秒開心，立刻正常接話", scores: { sweet: 30 } },
-        { key: "D", text: "直接開玩笑問：「剛剛去拯救世界？」", scores: { heat: 25, pull: 15 } }
+        { key: "A", text: "故意晚三小時再回，不能認輸", scores: { pull: 30, guard: 15 }, bobaMood: "cool", bobaReply: "曖昧拉扯大賽開幕！看誰先憋不住氣 😼" },
+        { key: "B", text: "心裡微微一涼，默默收回期待", scores: { guard: 25, clarity: 15 }, bobaMood: "melt", bobaReply: "冷掉一咪咪了齁…快來抱抱小波霸回溫 🫂" },
+        { key: "C", text: "看到訊息超開心，馬上秒接話", scores: { sweet: 30 }, bobaMood: "shy", bobaReply: "嘴角藏不住啦！這份坦率好可愛 ♡" },
+        { key: "D", text: "開玩笑問：「剛剛去拯救世界？」", scores: { heat: 25, pull: 15 }, bobaMood: "hype", bobaReply: "幽默丟球又顯得很在意，高情商大師 ✨" }
       ]
     },
     {
       id: 4,
-      question: "兩人單獨出門散步，過馬路時他的手臂不小心碰到你：",
+      question: "單獨並肩散步過馬路，他的手臂不小心碰到你：",
       options: [
-        { key: "A", text: "心跳漏一拍，假裝沒事悄悄靠近", scores: { sweet: 25, guard: 10 } },
-        { key: "B", text: "嘴上說「借過」，心裡在放煙火", scores: { guard: 25, heat: 15 } },
-        { key: "C", text: "順勢牽起手腕：「車好多牽好」", scores: { heat: 30, sweet: 15 } },
-        { key: "D", text: "自然拉開半步距離保持禮貌空間", scores: { clarity: 30, guard: 10 } }
+        { key: "A", text: "心跳漏拍，假裝沒事悄悄靠近", scores: { sweet: 25, guard: 10 }, bobaMood: "shy", bobaReply: "哇啊臉頰紅通通了！肩膀距離偷偷歸零 💞" },
+        { key: "B", text: "嘴上說借過，心裡在偷放煙火", scores: { guard: 25, heat: 15 }, bobaMood: "dizzy", bobaReply: "外面酷酷說借過，裡面煙火炸滿天 🎆" },
+        { key: "C", text: "順勢牽住手腕：「車多要牽好」", scores: { heat: 30, sweet: 15 }, bobaMood: "hype", bobaReply: "哎呀這太浪漫了吧！小波霸都要尖叫了 🔥" },
+        { key: "D", text: "自然拉開半步距離保持禮貌", scores: { clarity: 30, guard: 10 }, bobaMood: "cool", bobaReply: "邊界感守護者！確認關係前絕不亂暈 🛡️" }
       ]
     },
     {
       id: 5,
-      question: "吃甜湯或喝飲料時，他問「這口很好吃要不要試一口？」：",
+      question: "他遞來一匙點心問你要不要吃一口，你的反應？",
       options: [
-        { key: "A", text: "直接湊過去吃，順便誇很好吃", scores: { heat: 25, sweet: 20 } },
-        { key: "B", text: "有點害羞，拿自己的小湯匙挖", scores: { sweet: 20, guard: 20 } },
-        { key: "C", text: "笑問：「這算間接接吻嗎？」鬧他", scores: { pull: 30, heat: 15 } },
-        { key: "D", text: "「不用啦我自己點一碗比較快」", scores: { clarity: 25, guard: 15 } }
+        { key: "A", text: "直接湊過去吃，還大方誇好吃", scores: { heat: 25, sweet: 20 }, bobaMood: "hype", bobaReply: "甜蜜暴擊！點心有沒有比你們甜呀 😋" },
+        { key: "B", text: "有點害羞，拿自己的小湯匙挖", scores: { sweet: 20, guard: 20 }, bobaMood: "shy", bobaReply: "既想吃又害羞的小心機，可愛到融化 🥄" },
+        { key: "C", text: "笑問：「這算間接接吻嗎？」", scores: { pull: 30, heat: 15 }, bobaMood: "cool", bobaReply: "這句撩到滿點！對方耳朵大概瞬間紅透 😏" },
+        { key: "D", text: "「不用啦，我自己單點一碗吃」", scores: { clarity: 25, guard: 15 }, bobaMood: "melt", bobaReply: "自己的甜湯自己點！清醒派獨立萬歲 🥣" }
       ]
     },
     {
       id: 6,
-      question: "曖昧兩週卻發現對方跟某位異性朋友互動很熱絡：",
+      question: "發現他跟其他異性朋友互動似乎太熱絡，你會？",
       options: [
-        { key: "A", text: "表面微笑不說破，心裡悄悄降溫", scores: { guard: 30, clarity: 15 } },
-        { key: "B", text: "直接問清楚：「你們認識很久嗎？」", scores: { heat: 25, clarity: 20 } },
-        { key: "C", text: "發一張跟自己朋友出去玩的限動", scores: { pull: 30 } },
-        { key: "D", text: "有點悶悶不樂，想聽他主動解釋", scores: { sweet: 25, guard: 10 } }
+        { key: "A", text: "表面微笑不說，心裡悄悄降溫", scores: { guard: 30, clarity: 15 }, bobaMood: "melt", bobaReply: "甜湯要結冰了…別自己悶著難過捏 🧊" },
+        { key: "B", text: "直接開口問：「你們認識很久嗎」", scores: { heat: 25, clarity: 20 }, bobaMood: "cool", bobaReply: "有疑惑當場問清楚，不內耗給一百分！" },
+        { key: "C", text: "立刻發和自己朋友出遊的限動", scores: { pull: 30 }, bobaMood: "hype", bobaReply: "老娘（or我）也超搶手！這波反將一軍 ✨" },
+        { key: "D", text: "心情悶悶的，想等他主動解釋", scores: { sweet: 25, guard: 10 }, bobaMood: "dizzy", bobaReply: "小腦袋開始轉個不停…抱緊小波霸深呼吸 🫧" }
       ]
     },
     {
       id: 7,
-      question: "你其實很在乎對方，但朋友起鬨問「你們是不是快在一起了？」：",
+      question: "朋友起鬨問「你們是不是快在一起了？」，你回：",
       options: [
-        { key: "A", text: "嘴硬秒否認：「想太多只是朋友啦」", scores: { guard: 30, pull: 10 } },
-        { key: "B", text: "臉紅笑而不語，默默期待成真", scores: { sweet: 30 } },
-        { key: "C", text: "大方回：「看他表現囉～」", scores: { pull: 25, heat: 20 } },
-        { key: "D", text: "冷靜說：「還沒確定，不急著貼標籤」", scores: { clarity: 30 } }
+        { key: "A", text: "嘴硬秒否認：「只是普通朋友」", scores: { guard: 30, pull: 10 }, bobaMood: "cool", bobaReply: "嘴上死鴨子，心裡是不是在偷笑啊～ 🤭" },
+        { key: "B", text: "臉紅笑而不語，悄悄期待成真", scores: { sweet: 30 }, bobaMood: "shy", bobaReply: "笑而不語是最甜的默認！祝福成真 🌸" },
+        { key: "C", text: "大方挑眉回：「看他表現囉～」", scores: { pull: 25, heat: 20 }, bobaMood: "hype", bobaReply: "主導權穩穩抓在手裡，氣場超強大 ✨" },
+        { key: "D", text: "冷靜說：「還沒確定不急貼標籤」", scores: { clarity: 30 }, bobaMood: "melt", bobaReply: "成熟穩重的感情觀，適合慢慢看清楚 🍵" }
       ]
     },
     {
       id: 8,
-      question: "對方生日快到了，你在曖昧期會準備什麼禮物？",
+      question: "曖昧期間剛好遇上對方生日，你會怎麼準備？",
       options: [
-        { key: "A", text: "默默記下他提過的小物直接買好", scores: { sweet: 25, guard: 15 } },
-        { key: "B", text: "約出來吃頓好料加手寫卡片告白", scores: { heat: 30, sweet: 20 } },
-        { key: "C", text: "送一個有點曖昧又好笑的梗禮物", scores: { pull: 25, heat: 15 } },
-        { key: "D", text: "簡單請喝杯飲料或傳祝福，沒壓力", scores: { clarity: 25, guard: 15 } }
+        { key: "A", text: "偷偷買下他曾提過的心動小物", scores: { sweet: 25, guard: 15 }, bobaMood: "shy", bobaReply: "把隨口的話記這麼牢！這份心意超加分 🎁" },
+        { key: "B", text: "約吃頓好料，順便寫卡片告白", scores: { heat: 30, sweet: 20 }, bobaMood: "hype", bobaReply: "誠意煮沸直球告白！祝你們甜湯開鍋 💌" },
+        { key: "C", text: "送一個有點曖昧又好笑的禮物", scores: { pull: 25, heat: 15 }, bobaMood: "cool", bobaReply: "送禮兼丟梗讓人記一整週，招數很靈耶 😄" },
+        { key: "D", text: "簡單請杯飲料，不想讓人有壓力", scores: { clarity: 25, guard: 15 }, bobaMood: "cozy", bobaReply: "微糖貼心不踩壓力線，剛剛好的紳士淑女風 🧋" }
       ]
     },
     {
       id: 9,
-      question: "深夜十一點半他突然問：「睡了嗎？要不要出來吃宵夜」：",
+      question: "半夜十一點半他傳：「睡了嗎？出來吃宵夜嗎」",
       options: [
-        { key: "A", text: "「等我十分鐘！立刻下樓找你」", scores: { heat: 30, sweet: 15 } },
-        { key: "B", text: "「都幾點了還吃（但已經在換衣服）」", scores: { guard: 25, sweet: 20 } },
-        { key: "C", text: "「你親自來接我再考慮看看」", scores: { pull: 30, heat: 10 } },
-        { key: "D", text: "「太晚了改天約白天吃早午餐」", scores: { clarity: 30 } }
+        { key: "A", text: "「等我十分鐘！馬上下樓找你」", scores: { heat: 30, sweet: 15 }, bobaMood: "hype", bobaReply: "熱血滿點衝出門！半夜甜湯最浪漫了 🌙" },
+        { key: "B", text: "嘴說都幾點了，人已經在換衣", scores: { guard: 25, sweet: 20 }, bobaMood: "shy", bobaReply: "身體比嘴巴誠實一百倍，可愛到不行～ 🧥" },
+        { key: "C", text: "「你親自來接我再考慮看看～」", scores: { pull: 30, heat: 10 }, bobaMood: "cool", bobaReply: "嬌俏小推拉！考驗他的行動力夠不夠 🚗" },
+        { key: "D", text: "「太晚了啦，改天約早午餐吧」", scores: { clarity: 30 }, bobaMood: "melt", bobaReply: "睡飽優先！真正的喜歡才不挑半夜試探 🛏️" }
       ]
     },
     {
       id: 10,
-      question: "如果對方突然對你忽冷忽熱一整週，你最終會怎麼做？",
+      question: "要是對方突然忽冷忽熱一整週，你最終會？",
       options: [
-        { key: "A", text: "瞬間冷掉封心，沒溫度我就不要", scores: { guard: 25, clarity: 25 } },
-        { key: "B", text: "受不了直接攤牌問他到底想怎樣", scores: { heat: 25, clarity: 25 } },
-        { key: "C", text: "開始跟著他冷，看誰先忍不住找誰", scores: { pull: 30, guard: 15 } },
-        { key: "D", text: "還是會胡思亂想，檢討哪裡做錯", scores: { sweet: 30 } }
+        { key: "A", text: "瞬間結凍封心，沒溫度我就走", scores: { guard: 25, clarity: 25 }, bobaMood: "cool", bobaReply: "及時止損帥呆了！你值得一直溫熱的人 ✨" },
+        { key: "B", text: "受不了直接攤牌問清楚他心意", scores: { heat: 25, clarity: 25 }, bobaMood: "hype", bobaReply: "痛快直球不拖泥帶水！給你一個勇氣抱 🫶" },
+        { key: "C", text: "跟著一起冷，看誰先忍不住找誰", scores: { pull: 30, guard: 15 }, bobaMood: "dizzy", bobaReply: "這場冰塊耐力賽好揪心啊…別餓壞自己 🧊" },
+        { key: "D", text: "忍不住胡思亂想哪裡做不好", scores: { sweet: 30 }, bobaMood: "shy", bobaReply: "不是你的錯喔！來捏捏小波霸忘掉煩惱 🫧" }
       ]
     },
     {
       id: 11,
-      question: "你心目中最理想、最心動的曖昧互動節奏是？",
+      question: "你覺得最心動的曖昧互動節奏比較接近哪一種？",
       options: [
-        { key: "A", text: "每天睡前聊日常，像溫熱陪伴", scores: { sweet: 30, clarity: 10 } },
-        { key: "B", text: "一點眼神火花與嘴砲拉扯最迷人", scores: { pull: 30, heat: 15 } },
-        { key: "C", text: "彼此有空間，見面時再好好心動", scores: { clarity: 25, guard: 15 } },
-        { key: "D", text: "喜歡就快點直球確認，不想拖戲", scores: { heat: 30, clarity: 15 } }
+        { key: "A", text: "每天睡前聊日常的溫熱陪伴", scores: { sweet: 30, clarity: 10 }, bobaMood: "shy", bobaReply: "像溫熱花生仁湯陪到睡著，好幸福～ 🥜" },
+        { key: "B", text: "帶一點眼神火花與嘴砲拉扯感", scores: { pull: 30, heat: 15 }, bobaMood: "hype", bobaReply: "火花四射！每天聊天都像看甜蜜喜劇 ⚡" },
+        { key: "C", text: "平時保有空間，見面時再心動", scores: { clarity: 25, guard: 15 }, bobaMood: "cool", bobaReply: "各留呼吸空間又不失驚喜，大人感十足 🌿" },
+        { key: "D", text: "喜歡就直球相待，不太想拖戲", scores: { heat: 30, clarity: 15 }, bobaMood: "hype", bobaReply: "乾脆爽朗最省力！喜歡就直接加滿糖 🍋" }
       ]
     },
     {
       id: 12,
-      question: "真的鼓起勇氣想讓關係往前一步時，你的風格最像：",
+      question: "鼓起勇氣想讓關係往前邁一步時，你的風格？",
       options: [
-        { key: "A", text: "把所有真心熬成一碗熱湯直接端上", scores: { heat: 30, sweet: 25 } },
-        { key: "B", text: "丟個半開玩笑的球，等他接住", scores: { pull: 25, guard: 15 } },
-        { key: "C", text: "默默對他更好，等他自己察覺", scores: { guard: 25, sweet: 20 } },
-        { key: "D", text: "冷靜評估適不適合，對了就乾脆說", scores: { clarity: 30, heat: 15 } }
+        { key: "A", text: "把滿滿真心熬成熱湯直接端上", scores: { heat: 30, sweet: 25 }, bobaMood: "shy", bobaReply: "熬得透亮又暖心的一碗！就要準備揭曉甜湯囉 🥣" },
+        { key: "B", text: "丟顆半開玩笑的球，等他接住", scores: { pull: 25, guard: 15 }, bobaMood: "cool", bobaReply: "這顆球旋轉得好漂亮～看他怎麼接招 🎯" },
+        { key: "C", text: "默默對他更好，等他自己察覺", scores: { guard: 25, sweet: 20 }, bobaMood: "cozy", bobaReply: "藏在日常小貼心裡的愛，慢熬卻最濃郁 ♡" },
+        { key: "D", text: "確認彼此適合就直接乾脆開口", scores: { clarity: 30, heat: 15 }, bobaMood: "hype", bobaReply: "清醒又勇敢的一步！準備看你的甜湯真相 ✨" }
       ]
     }
   ];

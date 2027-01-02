@@ -77,6 +77,9 @@
     } catch (e) {
       // ignore storage quota errors
     }
+    try {
+      window.dispatchEvent(new CustomEvent("bobamind:passport-updated", { detail: { quizKey } }));
+    } catch (e) {}
     refreshAllPassportViews();
   }
 
@@ -151,6 +154,25 @@
     } catch (e) {
       // ignore storage errors
     }
+    if (window.BobaPetData && typeof window.BobaPetData.recordAnnouncedForResult === "function") {
+      try {
+        const newlyUnlocked = window.BobaPetData.recordAnnouncedForResult(collectionKey, itemId);
+        if (Array.isArray(newlyUnlocked) && newlyUnlocked.length > 0) {
+          window.__bobaPendingPetUnlock = {
+            items: newlyUnlocked,
+            collectionKey,
+            itemId,
+            createdAt: Date.now()
+          };
+          window.dispatchEvent(new CustomEvent("bobamind:pet-item-unlocked", {
+            detail: { items: newlyUnlocked, collectionKey, itemId }
+          }));
+        }
+      } catch (e) {}
+    }
+    try {
+      window.dispatchEvent(new CustomEvent("bobamind:passport-updated", { detail: { collectionKey, itemId } }));
+    } catch (e) {}
     return list;
   }
 
@@ -244,7 +266,9 @@
       localStorage.removeItem(getUnlockStorageKey("read-defense"));
       localStorage.removeItem(getUnlockStorageKey("flag-dodge"));
       localStorage.removeItem(getUnlockStorageKey("review-2026"));
+      localStorage.removeItem("bobamind_pet_announced_v1");
       QUIZ_SLOTS.forEach((s) => localStorage.removeItem(getUnlockStorageKey(s.quizKey)));
+      window.__bobaPendingPetUnlock = null;
     } catch (e) {
       // ignore
     }
@@ -475,6 +499,15 @@
     foot.className = "passport-foot";
     foot.innerHTML = `<span class="passport-note">資料僅保存於你的瀏覽器裝置內（無需登入）</span>`;
 
+    const footActions = document.createElement("div");
+    footActions.className = "passport-foot-actions";
+
+    const petLink = document.createElement("a");
+    petLink.className = "passport-pet-btn";
+    petLink.href = "/pet";
+    petLink.textContent = "🎨 去幫波波換裝";
+    footActions.appendChild(petLink);
+
     const resetBtn = document.createElement("button");
     resetBtn.type = "button";
     resetBtn.className = "passport-reset-btn";
@@ -482,7 +515,8 @@
     resetBtn.disabled = count === 0 && !anyGamePlayed;
     resetBtn.addEventListener("click", resetPassport);
 
-    foot.appendChild(resetBtn);
+    footActions.appendChild(resetBtn);
+    foot.appendChild(footActions);
     container.appendChild(foot);
   }
 

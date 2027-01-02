@@ -24,122 +24,122 @@ window.BobaWeatherData = (function () {
   const questions = [
     {
       id: 1,
-      question: "週五下班突然下起暴雨又沒帶傘，你站在騎樓下的心情是？",
+      question: "週五下班突遇暴雨又沒帶傘，站在騎樓時會？",
       options: [
-        { key: "A", text: "剛好放空聽雨聲，順便滑十分鐘手機", scores: { emotion: 20, radar: 10 } },
-        { key: "B", text: "看氣象早就猜到，包裡早有摺疊傘", scores: { order: 30, radar: 15 } },
-        { key: "C", text: "覺得很煩躁，但淋雨跑回家又覺得爽", scores: { impulse: 30, energy: 10 } },
-        { key: "D", text: "傳訊息問附近朋友誰也在躲雨順便聊", scores: { energy: 30, emotion: 10 } }
+        { key: "A", text: "放空聽雨聲，順便滑十分鐘手機", scores: { emotion: 20, radar: 10 }, bobaMood: "melt", bobaReply: "順便聽雨放空也不錯，小波霸陪你躲雨 ☔" },
+        { key: "B", text: "早料到了，包包裡一直都有傘", scores: { order: 30, radar: 15 }, bobaMood: "cool", bobaReply: "隨時有備案的超穩大人，太靠譜了吧 ✨" },
+        { key: "C", text: "雖然很煩躁，但淋雨跑回家很爽", scores: { impulse: 30, energy: 10 }, bobaMood: "hype", bobaReply: "在雨裡衝鋒太有戲啦！回家要擦乾喔 💨" },
+        { key: "D", text: "傳訊息問附近朋友誰也正在躲雨", scores: { energy: 30, emotion: 10 }, bobaMood: "cozy", bobaReply: "下雨立刻召喚群友，隨時都想找伴好溫暖 ♡" }
       ]
     },
     {
       id: 2,
-      question: "剛結束一場熱鬧的朋友聚會回到家，你通常會：",
+      question: "剛結束一場熱鬧聚會回到家，你通常會：",
       options: [
-        { key: "A", text: "瞬間斷電躺上床，誰傳訊息都不想回", scores: { energy: -10, impulse: 15, radar: 15 } },
-        { key: "B", text: "精神還超好！再打電話跟閨蜜複盤剛才", scores: { energy: 30, emotion: 15 } },
-        { key: "C", text: "卸妝洗澡照表操課，十一點準時睡覺", scores: { order: 30 } },
-        { key: "D", text: "突然情緒湧上來，聽歌覺得自己有點孤單", scores: { emotion: 30, radar: 15 } }
+        { key: "A", text: "瞬間斷電躺上床，誰都不想回", scores: { energy: -10, impulse: 15, radar: 15 }, bobaMood: "melt", bobaReply: "社交電量 0% 關機！趕快撲上被窩充電 🪫" },
+        { key: "B", text: "精神超好！再打給閨蜜聊剛才", scores: { energy: 30, emotion: 15 }, bobaMood: "hype", bobaReply: "續攤熱線啟動～體內發電機電力滿格呢 ⚡" },
+        { key: "C", text: "卸妝洗澡照表操課，準時睡覺", scores: { order: 30 }, bobaMood: "cool", bobaReply: "超自律收操流程！連皮膚都會感謝你 ✨" },
+        { key: "D", text: "情緒突然湧上，想聽歌覺得孤單", scores: { emotion: 30, radar: 15 }, bobaMood: "shy", bobaReply: "熱鬧過後特別敏感齁…我就在這安靜陪你 🎧" }
       ]
     },
     {
       id: 3,
-      question: "進到一個氣氛有點僵的會議室或群組，你的雷達通常：",
+      question: "走進氣氛有點僵的會議或群組，你的雷達：",
       options: [
-        { key: "A", text: "一秒察覺誰跟誰不對盤，默默退後看戲", scores: { radar: 30, order: 10 } },
-        { key: "B", text: "忍不住主動講個笑話想把氣氛救回來", scores: { energy: 30, emotion: 10 } },
-        { key: "C", text: "管他的誰在生氣，我只看重點什麼時候散", scores: { order: 25, impulse: 10 } },
-        { key: "D", text: "被低氣壓感染到胸口悶悶的，超想逃走", scores: { emotion: 25, radar: 25 } }
+        { key: "A", text: "一秒察覺誰跟誰不對盤，靜看戲", scores: { radar: 30, order: 10 }, bobaMood: "cool", bobaReply: "人形測謊雷達滴滴作響中，看透不說破 📡" },
+        { key: "B", text: "主動講個笑話，想把氣氛救回來", scores: { energy: 30, emotion: 10 }, bobaMood: "hype", bobaReply: "哪裡冷場哪裡有你！溫暖小太陽救場王 ☀️" },
+        { key: "C", text: "不管誰在生氣，只看幾點能散會", scores: { order: 25, impulse: 10 }, bobaMood: "melt", bobaReply: "準時下課才是真理！時間到準時登出 🕰️" },
+        { key: "D", text: "被低氣壓悶到呼吸不順，好想逃", scores: { emotion: 25, radar: 25 }, bobaMood: "dizzy", bobaReply: "共情天線收太多負能量了啦，快快深呼吸 🌬️" }
       ]
     },
     {
       id: 4,
-      question: "週末突然完全沒人找你、一整天零行程，你覺得：",
+      question: "週末一整天零行程又沒人找你，你的感受？",
       options: [
-        { key: "A", text: "天堂！！終於可以一個人安靜泡茶看書", scores: { order: 15, radar: 15, energy: -10 } },
-        { key: "B", text: "坐不住，馬上揪人出門或自己去海邊走", scores: { energy: 30, impulse: 20 } },
-        { key: "C", text: "滑著限動看別人好熱鬧，莫名有點感傷", scores: { emotion: 30 } },
-        { key: "D", text: "照計畫把房間整理完再去運動，超充實", scores: { order: 30, energy: 10 } }
+        { key: "A", text: "天堂！終於可以安靜泡茶看書", scores: { order: 15, radar: 15, energy: -10 }, bobaMood: "cozy", bobaReply: "安靜獨處才是最高級享受，一起喝杯茶 🍵" },
+        { key: "B", text: "完全坐不住，馬上揪人出門逛逛", scores: { energy: 30, impulse: 20 }, bobaMood: "hype", bobaReply: "出門曬太陽去！今天也精力滿滿呢 🌻" },
+        { key: "C", text: "滑著限動看別人熱鬧，莫名感傷", scores: { emotion: 30 }, bobaMood: "shy", bobaReply: "放下手機吧～自己在家放空也很珍貴呀 ♡" },
+        { key: "D", text: "照計畫把房間收完再去運動", scores: { order: 30, energy: 10 }, bobaMood: "cool", bobaReply: "房間發光心情也亮了！好有秩序感 ✨" }
       ]
     },
     {
       id: 5,
-      question: "被一件小事累積到委屈爆棚時，你的宣洩方式比較像：",
+      question: "委屈累積到臨界點時，你比較常用哪種宣洩？",
       options: [
-        { key: "A", text: "躲起來大哭一場或罵完，十分鐘後沒事", scores: { impulse: 30, emotion: 20 } },
-        { key: "B", text: "一個人去散步吹風，冷靜消化完就收起", scores: { order: 25, energy: -10 } },
-        { key: "C", text: "表面不講，但整晚反覆重播是不是我的錯", scores: { radar: 30, emotion: 25 } },
-        { key: "D", text: "直接找信任的朋友邊吃炸物邊大吐苦水", scores: { energy: 25, emotion: 20 } }
+        { key: "A", text: "躲起來大哭罵完，十分鐘後沒事", scores: { impulse: 30, emotion: 20 }, bobaMood: "dizzy", bobaReply: "像雷陣雨豪爽哭完馬上放晴，超真實 ⚡" },
+        { key: "B", text: "一個人去散步吹風，冷靜消化完", scores: { order: 25, energy: -10 }, bobaMood: "cool", bobaReply: "吹吹微風把壞心情吹散，好溫柔的自我消化 🍃" },
+        { key: "C", text: "表面不講，整晚反覆重播是不是我的錯", scores: { radar: 30, emotion: 25 }, bobaMood: "shy", bobaReply: "別總是檢討自己了啦，小波霸站你這邊 🫂" },
+        { key: "D", text: "找信任的朋友邊吃炸物邊大吐苦水", scores: { energy: 25, emotion: 20 }, bobaMood: "hype", bobaReply: "鹹酥雞加吐槽才是宇宙最強療癒組合 🍗" }
       ]
     },
     {
       id: 6,
-      question: "搭捷運或高鐵看著窗外快速倒退的風景，腦袋常想什麼？",
+      question: "搭捷運或高鐵看窗外倒退的風景，常在想：",
       options: [
-        { key: "A", text: "腦內自動配樂，把日常活成一部電影", scores: { emotion: 30, radar: 10 } },
-        { key: "B", text: "默默盤算下車後要買什麼跟明天行程", scores: { order: 30 } },
-        { key: "C", text: "放空發呆，感覺自己好像跟世界隔層霧", scores: { radar: 25, energy: -5 } },
-        { key: "D", text: "突然好想買張機票直接衝去外島玩三天", scores: { impulse: 30, energy: 20 } }
+        { key: "A", text: "腦內自動配樂，把日常活成電影", scores: { emotion: 30, radar: 10 }, bobaMood: "shy", bobaReply: "這幕配樂響起！你天生就是主角浪漫體質 🎬" },
+        { key: "B", text: "盤算下車要買什麼和明日的行程", scores: { order: 30 }, bobaMood: "cool", bobaReply: "腦內待辦清單自動排隊好整齊，效率滿分 📋" },
+        { key: "C", text: "放空發呆，感覺跟世界隔了層霧", scores: { radar: 25, energy: -5 }, bobaMood: "melt", bobaReply: "啟動靈魂省電結界！偶爾放空超重要 🌫️" },
+        { key: "D", text: "突然好想買張車票直接衝去海邊", scores: { impulse: 30, energy: 20 }, bobaMood: "hype", bobaReply: "說走就走的自由空氣～帶上小波霸一起看海 🌊" }
       ]
     },
     {
       id: 7,
-      question: "朋友臨時改約或計畫突然被打亂，你第一秒會？",
+      question: "朋友臨時改約把原本計畫打亂，第一秒反應？",
       options: [
-        { key: "A", text: "其實有點煩！最討厭不在計畫內的事", scores: { order: 25, radar: 15 } },
-        { key: "B", text: "「沒關係啊！那我們改去吃別家吧～」", scores: { impulse: 20, energy: 20 } },
-        { key: "C", text: "暗自鬆一口氣，正好可以繼續待在家躺", scores: { energy: -10, emotion: 15 } },
-        { key: "D", text: "立刻開始猜他是不是不想見我或生氣了", scores: { radar: 30, emotion: 20 } }
+        { key: "A", text: "其實有點煩，最討厭臨時打亂計畫", scores: { order: 25, radar: 15 }, bobaMood: "dizzy", bobaReply: "行程表亂掉確實會皺眉…默默幫你順氣 😮‍💨" },
+        { key: "B", text: "「沒關係呀，剛好去吃另一家！」", scores: { impulse: 20, energy: 20 }, bobaMood: "hype", bobaReply: "隨遇而安轉場王！說不定另一家更好吃 🍜" },
+        { key: "C", text: "暗自鬆了口氣，正好留在家躺平", scores: { energy: -10, emotion: 15 }, bobaMood: "melt", bobaReply: "賺到一趟意外被窩假期！幸福感瞬間拉滿 🛋️" },
+        { key: "D", text: "忍不住猜想他是不是其實討厭我", scores: { radar: 30, emotion: 20 }, bobaMood: "shy", bobaReply: "高敏感小雷達關掉關掉！對方只是忙而已啦 ♡" }
       ]
     },
     {
       id: 8,
-      question: "身邊朋友遇到人生低潮哭著來找你，你通常扮演什麼角色？",
+      question: "朋友遇到低潮哭著來找你，你通常扮演的角色？",
       options: [
-        { key: "A", text: "安靜陪他坐著遞熱茶，一句穩穩撐住他", scores: { order: 20, emotion: 20 } },
-        { key: "B", text: "聽著聽著自己也泛淚，比他還心疼", scores: { emotion: 30, radar: 10 } },
-        { key: "C", text: "立刻幫他排好解決方案，講重點叫他醒來", scores: { order: 30 } },
-        { key: "D", text: "帶他去夜市大吃或 KTV 大唱轉移", scores: { energy: 30, impulse: 20 } }
+        { key: "A", text: "安靜陪他坐著遞熱茶，穩穩撐住", scores: { order: 20, emotion: 20 }, bobaMood: "cozy", bobaReply: "有你在就覺得好安心，你是朋友的冬日暖陽 ☀️" },
+        { key: "B", text: "聽著自己也泛淚，比他還要心疼", scores: { emotion: 30, radar: 10 }, bobaMood: "shy", bobaReply: "心好軟好溫柔，記得也替自己留一面紙巾 🥺" },
+        { key: "C", text: "馬上幫忙列好解決對策並點醒他", scores: { order: 30 }, bobaMood: "cool", bobaReply: "超帥軍師上線！幫好友直接梳理出出口 🧭" },
+        { key: "D", text: "帶去夜市吃好吃的或唱歌轉移心情", scores: { energy: 30, impulse: 20 }, bobaMood: "hype", bobaReply: "美食與歌聲最強救援隊！這朋友交得太值了 🎤" }
       ]
     },
     {
       id: 9,
-      question: "你覺得自己最容易在什麼時候突然「心情大好」？",
+      question: "你最容易在什麼瞬間突然覺得「心情大好」？",
       options: [
-        { key: "A", text: "傍晚看到粉紫色的晚霞，瞬間被療癒", scores: { emotion: 30 } },
-        { key: "B", text: "把待辦清單全部劃掉、桌面乾淨到發光", scores: { order: 30 } },
-        { key: "C", text: "被朋友揪去沒去過的小店或海邊吹風", scores: { energy: 25, impulse: 25 } },
-        { key: "D", text: "半夜家人都睡了，只剩我跟一杯熱飲時", scores: { radar: 20, energy: -10 } }
+        { key: "A", text: "傍晚看見粉紫色晚霞，瞬間被療癒", scores: { emotion: 30 }, bobaMood: "shy", bobaReply: "天空替你放粉橘晚霞了！浪漫雷達接滿格 🌇" },
+        { key: "B", text: "待辦清單全部劃掉，桌面乾淨發亮", scores: { order: 30 }, bobaMood: "cool", bobaReply: "整齊控最高潮！心情一秒像秋高氣爽藍天 ✨" },
+        { key: "C", text: "被約去沒去過的小店或海邊吹風", scores: { energy: 25, impulse: 25 }, bobaMood: "hype", bobaReply: "新奇探索模式 ON！今天適合喝清爽氣泡飲 🫧" },
+        { key: "D", text: "半夜家人都睡了，只剩我跟一杯熱飲", scores: { radar: 20, energy: -10 }, bobaMood: "melt", bobaReply: "深夜獨處微霜時刻，最清靜也最真實呢 🌙" }
       ]
     },
     {
       id: 10,
-      question: "對於還沒發生的事情（像明天重要報告或約會），你通常：",
+      question: "對於明天的重要報告或約會，你的心態是？",
       options: [
-        { key: "A", text: "提前三天把所有最壞狀況都演練一遍", scores: { radar: 30, order: 15 } },
-        { key: "B", text: "船到橋頭自然直，睡飽明天再說", scores: { impulse: 25, energy: 15 } },
-        { key: "C", text: "照節奏準備好，時間到穩穩上場就好", scores: { order: 30 } },
-        { key: "D", text: "期待大於緊張，已經在想那天要穿什麼", scores: { emotion: 25, energy: 20 } }
+        { key: "A", text: "先在腦海演練所有最壞狀況一遍", scores: { radar: 30, order: 15 }, bobaMood: "dizzy", bobaReply: "彩排五百次太認真了！你一定會順順利利 💪" },
+        { key: "B", text: "船到橋頭自然直，睡飽明天再說", scores: { impulse: 25, energy: 15 }, bobaMood: "melt", bobaReply: "先睡飽就是最佳戰術！豁達心情一百分 😴" },
+        { key: "C", text: "照節奏準備齊全，時間到穩穩上場", scores: { order: 30 }, bobaMood: "cool", bobaReply: "每步踩得穩穩噹噹，讓人看了就超放心 ✨" },
+        { key: "D", text: "期待大於緊張，已經在想明天穿搭", scores: { emotion: 25, energy: 20 }, bobaMood: "hype", bobaReply: "心裡正飄著愉悅音符！明天絕對亮閃閃 🎀" }
       ]
     },
     {
       id: 11,
-      question: "別人對你的第一印象，常常跟你私底下差很多的地方是？",
+      question: "大家對你的初印象，常跟私下差最多哪裡？",
       options: [
-        { key: "A", text: "大家以為我很酷冷漠，其實心超軟", scores: { order: 20, energy: -10, emotion: 15 } },
-        { key: "B", text: "大家以為我超外向開朗，其實超怕吵", scores: { energy: 20, radar: 20, impulse: 15 } },
-        { key: "C", text: "大家以為我很隨和，其實我超有底線", scores: { order: 25, radar: 15 } },
-        { key: "D", text: "大家以為我好文靜，熟了才知道超瘋", scores: { impulse: 30, emotion: 15 } }
+        { key: "A", text: "以為我很酷高冷，其實心超軟的", scores: { order: 20, energy: -10, emotion: 15 }, bobaMood: "shy", bobaReply: "反差萌太戳人！熟了才會看到這顆柔軟的心 ♡" },
+        { key: "B", text: "以為我很外向開朗，其實很怕吵", scores: { energy: 20, radar: 20, impulse: 15 }, bobaMood: "melt", bobaReply: "台上小太陽、台下需靜音，辛苦這顆電池了 🔋" },
+        { key: "C", text: "以為我很隨和，其實很有原則底線", scores: { order: 25, radar: 15 }, bobaMood: "cool", bobaReply: "溫柔又有自己一條線，清醒感超級迷人 ✨" },
+        { key: "D", text: "以為我好文靜，熟了才知道超瘋", scores: { impulse: 30, emotion: 15 }, bobaMood: "hype", bobaReply: "靜音解鎖後變身喜劇人！好想跟熟後的你玩 🤪" }
       ]
     },
     {
       id: 12,
-      question: "如果今天可以任選一個地方待著充電三小時，你最想去？",
+      question: "如果能選個地方放空充電三小時，最想去哪？",
       options: [
-        { key: "A", text: "起微霧的安靜森林步道或高山露台", scores: { radar: 25, energy: -10 } },
-        { key: "B", text: "陽光閃閃發亮、海風吹過來的沙灘", scores: { energy: 30, impulse: 20 } },
-        { key: "C", text: "採光極佳的極簡咖啡廳角落看書", scores: { order: 30 } },
-        { key: "D", text: "能看見整片橘紅色夕陽的天台小酒吧", scores: { emotion: 30, energy: 15 } }
+        { key: "A", text: "起微霧的安靜森林步道或高山上", scores: { radar: 25, energy: -10 }, bobaMood: "cozy", bobaReply: "準備感應你的山嵐雲氣！結果馬上飄來囉 🌲" },
+        { key: "B", text: "陽光閃閃發亮、海風吹過的沙灘", scores: { energy: 30, impulse: 20 }, bobaMood: "hype", bobaReply: "海風和晴空都在等你！天氣身分證快揭曉了 🌊" },
+        { key: "C", text: "採光極佳的極簡咖啡廳角落看書", scores: { order: 30 }, bobaMood: "cool", bobaReply: "安靜透亮的角落，幫你對準今天的靈魂天色 ☕" },
+        { key: "D", text: "能看見整片橘紅色夕陽的天台座", scores: { emotion: 30, energy: 15 }, bobaMood: "shy", bobaReply: "橘粉晚霞正在染上畫紙～靈魂天氣馬上出現 🌇" }
       ]
     }
   ];

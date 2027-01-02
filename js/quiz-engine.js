@@ -45,6 +45,61 @@
     }
   ];
 
+  const QUESTION_VISUAL_RULES = [
+    { id: "qi-alarm", emoji: "⏰", re: /鬧鐘|起床|遲到|早起|開機|時間/ },
+    { id: "qi-phone", emoji: "📱", re: /手機|訊息|已讀|貼圖|群組|限動|電量|通知|視訊|通話|掛號|客服|電話/ },
+    { id: "qi-boba", emoji: "🧋", re: /手搖|奶茶|飲料|咖啡|紅茶|珍奶/ },
+    { id: "qi-bread", emoji: "🥐", re: /麵包|吐司|可頌|濃湯|烤箱|鬆餅|零食|甜點/ },
+    { id: "qi-rain", emoji: "🌧️", re: /下雨|雨傘|天氣|雲|太陽|風|冷|晴|淋雨|氣溫/ },
+    { id: "qi-bed", emoji: "🛏️", re: /床|睡|熬夜|週末|假日|躺|沙發|宅|休息|棉被|獨處/ },
+    { id: "qi-work", emoji: "💼", re: /上班|工作|同事|主管|報告|開會|下班|死線|簡報|自我介紹/ },
+    { id: "qi-cart", emoji: "🛍️", re: /超商|外送|網購|衣服|買|塑膠袋|購物|結帳|挑選|高麗菜/ },
+    { id: "qi-heart", emoji: "💌", re: /曖昧|喜歡|對象|戀愛|約會|心動|吃醋|告白|貼心/ },
+    { id: "qi-money", emoji: "🪙", re: /錢|薪水|帳單|報稅|繳費|房租|存款|分帳|發票/ },
+    { id: "qi-moon", emoji: "🌙", re: /凌晨|深夜|半夜|晚上|失眠|跨年|月亮/ },
+    { id: "qi-kitchen", emoji: "🥣", re: /甜湯|煮飯|吃什麼|晚餐|早餐|鍋貼|水餃|聚會|餐廳|牛奶/ },
+    { id: "qi-travel", emoji: "🧳", re: /出門|車|路上|騎樓|時光機|行李|散步/ },
+    { id: "qi-friends", emoji: "🫧", re: /朋友|親戚|室友|路人|長輩|聚餐|聊天/ }
+  ];
+
+  function resolveQuestionVisual(q, num, quizKey) {
+    const txt = (q && (q.question + " " + (q.category || ""))) || "";
+    for (let i = 0; i < QUESTION_VISUAL_RULES.length; i++) {
+      if (QUESTION_VISUAL_RULES[i].re.test(txt)) {
+        return QUESTION_VISUAL_RULES[i];
+      }
+    }
+    const defaults = {
+      bread: QUESTION_VISUAL_RULES[3],
+      "sweet-soup": QUESTION_VISUAL_RULES[8],
+      weather: QUESTION_VISUAL_RULES[4],
+      "adult-level": QUESTION_VISUAL_RULES[6]
+    };
+    return defaults[quizKey] || QUESTION_VISUAL_RULES[num % QUESTION_VISUAL_RULES.length];
+  }
+
+  function renderQuestionVisualSlot(slotEl, q, num, quizKey) {
+    if (!slotEl) return;
+    const rule = resolveQuestionVisual(q, num, quizKey);
+    slotEl.innerHTML = "";
+    slotEl.classList.remove("is-fallback");
+
+    const img = document.createElement("img");
+    img.className = "q-visual-img";
+    img.src = `/assets/quiz-icons/${rule.id}.png`;
+    img.alt = "";
+    img.decoding = "async";
+    img.addEventListener("error", () => {
+      if (img.parentNode) img.parentNode.removeChild(img);
+      slotEl.classList.add("is-fallback");
+      const span = document.createElement("span");
+      span.className = "q-visual-fallback";
+      span.textContent = rule.emoji || "🧋";
+      slotEl.appendChild(span);
+    });
+    slotEl.appendChild(img);
+  }
+
   // 依測評結果切換柔和莫蘭迪奶茶色調（符合 Boba Mind 品牌可愛調性，讓每張小卡都獨一無二）
   const RESULT_THEMES = {
     "strawberry-rose": {
@@ -291,6 +346,7 @@
       quizProgressBar: document.getElementById("quizProgressBar"),
       progressFill: document.getElementById("progressFill"),
       questionSheet: document.getElementById("questionSheet"),
+      questionVisualSlot: document.getElementById("questionVisualSlot"),
       qNumPill: document.getElementById("qNumPill"),
       questionHeading: document.getElementById("questionHeading"),
       optionsStack: document.getElementById("optionsStack"),
@@ -497,10 +553,24 @@
 
       els.qNumPill.textContent = `Q${num < 10 ? "0" + num : num}`;
       els.questionHeading.textContent = q.question;
+      renderQuestionVisualSlot(els.questionVisualSlot, q, num, config.quizKey || "bread");
       els.prevQuestionBtn.hidden = state.currentIndex === 0;
       if (els.optionFeedbackBox) {
         els.optionFeedbackBox.hidden = true;
         els.optionFeedbackBox.innerHTML = "";
+      }
+
+      if (els.questionSheet) {
+        els.questionSheet.classList.remove(
+          "is-switching",
+          "is-instant-picking",
+          "is-tx-bread",
+          "is-tx-soup",
+          "is-tx-weather",
+          "is-tx-adult"
+        );
+        const oldFx = els.questionSheet.querySelector(".quiz-transition-fx");
+        if (oldFx) oldFx.innerHTML = "";
       }
 
       els.optionsStack.innerHTML = "";
@@ -523,58 +593,125 @@
         btn.addEventListener("click", () => pickOption(opt, idx, btn));
         els.optionsStack.appendChild(btn);
       });
-
-      if (config.immediateFeedback && prev && prev.feedback) {
-        renderFeedbackBox(prev, () => advanceAfterPick());
-      }
     }
 
-    function renderFeedbackBox(opt, onNext) {
-      if (!els.optionFeedbackBox) return;
-      els.optionFeedbackBox.innerHTML = "";
+    function ensureTransitionFxLayer() {
+      if (!els.questionSheet) return null;
+      let layer = els.questionSheet.querySelector(".quiz-transition-fx");
+      if (!layer) {
+        layer = document.createElement("div");
+        layer.className = "quiz-transition-fx";
+        layer.setAttribute("aria-hidden", "true");
+        els.questionSheet.appendChild(layer);
+      }
+      layer.innerHTML = "";
+      return layer;
+    }
 
-      const head = document.createElement("div");
-      head.className = "feedback-pill-head";
-      const tag = document.createElement("span");
-      tag.className = "feedback-badge";
-      tag.textContent = "💬 系統吐槽判定";
-      const hint = document.createElement("span");
-      hint.className = "feedback-hint";
-      hint.textContent = "可隨時點別的選項比較，讀完按下方繼續";
-      head.appendChild(tag);
-      head.appendChild(hint);
+    function spawnThemedTransitionFx(quizKey, q, idx) {
+      const sheet = els.questionSheet;
+      const layer = ensureTransitionFxLayer();
+      if (!sheet || !layer) return { subType: "default", waitMs: 320 };
 
-      const msg = document.createElement("p");
-      msg.className = "feedback-msg";
-      msg.textContent = opt.feedback;
+      if (quizKey === "bread") {
+        sheet.classList.add("is-tx-bread");
+        const bite = document.createElement("div");
+        bite.className = "tx-bite-scallop";
+        layer.appendChild(bite);
+        const crumbs = ["🥐", "🍞", "✦", "•", "•", "✦"];
+        crumbs.forEach((sym, i) => {
+          const sp = document.createElement("span");
+          sp.className = "tx-crumb";
+          sp.textContent = sym;
+          sp.style.setProperty("--tx", `${65 + i * 18}px`);
+          sp.style.setProperty("--ty", `${-32 + (i % 3) * 26}px`);
+          sp.style.top = `${18 + (i % 4) * 16}%`;
+          sp.style.right = `${10 + (i % 2) * 12}px`;
+          sp.style.animationDelay = `${i * 18}ms`;
+          layer.appendChild(sp);
+        });
+        return { subType: "bread", waitMs: 340 };
+      }
 
-      const nextBtn = document.createElement("button");
-      nextBtn.type = "button";
-      nextBtn.className = "btn-editorial btn-rose feedback-next-btn";
-      nextBtn.textContent = state.currentIndex < state.sessionQuestions.length - 1 ? "繼續下一題 →" : "領取我的大人證書 →";
-      nextBtn.addEventListener("click", onNext);
+      if (quizKey === "sweet-soup") {
+        sheet.classList.add("is-tx-soup");
+        const splashPalette = ["#D88C8E", "#E8BA6B", "#9A82AE", "#8FA776"];
+        for (let i = 0; i < 8; i++) {
+          const drop = document.createElement("span");
+          drop.className = "tx-soup-drop";
+          drop.style.background = splashPalette[i % splashPalette.length];
+          const ang = (-140 + i * 32) * (Math.PI / 180);
+          const dist = 48 + (i % 3) * 24;
+          drop.style.setProperty("--dx", `${Math.round(Math.cos(ang) * dist)}px`);
+          drop.style.setProperty("--dy", `${Math.round(Math.sin(ang) * dist)}px`);
+          layer.appendChild(drop);
+        }
+        const bowl = document.createElement("span");
+        bowl.className = "tx-center-badge";
+        bowl.textContent = "🥣 咕嚕～";
+        layer.appendChild(bowl);
+        return { subType: "soup", waitMs: 350 };
+      }
 
-      els.optionFeedbackBox.appendChild(head);
-      els.optionFeedbackBox.appendChild(msg);
-      els.optionFeedbackBox.appendChild(nextBtn);
-      els.optionFeedbackBox.hidden = false;
+      if (quizKey === "weather") {
+        sheet.classList.add("is-tx-weather");
+        const qText = (q && q.question) || "";
+        const subType = /雨|傘|淋|哭|霧/.test(qText)
+          ? "rain"
+          : /晴|陽|暖|霞|光/.test(qText)
+            ? "sun"
+            : ["rain", "cloud", "sun"][(state.currentIndex + idx) % 3];
+
+        if (subType === "rain") {
+          for (let i = 0; i < 9; i++) {
+            const streak = document.createElement("span");
+            streak.className = "tx-rain-drop";
+            streak.style.left = `${10 + i * 10}%`;
+            streak.style.animationDelay = `${(i % 3) * 45}ms`;
+            layer.appendChild(streak);
+          }
+        } else if (subType === "sun") {
+          const glow = document.createElement("div");
+          glow.className = "tx-sun-beam";
+          layer.appendChild(glow);
+        } else {
+          const cL = document.createElement("span");
+          cL.className = "tx-cloud-curtain is-l";
+          cL.textContent = "☁️";
+          const cR = document.createElement("span");
+          cR.className = "tx-cloud-curtain is-r";
+          cR.textContent = "☁️";
+          layer.appendChild(cL);
+          layer.appendChild(cR);
+        }
+        return { subType, waitMs: 350 };
+      }
+
+      if (quizKey === "adult-level") {
+        sheet.classList.add("is-tx-adult");
+        const stamp = document.createElement("span");
+        stamp.className = "tx-adult-stamp";
+        stamp.textContent = "已核章 ✓";
+        layer.appendChild(stamp);
+        return { subType: "stamp", waitMs: 340 };
+      }
+
+      return { subType: "default", waitMs: 280 };
     }
 
     function advanceAfterPick() {
-      if (state.isTransitioning) return;
       if (state.advanceTimer) {
         clearTimeout(state.advanceTimer);
         state.advanceTimer = null;
       }
       if (state.currentIndex < state.sessionQuestions.length - 1) {
-        state.isTransitioning = true;
-        els.questionSheet.classList.add("is-switching");
+        if (els.questionSheet) els.questionSheet.classList.add("is-switching");
         setTimeout(() => {
           state.currentIndex += 1;
           renderQuestion();
-          els.questionSheet.classList.remove("is-switching");
+          if (els.questionSheet) els.questionSheet.classList.remove("is-switching");
           state.isTransitioning = false;
-        }, 130);
+        }, 160);
       } else {
         state.isTransitioning = false;
         startTransition();
@@ -583,37 +720,46 @@
 
     function pickOption(opt, idx, btnEl) {
       if (state.isTransitioning) return;
+      state.isTransitioning = true;
+      const qKey = config.quizKey || "bread";
+      const curQ = state.sessionQuestions[state.currentIndex];
       playQuizFx("select", idx);
       state.answers[state.currentIndex] = opt;
 
       els.optionsStack.querySelectorAll(".option-card").forEach((b) => b.classList.remove("is-picked"));
       btnEl.classList.add("is-picked");
+      try {
+        window.dispatchEvent(new CustomEvent("bobamind:quiz-react", {
+          detail: {
+            quizKey: qKey,
+            kind: "pick",
+            questionId: curQ && curQ.id,
+            questionText: curQ && curQ.question,
+            optionKey: opt && opt.key,
+            optionText: opt && opt.text,
+            feedback: opt && opt.feedback,
+            bobaReply: opt && opt.bobaReply,
+            bobaMood: opt && opt.bobaMood,
+            scores: opt && opt.scores
+          }
+        }));
+      } catch (e) {}
 
-      if (config.immediateFeedback && els.optionFeedbackBox && opt.feedback) {
-        let progressed = false;
-        const goNow = () => {
-          if (progressed) return;
-          progressed = true;
-          advanceAfterPick();
-        };
-
-        renderFeedbackBox(opt, goNow);
-
-        if (config.feedbackDelayMs > 0) {
-          state.isTransitioning = true;
-          state.advanceTimer = setTimeout(() => {
-            state.isTransitioning = false;
-            goNow();
-          }, config.feedbackDelayMs);
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let waitMs = 70;
+      if (!reduced) {
+        if (els.questionSheet) els.questionSheet.classList.add("is-instant-picking");
+        const fxInfo = spawnThemedTransitionFx(qKey, curQ, idx);
+        waitMs = fxInfo.waitMs;
+        if (AudioFX && typeof AudioFX.playThemeTransition === "function") {
+          setTimeout(() => AudioFX.playThemeTransition(qKey, fxInfo.subType), 60);
+        } else if (AudioFX && typeof AudioFX.playPageFlip === "function") {
+          setTimeout(() => AudioFX.playPageFlip(), 60);
         }
-        return;
       }
-
-      state.isTransitioning = true;
       state.advanceTimer = setTimeout(() => {
-        state.isTransitioning = false;
         advanceAfterPick();
-      }, 170);
+      }, waitMs);
     }
 
     function startTransition() {
@@ -675,6 +821,9 @@
       }
 
       renderResult(item, scores);
+      try {
+        window.dispatchEvent(new CustomEvent("bobamind:quiz-react", { detail: { quizKey: config.quizKey || "bread", kind: "result", resultName: item.name } }));
+      } catch (e) {}
       renderCatalog();
       renderNextQuizzes();
       switchView("result");
@@ -793,6 +942,19 @@
         "adult-level": "✨ 大人小提醒："
       };
 
+      const roastEasterEgg = [];
+      for (let i = 0; i < state.sessionQuestions.length; i++) {
+        const sq = state.sessionQuestions[i];
+        const ans = state.answers[i];
+        if (ans && ans.feedback) {
+          roastEasterEgg.push({
+            question: sq ? sq.question : "",
+            answer: ans.text || "",
+            feedback: ans.feedback
+          });
+        }
+      }
+
       const isSsrAdult = qKey === "adult-level" && item.levelNum === 9;
       return {
         theme,
@@ -807,6 +969,7 @@
         quote: item.quote || item.resonanceQuote || "",
         awardPill,
         keywords: item.keywords || [],
+        roastEasterEgg: roastEasterEgg.slice(0, 4),
         stamp: stampMap[qKey] || stampMap.bread,
         levelMeter:
           qKey === "adult-level" && typeof item.levelNum === "number"

@@ -843,3 +843,70 @@
 .hud-hp-fill {
   background: linear-gradient(90deg, #CE6B5F 0%, #DFA94D 52%, #7BA35D 100%);
 }
+
+.defender-cup-img {
+  width: 66px;
+  height: 66px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 6px 10px rgba(67, 50, 41, 0.14));
+}
+
+.arena-splash-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 4;
+}
+
+.rd-watercolor-splat {
+  position: absolute;
+  border-radius: 48% 52% 60% 40% / 44% 58% 42% 56%;
+  opacity: 0.78;
+  animation: rdSplatPop 0.62s var(--ease-editorial) forwards;
+}
+
+@keyframes rdSplatPop {
+  0% {
+    transform: translate(-50%, -50%) scale(0.25) rotate(0deg);
+    opacity: 0.92;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.35) rotate(18deg);
+    opacity: 0;
+  }
+}
+
+.rd-shatter-word {
+  position: absolute;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 252, 244, 0.92);
+  border: 1.3px solid rgba(125, 83, 57, 0.45);
+  color: #433229;
+  font-family: var(--font-display);
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+  animation: rdShatterFly 0.68s ease-out forwards;
+}
+
+@keyframes rdShatterFly {
+  0% {
+    transform: translate(-50%, -50%) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--tx, 40px)), calc(-50% + var(--ty, -45px))) scale(0.65) rotate(var(--rot, 24deg));
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rd-watercolor-splat,
+  .rd-shatter-word {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}

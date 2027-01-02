@@ -76,21 +76,32 @@
   padding: 22px 24px 22px;
 }
 
-/* 日曆極端擺爛/內耗微抖與撕頁動畫 */
+/* 日曆進場必須寫在撕頁與微抖前面，避免後續題目蓋過撕頁動畫 */
+.cal-sheet.is-emerging {
+  animation: calEmerge 0.34s var(--ease-editorial) forwards;
+}
+
 .cal-sheet.is-extreme-shiver {
-  animation: calShiver 0.24s ease-in-out;
+  animation: calShiver 0.22s ease-in-out;
 }
 
 .cal-sheet.is-tearing-right {
+  transform-origin: top left;
   animation: calTearRight 0.38s cubic-bezier(0.32, 0.05, 0.45, 1) forwards;
 }
 
 .cal-sheet.is-tearing-left {
+  transform-origin: top right;
   animation: calTearLeft 0.38s cubic-bezier(0.32, 0.05, 0.45, 1) forwards;
 }
 
-.cal-sheet.is-emerging {
-  animation: calEmerge 0.32s var(--ease-editorial) forwards;
+.cal-date-tag.is-flipped {
+  animation: calMonthFlip 0.36s var(--ease-editorial);
+}
+
+@keyframes calMonthFlip {
+  0% { transform: rotateX(75deg) scale(0.92); opacity: 0.45; }
+  100% { transform: rotateX(0deg) scale(1); opacity: 1; }
 }
 
 @keyframes calShiver {
@@ -101,15 +112,15 @@
 }
 
 @keyframes calTearRight {
-  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
-  30% { transform: translate(18px, -10px) rotate(3deg); opacity: 0.96; }
-  100% { transform: translate(120%, -56px) rotate(13deg); opacity: 0; }
+  0% { transform: translate(0, 0) rotateX(0deg) rotate(0deg); opacity: 1; }
+  28% { transform: translate(18px, -12px) rotateX(12deg) rotate(3.5deg); opacity: 0.96; }
+  100% { transform: translate(122%, -54px) rotateX(22deg) rotate(14deg); opacity: 0; }
 }
 
 @keyframes calTearLeft {
-  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
-  30% { transform: translate(-18px, -8px) rotate(-3deg); opacity: 0.96; }
-  100% { transform: translate(-120%, -44px) rotate(-12deg); opacity: 0; }
+  0% { transform: translate(0, 0) rotateX(0deg) rotate(0deg); opacity: 1; }
+  28% { transform: translate(-18px, -12px) rotateX(12deg) rotate(-3.5deg); opacity: 0.96; }
+  100% { transform: translate(-122%, -50px) rotateX(22deg) rotate(-14deg); opacity: 0; }
 }
 
 @keyframes calEmerge {

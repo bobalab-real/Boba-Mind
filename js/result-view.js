@@ -450,6 +450,54 @@
     card.appendChild(foot);
     root.appendChild(card);
 
+    // 若本次結果剛解鎖專屬波波小寵物造型，在圖卡下方／按鈕區上方顯示專屬通知橫幅
+    const pendingUnlock = window.__bobaPendingPetUnlock;
+    if (pendingUnlock && Array.isArray(pendingUnlock.items) && pendingUnlock.items.length > 0) {
+      window.__bobaPendingPetUnlock = null;
+      const unlockBanner = document.createElement("div");
+      unlockBanner.className = "brv-pet-unlock-banner";
+      unlockBanner.setAttribute("role", "status");
+      unlockBanner.setAttribute("aria-live", "polite");
+
+      const first = pendingUnlock.items[0];
+      const extraCount = pendingUnlock.items.length - 1;
+      const thumbWrap = document.createElement("div");
+      thumbWrap.className = "brv-pet-unlock-thumb-wrap";
+      const thumbCanvas = document.createElement("canvas");
+      thumbCanvas.className = "brv-pet-unlock-thumb";
+      thumbCanvas.width = 76;
+      thumbCanvas.height = 76;
+      if (window.BobaPetArt && typeof window.BobaPetArt.renderSwatchThumb === "function") {
+        window.BobaPetArt.renderSwatchThumb(thumbCanvas, first.category, first.item);
+      }
+      thumbWrap.appendChild(thumbCanvas);
+
+      const copyBox = document.createElement("div");
+      copyBox.className = "brv-pet-unlock-copy";
+      const kickerText = pendingUnlock.items.length > 1
+        ? `🎉 解鎖 ${pendingUnlock.items.length} 款新波波造型！`
+        : "🎉 解鎖專屬波波新造型！";
+      const titleText = extraCount > 0
+        ? `${first.item.name} 等 ${pendingUnlock.items.length} 款`
+        : first.item.name;
+      const subText = `${first.categoryLabel}｜已收進小波霸更衣室，隨時可自由試穿`;
+      copyBox.innerHTML = `
+        <span class="brv-pet-unlock-kicker">${escapeHtml(kickerText)}</span>
+        <strong class="brv-pet-unlock-name">${escapeHtml(titleText)}</strong>
+        <span class="brv-pet-unlock-sub">${escapeHtml(subText)}</span>
+      `;
+
+      const ctaLink = document.createElement("a");
+      ctaLink.className = "btn-editorial btn-matcha brv-pet-unlock-cta";
+      ctaLink.href = "/pet";
+      ctaLink.textContent = "🎨 立即去試穿 →";
+
+      unlockBanner.appendChild(thumbWrap);
+      unlockBanner.appendChild(copyBox);
+      unlockBanner.appendChild(ctaLink);
+      root.appendChild(unlockBanner);
+    }
+
     // Cleanly Grouped Action Buttons
     const actionsWrap = document.createElement("div");
     actionsWrap.className = "brv-actions-wrap";
@@ -488,6 +536,27 @@
     `;
     actionsWrap.appendChild(navGroup);
     root.appendChild(actionsWrap);
+
+    if (Array.isArray(cfg.roastEasterEgg) && cfg.roastEasterEgg.length > 0) {
+      const egg = document.createElement("details");
+      egg.className = "brv-easter-egg";
+      const sum = document.createElement("summary");
+      sum.textContent = "💌 作答直覺小彩蛋（點擊展開這次的偷偷紀錄）";
+      egg.appendChild(sum);
+      const list = document.createElement("div");
+      list.className = "brv-easter-list";
+      cfg.roastEasterEgg.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "brv-easter-item";
+        row.innerHTML = `
+          <div class="brv-easter-q">${escapeHtml(item.question)} → <strong>${escapeHtml(item.answer)}</strong></div>
+          <div class="brv-easter-fb">${formatSafeTextHtml(item.feedback)}</div>
+        `;
+        list.appendChild(row);
+      });
+      egg.appendChild(list);
+      root.appendChild(egg);
+    }
 
     mountEl.appendChild(root);
 
